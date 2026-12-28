@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>House Always Wins II: Redux</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Creepster&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700&display=swap');
+
+        body { margin: 0; overflow: hidden; background-color: #000; font-family: 'VT323', monospace; user-select: none; color: #d4af37; }
+
+        /* --- UI LAYOUT --- */
+        #game-ui { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; }
+
+        #money-display {
+            position: absolute; top: 30px; left: 40px; font-size: 72px; color: #88ff88;
+            text-shadow: 0 0 20px #004400; font-weight: bold; pointer-events: auto;
+            background: rgba(0,0,0,0.8); padding: 5px 25px; border: 3px solid #3a4a3a;
+            box-shadow: 0 0 25px #000 inset; letter-spacing: 2px;
+        }
+
+        #bars-container {
+            position: absolute; top: 130px; left: 40px; display: flex; flex-direction: column; gap: 20px;
+        }
+
+        .bar-frame {
+            width: 320px; height: 35px; position: relative;
+            border: 3px solid #444; transform: skewX(-20deg);
+            background: #110000;
+            box-shadow: 0 0 10px #000;
+        }
+        
+        #frenzy-frame { border-color: #770000; }
+        #frenzy-fill {
+            width: 0%; height: 100%; background: linear-gradient(90deg, #880000, #ff2200);
+            box-shadow: 0 0 15px #ff0000; transition: width 0.2s;
+        }
+        
+        #flux-frame { border-color: #004444; display: none; } 
+        #flux-fill {
+            width: 0%; height: 100%; background: linear-gradient(90deg, #004444, #00ffff);
+            box-shadow: 0 0 15px #00ffff; transition: width 0.2s;
+        }
+
+        .bar-text {
+            position: absolute; width: 100%; text-align: center; top: 4px; color: #fff; 
+            font-size: 24px; letter-spacing: 3px; text-shadow: 0 0 5px #000; transform: skewX(20deg); font-weight: bold;
+        }
+
+        /* FLOATING TEXT MANAGER */
+        #floating-container {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none;
+        }
+        .float-item {
+            position: absolute; font-weight: bold; font-size: 32px;
+            text-shadow: 2px 2px 0 #000; text-align: center; width: 300px; margin-left: -150px;
+            animation: floatUp 2s forwards;
+        }
+        @keyframes floatUp { 
+            0% { opacity: 0; transform: translateY(20px) scale(0.8); } 
+            10% { opacity: 1; transform: translateY(0) scale(1.1); }
+            100% { opacity: 0; transform: translateY(-100px) scale(1); } 
+        }
+
+        /* --- SHOP --- */
+        #shop-panel {
+            position: absolute; right: 0; top: 0; width: 420px; height: 100%;
+            background: linear-gradient(270deg, rgba(8,4,4,0.98), rgba(0,0,0,0.85));
+            border-left: 5px solid #664433;
+            overflow-y: auto; pointer-events: auto;
+            padding: 20px; padding-bottom: 120px;
+            box-shadow: -10px 0 60px rgba(0,0,0,1);
+            scrollbar-width: thin; scrollbar-color: #d4af37 #111;
+        }
+        
+        #shop-header {
+            font-family: 'Cinzel', serif; font-size: 36px; color: #d4af37; 
+            text-align: center; border-bottom: 3px solid #d4af37; margin-bottom: 25px;
+            padding-bottom: 15px; text-shadow: 0 0 15px #d4af37; letter-spacing: 2px;
+        }
+
+        .tier-block { margin-bottom: 30px; position: relative; transition: opacity 0.5s; display: none; }
+        .tier-block.visible { display: block; }
+        
+        .tier-header {
+            font-family: 'Cinzel', serif; font-size: 24px; color: #888; 
+            border-bottom: 1px solid #444; margin-bottom: 15px; padding-left: 5px;
+        }
+        
+        .tier-locked .upgrade-card { filter: blur(5px) grayscale(100%); opacity: 0.3; pointer-events: none; user-select: none; }
+        .tier-overlay {
+            position: absolute; top: 50px; left: 0; width: 100%; height: calc(100% - 50px);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 10; pointer-events: auto;
+        }
+        .lock-msg {
+            background: rgba(0,0,0,0.95); color: #ff5555; padding: 20px; border: 2px solid #880000;
+            font-size: 22px; text-align: center; font-weight: bold; text-shadow: 0 0 5px #ff0000;
+            box-shadow: 0 0 30px #000; cursor: default;
+        }
+        .unlock-btn {
+            margin-top: 15px; background: #330000; color: #ff8888; border: 1px solid #ff4444;
+            padding: 8px 20px; cursor: pointer; font-family: 'VT323'; font-size: 24px;
+            transition: 0.2s; animation: pulseBtn 2s infinite;
+        }
+        .unlock-btn:hover { background: #550000; color: #fff; transform: scale(1.05); }
+        @keyframes pulseBtn { 0%{border-color:#ff4444; box-shadow: 0 0 5px #f00;} 50%{border-color:#aa0000; box-shadow: 0 0 15px #f00;} 100%{border-color:#ff4444; box-shadow: 0 0 5px #f00;} }
+
+        .upgrade-card {
+            background: rgba(30, 20, 15, 0.9); border: 1px solid #5a3a2a;
+            margin-bottom: 12px; padding: 12px; cursor: pointer; position: relative;
+            transition: 0.2s; overflow: hidden; clip-path: polygon(0 0, 100% 0, 100% 85%, 95% 100%, 0 100%);
+        }
+        .upgrade-card:hover { background: rgba(80, 50, 30, 1); border-color: #ffaa55; transform: translateX(-8px); }
+        .upgrade-card.maxed { border-color: #55ff55; opacity: 0.8; background: #002200; }
+        
+        .upgrade-card.unaffordable { background: #0a0a0a; border-color: #333; color: #666; }
+        .upgrade-card.unaffordable .u-cost { color: #884444; }
+        .upgrade-card.unaffordable:hover { transform: none; border-color: #444; }
+
+        .u-top { display: flex; justify-content: space-between; align-items: baseline; }
+        .u-name { font-size: 20px; color: #ffccaa; font-weight: bold; }
+        .u-cost { font-size: 20px; color: #88ff88; }
+        .u-desc { font-size: 16px; color: #998877; margin-top: 5px; font-style: italic; min-height: 22px; }
+        
+        .u-lvl-container { margin-top: 10px; background: #000; height: 8px; width: 100%; border: 1px solid #444; position: relative; }
+        .u-lvl-fill { background: #d4af37; height: 100%; width: 0%; transition: width 0.3s; }
+        .u-lvl-text { position: absolute; right: 0; top: -16px; font-size: 14px; color: #888; }
+
+        /* SCREENS */
+        #start-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 100;
+            background: #110808;
+            background-image: radial-gradient(circle at center, #2a1111 0%, #000000 100%);
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+        }
+        
+        /* Grunge overlay for start screen */
+        #start-screen::after {
+            content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiPjxmaWx0ZXIgaWQ9Im4iPjxmZVR1cmJ1bGVuY2UgdHlwZT0iZnJhY3RhbE5vaXNlIiBiYXNlRnJlcXVlbmN5PSIwLjUiIHN0aXRjaFRpbGVzPSJzdGl0Y2giLz48L2ZpbHRlcj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWx0ZXI9InVybCgjbikiIG9wYWNpdHk9IjAuMDUiLz48L3N2Zz4=');
+            opacity: 0.3; pointer-events: none;
+        }
+
+        h1 { 
+            font-family: 'Creepster', cursive; font-size: 120px; color: #882222; margin: 0;
+            text-shadow: 4px 4px 0px #220505, 0 0 30px #ff0000; animation: breathe 4s infinite; text-align: center;
+            letter-spacing: 5px; transform: rotate(-2deg);
+        }
+        h2 { 
+            font-size: 50px; color: #aa5522; margin-top: -30px; 
+            font-family: 'Creepster', cursive; opacity: 0.9; 
+            text-shadow: 2px 2px 0 #000; transform: rotate(1deg);
+        }
+        
+        .btn-main {
+            font-family: 'Creepster', cursive; font-size: 40px; 
+            background: linear-gradient(to bottom, #2a1111, #110505); 
+            color: #d4af37;
+            border: 3px solid #5a3a2a; 
+            padding: 20px 60px; margin-top: 60px; cursor: pointer;
+            transition: 0.3s; letter-spacing: 3px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.8);
+            position: relative; z-index: 10;
+        }
+        .btn-main:hover { 
+            background: #d4af37; color: #110505; border-color: #ffccaa;
+            box-shadow: 0 0 40px #d4af37; transform: scale(1.05);
+        }
+
+        @keyframes breathe { 0%{transform: scale(1) rotate(-2deg);} 50%{transform: scale(1.02) rotate(-2deg); text-shadow: 4px 4px 0px #220505, 0 0 50px #ff0000;} 100%{transform: scale(1) rotate(-2deg);} }
+
+        #end-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 200;
+            background: #000; display: none; opacity: 0; transition: opacity 2s;
+            flex-direction: column; justify-content: center; align-items: center; color: white;
+        }
+
+        /* VFX */
+        #crt-overlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), 
+                        linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 2px, 3px 100%; pointer-events: none; z-index: 100;
+            mix-blend-mode: hard-light; opacity: 0.6;
+        }
+        #vignette {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 99;
+            background: radial-gradient(circle, rgba(0,0,0,0) 40%, rgba(0,0,0,0.95) 100%);
+        }
+        #controls-hint {
+            position: absolute; bottom: 30px; width: 100%; text-align: center; 
+            font-size: 28px; color: #666; animation: blink 2s infinite; pointer-events: none;
+        }
+        @keyframes blink { 0%{opacity:0.3} 50%{opacity:0.8} 100%{opacity:0.3} }
+    </style>
+</head>
+<body>
+
+    <div id="start-screen">
+        <h1>HOUSE ALWAYS WINS II</h1>
+        <h2>DOUBLE OR NOTHING</h2>
+        <button class="btn-main" onclick="startGame()">ENTER THE RUINS</button>
+        <p style="margin-top:20px; color:#552222; font-family: 'VT323';">WARNING: FLASHING LIGHTS</p>
+    </div>
+
+    <div id="end-screen">
+        <h1 style="color: #fff; text-shadow: 0 0 30px #f00;">THE HOUSE IS BROKEN</h1>
+        <div id="end-stats" style="font-size: 32px; text-align: center; color: #aaa; margin: 20px;"></div>
+        <button class="btn-main" onclick="location.reload()">RESURRECT</button>
+    </div>
+
+    <div id="game-ui">
+        <div id="money-display">$0.00</div>
+        
+        <div id="bars-container">
+            <div id="frenzy-frame" class="bar-frame">
+                <div id="frenzy-fill"></div>
+                <div class="bar-text">FRENZY</div>
+            </div>
+            
+            <div id="flux-frame" class="bar-frame">
+                <div id="flux-fill"></div>
+                <div class="bar-text">OVERCHARGE</div>
+            </div>
+        </div>
+
+        <div id="controls-hint">[SPACE] TO SPIN</div>
+
+        <div id="shop-panel">
+            <div id="shop-header">BLACK MARKET</div>
+            <div id="tiers-container"></div>
+        </div>
+        
+        <div id="floating-container"></div>
+    </div>
+
+    <div id="vignette"></div>
+    <div id="crt-overlay"></div>
+
+    <script src="three.min.js"></script>
+
+    <script>
+        // --- GAME CONFIG & STATE ---
+        const Game = {
+            active: false,
+            money: 0.0,
+            totalUpgrades: 0,
+            tiersUnlocked: [0], 
+            
+            // Spin
+            isSpinning: false,
+            spinDuration: 3.0, 
+            spinTime: 0,
+            startRot: 0,
+            targetRot: 0,
+            
+            // Meters
+            frenzy: 0,
+            frenzyMax: 100,
+            frenzyActive: false,
+            
+            flux: 0,
+            fluxActive: false,
+            
+            // Stats
+            lastTier: -1,
+            comboCount: 0,
+            
+            endTriggered: false
+        };
+
+        // --- UPGRADES ---
+        const Tiers = [
+            {
+                name: "THE SCRAPS",
+                unlockReq: 0,
+                unlockPrice: 0,
+                upgrades: [
+                    { id: 'polish', name: 'Scrap Polish', cost: 0.25, level: 0, max: 20, getDesc: (l) => `Base Value: +$${(0.01 * (l+1)).toFixed(2)}` },
+                    { id: 'mint', name: 'Minting Press', cost: 0.50, level: 0, max: 10, getDesc: (l) => `Multiplier +${(l+1)*0.1}` },
+                    { id: 'charm', name: 'Bone Charm', cost: 0.75, level: 0, max: 10, getDesc: (l) => `Luck +${((l+1)*2)}%` },
+                    { id: 'pocket', name: 'Pocket Change', cost: 1.50, level: 0, max: 10, getDesc: (l) => `Passive +$${(0.02 * (l+1)).toFixed(2)} / 5s` },
+                    { id: 'paint', name: 'Red Paint', cost: 2.00, level: 0, max: 1, getDesc: (l) => `Adds a $$ slice.` },
+                ]
+            },
+            {
+                name: "IMPROVEMENTS",
+                unlockReq: 10,
+                unlockPrice: 50.00,
+                upgrades: [
+                    { id: 'bearing', name: 'Steel Bearing', cost: 5.00, level: 0, max: 10, getDesc: (l) => `Spin Speed +${(l+1)*5}%` },
+                    { id: 'rabbit', name: 'Rabbit Foot', cost: 7.50, level: 0, max: 10, getDesc: (l) => `Better outcomes.` },
+                    { id: 'copper', name: 'Copper Wiring', cost: 10.00, level: 0, max: 10, getDesc: (l) => `Multiplier +${(0.2 * (l+1)).toFixed(1)}` },
+                    { id: 'insider', name: 'Insider Trading', cost: 25.00, level: 0, max: 10, getDesc: (l) => `Base Value +$${(0.05 * (l+1)).toFixed(2)}` },
+                    { id: 'gold', name: 'Gold Leaf', cost: 20.00, level: 0, max: 2, getDesc: (l) => `Adds ${l+1} $$ slice(s).` },
+                    { id: 'tips', name: 'Tip Jar', cost: 25.00, level: 0, max: 10, getDesc: (l) => `Passive +$${(0.10 * (l+1)).toFixed(2)} / 5s` },
+                ]
+            },
+            {
+                name: "PROFESSIONAL",
+                unlockReq: 25,
+                unlockPrice: 200.00,
+                upgrades: [
+                    { id: 'aero', name: 'Aerodynamics', cost: 60.00, level: 0, max: 10, getDesc: (l) => `Spin Speed +${(l+1)*3}%` },
+                    { id: 'tax', name: 'Tax Evasion', cost: 75.00, level: 0, max: 10, getDesc: (l) => `Profit Retention +${(l+1)}%` },
+                    { id: 'money_printer', name: 'Counterfeit', cost: 150.00, level: 0, max: 1, getDesc: (l) => `Upgrades a $$ to $$$` },
+                    { id: 'double', name: 'Double Down', cost: 125.00, level: 0, max: 5, getDesc: (l) => `2x Chance +${(l+1)*5}%.` },
+                    { id: 'loan', name: 'Loan Shark', cost: 150.00, level: 0, max: 5, getDesc: (l) => `Interest ${(l+1)}% per spin.` },
+                    { id: 'echo', name: 'Echo Chamber', cost: 200.00, level: 0, max: 1, getDesc: (l) => `2x multiplier on repeat tiers.` },
+                ]
+            },
+            {
+                name: "HIGH ROLLER",
+                unlockReq: 50,
+                unlockPrice: 1000.00,
+                upgrades: [
+                    { id: 'vip', name: 'VIP Access', cost: 500.00, level: 0, max: 5, getDesc: (l) => `Base Value +$${(0.20 * (l+1)).toFixed(2)}` },
+                    { id: 'jackpot', name: 'Jackpot Slice', cost: 750.00, level: 0, max: 2, getDesc: (l) => `Unlocks ${l+1} JACKPOT slice(s).` },
+                    { id: 'sub', name: 'Subwoofer', cost: 1000.00, level: 0, max: 5, getDesc: (l) => `Multiplier +${(20 * (l+1))}%` },
+                    { id: 'cool', name: 'Liquid Cooling', cost: 1200.00, level: 0, max: 5, getDesc: (l) => `Multiplier +${(l+1)}x` },
+                    { id: 'warp', name: 'Time Warp', cost: 1500.00, level: 0, max: 10, getDesc: (l) => `Faster Spins.` },
+                    { id: 'second', name: 'Second Wind', cost: 5000.00, level: 0, max: 5, getDesc: (l) => `Respin on $ (${(l+1)*20}%)` },
+                ]
+            },
+            {
+                name: "EXPERIMENTAL",
+                unlockReq: 80,
+                unlockPrice: 5000.00,
+                upgrades: [
+                    { id: 'flux_un', name: 'Overcharge', cost: 5000.00, level: 0, max: 1, getDesc: (l) => `Unlocks Overcharge Meter.` },
+                    { id: 'liquid_assets', name: 'Liquid Assets', cost: 7500.00, level: 0, max: 10, getDesc: (l) => `Passive +$${(5 * (l+1))} / 1s` },
+                    { id: 'plat', name: 'Platinum Slice', cost: 15000.00, level: 0, max: 1, getDesc: (l) => `Adds $$$$$ slice.` },
+                    { id: 'event', name: 'Event Horizon', cost: 10000.00, level: 0, max: 10, getDesc: (l) => `Overcharge Multi +${(l+1)}x.` },
+                    { id: 'cook', name: 'Cook Books', cost: 15000.00, level: 0, max: 10, getDesc: (l) => `Global Multi +${(l+1)}.0` },
+                    { id: 'panic', name: 'Panic Mode', cost: 25000.00, level: 0, max: 5, getDesc: (l) => `Frenzy Duration +${l+1}s` },
+                ]
+            },
+            {
+                name: "COSMIC",
+                unlockReq: 120,
+                unlockPrice: 50000.00,
+                upgrades: [
+                    { id: 'treasury', name: 'The Treasury', cost: 50000.00, level: 0, max: 10, getDesc: (l) => `Base Value +$${5 * (l+1)}` },
+                    { id: 'dark', name: 'Dark Matter', cost: 75000.00, level: 0, max: 5, getDesc: (l) => `Reality Distortion +${(l+1)*5}.0` },
+                    { id: 'off', name: 'Offshore Account', cost: 200000.00, level: 0, max: 10, getDesc: (l) => `Passive +$${(100 * (l+1))} / 1s` },
+                    { id: 'rigged', name: 'Rigged Magnet', cost: 500000.00, level: 0, max: 1, getDesc: (l) => `Jackpot x10 chance.` },
+                    { id: 'deed', name: 'THE DEED', cost: 10000000.00, level: 0, max: 1, getDesc: (l) => `Ownership.` },
+                ]
+            }
+        ];
+
+        const Upgrades = {};
+        Tiers.forEach(t => t.upgrades.forEach(u => Upgrades[u.id] = u));
+
+        // --- AUDIO ENGINE ---
+        const AudioEngine = {
+            ctx: null, master: null, sfxGain: null, musicGain: null,
+            init() {
+                if(this.ctx) return;
+                window.AudioContext = window.AudioContext || window.webkitAudioContext;
+                this.ctx = new AudioContext();
+                this.master = this.ctx.createGain();
+                this.master.gain.value = 0.5;
+                this.master.connect(this.ctx.destination);
+                this.sfxGain = this.ctx.createGain(); this.sfxGain.gain.value = 0.7; this.sfxGain.connect(this.master);
+                this.musicGain = this.ctx.createGain(); this.musicGain.gain.value = 0.4; this.musicGain.connect(this.master);
+                this.startEerieMusic();
+                this.startWind();
+            },
+            playTone(freq, type, duration, vol=0.1, slide=0) {
+                if(!this.ctx) return;
+                const osc = this.ctx.createOscillator();
+                const g = this.ctx.createGain();
+                osc.type = type; osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                if(slide !== 0) osc.frequency.linearRampToValueAtTime(freq+slide, this.ctx.currentTime+duration);
+                g.gain.setValueAtTime(vol, this.ctx.currentTime);
+                g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+                osc.connect(g); g.connect(this.sfxGain);
+                osc.start(); osc.stop(this.ctx.currentTime + duration);
+            },
+            playNoise(duration, vol=0.1) {
+                if(!this.ctx) return;
+                const b = this.ctx.createBuffer(1, this.ctx.sampleRate * duration, this.ctx.sampleRate);
+                const d = b.getChannelData(0); for(let i=0; i<d.length; i++) d[i] = Math.random() * 2 - 1;
+                const src = this.ctx.createBufferSource(); src.buffer = b;
+                const g = this.ctx.createGain();
+                g.gain.setValueAtTime(vol, this.ctx.currentTime);
+                g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+                src.connect(g); g.connect(this.sfxGain); src.start();
+            },
+            startEerieMusic() {
+                const o = this.ctx.createOscillator(); o.frequency.value = 40; 
+                const g = this.ctx.createGain(); g.gain.value = 0.15;
+                o.connect(g); g.connect(this.musicGain); o.start();
+                
+                // Drone
+                const d = this.ctx.createOscillator(); d.frequency.value = 35; d.type='sawtooth';
+                const dg = this.ctx.createGain(); dg.gain.value = 0.05;
+                d.connect(dg); dg.connect(this.musicGain); d.start();
+
+                setInterval(() => {
+                    if(Math.random() > 0.6) {
+                        const note = [80, 110, 130, 146, 164][Math.floor(Math.random()*5)];
+                        const osc = this.ctx.createOscillator(); osc.type='sine'; osc.frequency.value=note;
+                        const gn = this.ctx.createGain(); gn.gain.setValueAtTime(0.08, this.ctx.currentTime);
+                        gn.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime+4);
+                        osc.connect(gn); gn.connect(this.musicGain); osc.start(); osc.stop(this.ctx.currentTime+4);
+                    }
+                }, 3000);
+            },
+            startWind() {
+                const b = this.ctx.createBuffer(1, this.ctx.sampleRate*10, this.ctx.sampleRate);
+                const d = b.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+                const n = this.ctx.createBufferSource(); n.buffer=b; n.loop=true;
+                const f = this.ctx.createBiquadFilter(); f.type='lowpass'; f.frequency.value=200;
+                const g = this.ctx.createGain(); g.gain.value=0.15;
+                const lfo = this.ctx.createOscillator(); lfo.frequency.value=0.1;
+                const lfoG = this.ctx.createGain(); lfoG.gain.value=150;
+                lfo.connect(lfoG); lfoG.connect(f.frequency); lfo.start();
+                n.connect(f); f.connect(g); g.connect(this.musicGain); n.start();
+            },
+            sfxClick() { this.playTone(800, 'square', 0.05, 0.05); },
+            sfxBuy() { this.playTone(400, 'square', 0.1, 0.1); setTimeout(()=>this.playTone(600, 'square', 0.1, 0.1), 50); },
+            sfxDeny() { this.playTone(150, 'sawtooth', 0.2, 0.1, -20); },
+            sfxSpin() { this.playNoise(0.4, 0.1); this.playTone(100, 'sawtooth', 0.4, 0.1, -50); },
+            sfxLand() { this.playNoise(0.1, 0.5); this.playTone(100, 'square', 0.1, 0.4, -50); },
+            sfxWin(tier) {
+                if(tier===4 || tier===5) { // JACKPOT / PLATINUM - Huge
+                    this.playTone(400,'sawtooth',2.0,0.3); 
+                    setTimeout(()=>this.playTone(600,'sawtooth',2.0,0.3),100);
+                    setTimeout(()=>this.playTone(800,'sawtooth',2.0,0.3),200);
+                    setTimeout(()=>this.playTone(1200,'square',2.0,0.3),300);
+                    const s = this.ctx.createOscillator(); s.type='sawtooth'; s.frequency.value=100; s.frequency.linearRampToValueAtTime(800, this.ctx.currentTime+1);
+                    const g = this.ctx.createGain(); g.gain.value=0.2; g.gain.linearRampToValueAtTime(0, this.ctx.currentTime+1);
+                    s.connect(g); g.connect(this.sfxGain); s.start();
+                } else if (tier===3) { // $$$
+                    this.playTone(523.25,'triangle',0.5,0.2); 
+                    setTimeout(()=>this.playTone(659.25,'triangle',0.5,0.2),100);
+                    setTimeout(()=>this.playTone(783.99,'triangle',0.5,0.2),200);
+                } else { // Normal
+                    this.playTone(1200,'sine',0.1,0.1); 
+                    setTimeout(()=>this.playTone(1600,'sine',0.1,0.1),50);
+                }
+            },
+            sfxMeter(type) {
+                if(type === 'frenzy') {
+                    this.playTone(200, 'sawtooth', 1.0, 0.3);
+                    const lfo = this.ctx.createOscillator(); lfo.frequency.value=10; 
+                    const g = this.ctx.createGain(); g.gain.value=0.1; lfo.connect(g); g.connect(this.sfxGain); lfo.start(); lfo.stop(this.ctx.currentTime+1);
+                } else {
+                    this.playTone(800, 'square', 1.5, 0.2);
+                    this.playNoise(1.0, 0.2);
+                }
+            }
+        };
+
+        // --- VISUALS (THREE.JS) ---
+        const Visuals = {
+            scene: null, camera: null, renderer: null, wheelGroup: null, wheelMesh: null,
+            pointer: null, lights: [], particles: null,
+            rubble: [],
+            
+            init() {
+                if(this.renderer) return; 
+                this.scene = new THREE.Scene();
+                this.scene.fog = new THREE.FogExp2(0x020202, 0.025);
+                this.camera = new THREE.PerspectiveCamera(60, window.innerWidth/window.innerHeight, 0.1, 1000);
+                this.camera.position.set(0, 0, 8);
+                
+                this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+                this.renderer.shadowMap.enabled = true;
+                this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+                document.body.appendChild(this.renderer.domElement);
+                
+                this.createEnvironment();
+                this.createWheel(); 
+                this.createParticles();
+                
+                window.addEventListener('resize', () => {
+                    this.camera.aspect = window.innerWidth / window.innerHeight;
+                    this.camera.updateProjectionMatrix();
+                    this.renderer.setSize(window.innerWidth, window.innerHeight);
+                });
+            },
+
+            createEnvironment() {
+                const floorGeo = new THREE.PlaneGeometry(100, 100, 64, 64);
+                const pos = floorGeo.attributes.position;
+                for(let i=0; i<pos.count; i++) pos.setZ(i, pos.getZ(i) + (Math.random()*0.8)); 
+                floorGeo.computeVertexNormals();
+                const floorMat = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.9, metalness: 0.2 });
+                const floor = new THREE.Mesh(floorGeo, floorMat);
+                floor.rotation.x = -Math.PI / 2; floor.position.y = -4; floor.receiveShadow = true;
+                this.scene.add(floor);
+
+                // RUBBLE & PILLARS (Mix of HaW1 and HaW2 style)
+                const rubbleGeo = new THREE.BoxGeometry(1, 4, 1);
+                const rubbleMat = new THREE.MeshStandardMaterial({ color: 0x0a0a0a });
+                for(let i=0; i<400; i++) { // More pillars
+                    const m = new THREE.Mesh(rubbleGeo, rubbleMat);
+                    const ang = Math.random() * Math.PI * 2;
+                    const rad = 15 + Math.random() * 60; 
+                    m.position.set(Math.cos(ang)*rad, -2, Math.sin(ang)*rad);
+                    m.scale.set(1 + Math.random()*2, 1 + Math.random()*8, 1 + Math.random()*2);
+                    m.rotation.y = Math.random();
+                    this.scene.add(m);
+                }
+
+                const ambient = new THREE.AmbientLight(0x222222); 
+                this.scene.add(ambient);
+
+                const light = new THREE.PointLight(0xffaa55, 1, 30);
+                light.position.set(0, 5, 2);
+                light.castShadow = true;
+                this.scene.add(light);
+                this.lights.push({ l: light, base: 1.0, flicker: true });
+
+                const spot = new THREE.SpotLight(0xffffff, 3);
+                spot.position.set(5, 10, 8);
+                spot.lookAt(0,0,0);
+                spot.castShadow = true;
+                spot.angle = 0.4; spot.penumbra = 0.5;
+                this.scene.add(spot);
+            },
+
+            createWheel() {
+                this.wheelGroup = new THREE.Group();
+                const radius = 2.5; const depth = 0.4;
+                const geo = new THREE.CylinderGeometry(radius, radius, depth, 32);
+                geo.rotateX(Math.PI / 2); 
+                const mat = new THREE.MeshStandardMaterial({ color: 0x444444, metalness: 0.6, roughness: 0.3, emissive: 0x111111 });
+                this.wheelMesh = new THREE.Mesh(geo, mat);
+                this.wheelMesh.castShadow = true;
+                this.wheelGroup.add(this.wheelMesh);
+
+                const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.6, 16), new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 1.0, roughness: 0.2 }));
+                cap.rotateX(Math.PI/2);
+                this.wheelGroup.add(cap);
+
+                // Stand
+                const legGeo = new THREE.BoxGeometry(0.5, 6, 0.5);
+                const legMat = new THREE.MeshStandardMaterial({ color: 0x333333 });
+                const leftLeg = new THREE.Mesh(legGeo, legMat); leftLeg.position.set(-2.8, -2, 0); leftLeg.rotateZ(0.2);
+                const rightLeg = new THREE.Mesh(legGeo, legMat); rightLeg.position.set(2.8, -2, 0); rightLeg.rotateZ(-0.2);
+                const bar = new THREE.Mesh(new THREE.BoxGeometry(6, 0.4, 0.4), legMat); bar.position.y = 0;
+                
+                const stand = new THREE.Group();
+                stand.add(leftLeg, rightLeg, bar); stand.position.z = -0.5;
+                this.scene.add(stand);
+
+                // Pointer - ATTACHED TO SCENE, NOT WHEEL
+                this.pointer = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.8, 8), new THREE.MeshStandardMaterial({ color: 0xff0000, emissive: 0x550000 }));
+                this.pointer.position.set(0, 2.8, 0.1);
+                this.pointer.rotation.z = Math.PI;
+                this.scene.add(this.pointer); // Parent is scene
+
+                this.scene.add(this.wheelGroup);
+                this.updateTexture();
+            },
+            
+            createParticles() {
+                const geo = new THREE.BufferGeometry();
+                const pos = [];
+                for(let i=0; i<1500; i++) pos.push((Math.random()-0.5)*40, (Math.random()-0.5)*20, (Math.random()-0.5)*20);
+                geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+                const mat = new THREE.PointsMaterial({ color: 0xaaaaaa, size: 0.05, transparent: true, opacity: 0.3 });
+                this.particles = new THREE.Points(geo, mat);
+                this.scene.add(this.particles);
+            },
+
+            updateTexture() {
+                const cvs = document.createElement('canvas'); cvs.width=1024; cvs.height=1024;
+                const ctx = cvs.getContext('2d');
+                const cx=512, cy=512, r=500, arc=(Math.PI*2)/8;
+                
+                const maxTier = Math.max(...Game.tiersUnlocked);
+                
+                // Base Styles
+                let colors = ['#222', '#333'];
+                let stroke = '#000';
+                
+                // Visuals tied to unlocked tiers
+                if(maxTier >= 1) colors = ['#441111', '#111111']; 
+                if(maxTier >= 2) colors = ['#443311', '#222222']; 
+                if(maxTier >= 3) { colors = ['#111111', '#222222']; stroke = '#0ff'; } 
+                if(maxTier >= 4) colors = ['#330000', '#000000']; 
+                if(maxTier >= 5) { colors = ['#001100', '#002200']; stroke = '#0f0'; } 
+
+                for(let i=0; i<8; i++) {
+                    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, i*arc, (i+1)*arc); ctx.closePath();
+                    
+                    // Logic for slice types
+                    let type = 1;
+                    const jackpotLvl = Upgrades['jackpot'].level;
+                    const plat = Upgrades['plat'].level > 0;
+                    const paint = Upgrades['paint'].level > 0;
+                    const goldLvl = Upgrades['gold'].level;
+                    const moneyPrinter = Upgrades['money_printer'].level > 0;
+
+                    // i=0 is main jackpot slot
+                    if(i===0) type = plat ? 5 : (jackpotLvl >= 1 ? 4 : 3);
+                    // i=4 is secondary jackpot slot if upgraded
+                    else if(i===4) {
+                         if (jackpotLvl >= 2) type = 4;
+                         else type = 3; // Default $$$
+                    }
+                    else if(i===2||i===6) type = 2; // $$
+                    else {
+                        // Base $ slots
+                        if(i===1 && paint) type=2;
+                        if(i===3 && goldLvl >= 1) type=2;
+                        if(i===7 && goldLvl >= 2) type=2;
+                        if(i===5 && moneyPrinter) type=3; // Upgraded to $$$
+                    }
+
+                    if(Game.frenzyActive) ctx.fillStyle = `hsl(${Math.random()*360}, 60%, 50%)`;
+                    else if(Game.fluxActive) ctx.fillStyle = `hsl(${180 + Math.random()*40}, 80%, 50%)`;
+                    else if(type===5) ctx.fillStyle = '#e5e4e2'; // Platinum
+                    else if(type===4) ctx.fillStyle = '#d4af37'; // Gold
+                    else if(type===3) ctx.fillStyle = '#881111'; // Red $$$
+                    else if(type===2) ctx.fillStyle = '#aa8822'; // $$
+                    else ctx.fillStyle = (i%2===0) ? colors[0] : colors[1]; 
+
+                    ctx.fill();
+                    ctx.lineWidth = 10; ctx.strokeStyle = stroke; ctx.stroke();
+
+                    // Text
+                    ctx.save();
+                    ctx.translate(cx, cy);
+                    ctx.rotate(i*arc + arc/2);
+                    ctx.textAlign = "right";
+                    ctx.font = "bold 60px Arial";
+                    ctx.shadowColor="black"; ctx.shadowBlur=10;
+                    
+                    let val = "$"; 
+                    if (type === 5) { val = "$$$$$"; ctx.fillStyle = "#000"; }
+                    else if (type === 4) { val = "JACKPOT"; ctx.fillStyle = "#000"; }
+                    else if (type === 3) { val = "$$$"; ctx.fillStyle = "#f00"; } 
+                    else if (type === 2) { val = "$$"; ctx.fillStyle = "#fff"; } 
+                    else ctx.fillStyle = "#888";
+
+                    ctx.fillText(val, r - 50, 20);
+                    ctx.restore();
+                }
+
+                // Grunge overlay
+                ctx.globalCompositeOperation = 'multiply';
+                for(let i=0; i<500; i++) {
+                    ctx.fillStyle = `rgba(0,0,0,${Math.random()*0.3})`;
+                    ctx.beginPath(); ctx.arc(Math.random()*1024, Math.random()*1024, Math.random()*50, 0, Math.PI*2); ctx.fill();
+                }
+
+                this.wheelMesh.material.map = new THREE.CanvasTexture(cvs);
+                this.wheelMesh.material.needsUpdate = true;
+            },
+
+            render() {
+                if(!this.renderer) return;
+                this.lights.forEach(obj => {
+                    if(obj.flicker && Math.random() > 0.95) obj.l.intensity = obj.base * (Math.random()*0.5 + 0.5); 
+                    else obj.l.intensity = obj.base;
+                });
+                if(this.particles) this.particles.rotation.y += 0.0005;
+
+                if (Game.frenzyActive || Game.fluxActive) {
+                    this.camera.position.x = (Math.random()-0.5) * 0.2;
+                    this.camera.position.y = (Math.random()-0.5) * 0.2;
+                } else if(!Game.endTriggered) {
+                    this.camera.position.set(0, 0, 8);
+                }
+
+                this.renderer.render(this.scene, this.camera);
+            }
+        };
+
+        // --- CORE GAME LOOP ---
+        function startGame() {
+            document.getElementById('start-screen').style.display = 'none';
+            AudioEngine.init();
+            Visuals.init();
+            Game.active = true;
+            initShopUI();
+            gameLoop();
+            
+            // Passives
+            setInterval(() => { if(Game.active) addPassive(Upgrades['pocket'].level * 0.02); }, 5000);
+            setInterval(() => { if(Game.active) addPassive(Upgrades['tips'].level * 0.10); }, 5000);
+            setInterval(() => { if(Game.active) addPassive(Upgrades['liquid_assets'].level * 5.00); }, 1000);
+            setInterval(() => { if(Game.active) addPassive(Upgrades['off'].level * 100.00); }, 1000);
+        }
+        
+        function addPassive(amount) {
+            if(amount > 0) { Game.money += amount; updateUI(); }
+        }
+
+        function spinWheel(respinSpeed = 1.0) {
+            if (Game.isSpinning) return;
+            
+            Game.isSpinning = true;
+            Game.spinTime = 0;
+            
+            let dur = 3.0 / respinSpeed;
+            const bearing = Upgrades['bearing'].level;
+            const warp = Upgrades['warp'].level;
+            
+            let reduction = (bearing * 0.05) + (warp * 0.05); 
+            dur = Math.max(0.5, dur - reduction);
+            Game.spinDuration = dur;
+            
+            // NOTE: Wheel rotates on Z axis for the Cylinder oriented this way
+            Game.startRot = Visuals.wheelGroup.rotation.z;
+            
+            // 8 Segments. Each is PI/4.
+            // Pointer is UP (PI/2 visual, logical PI).
+            // We want to land on a center.
+            const segAngle = (Math.PI * 2) / 8;
+            
+            // Add lots of spins + random
+            let rawTarget = Game.startRot - ((Math.PI * 2) * 5) - (Math.random() * (Math.PI * 2));
+            
+            // Snap to center logic
+            let remainder = rawTarget % segAngle;
+            let distToCenter = (segAngle/2) - remainder;
+            Game.targetRot = rawTarget + distToCenter;
+
+            AudioEngine.sfxSpin();
+        }
+
+        function gameLoop() {
+            requestAnimationFrame(gameLoop);
+            if(!Visuals.renderer) return; 
+            
+            if(!Game.active && !Game.endTriggered) { Visuals.render(); return; }
+            
+            if(Game.endTriggered) { 
+                // Death Spin
+                Visuals.wheelGroup.rotation.z -= 0.5; // Super fast (10x normal roughly)
+                Visuals.render(); 
+                return; 
+            }
+
+            if(Game.isSpinning) {
+                const dt = 1/60; 
+                Game.spinTime += dt;
+                
+                let t = Game.spinTime / Game.spinDuration;
+                if(t > 1) t = 1;
+                
+                const ease = 1 - Math.pow(1 - t, 3);
+                const currentRot = Game.startRot + (Game.targetRot - Game.startRot) * ease;
+                
+                // Rotation on Z for this wheel orientation
+                Visuals.wheelGroup.rotation.z = currentRot;
+                
+                if(t >= 1) {
+                    Game.isSpinning = false;
+                    AudioEngine.sfxLand();
+                    resolveSpin();
+                }
+            }
+            Visuals.render();
+        }
+
+        function resolveSpin() {
+            // Calculate index based on rotation
+            const rot = Math.abs(Visuals.wheelGroup.rotation.z) % (Math.PI * 2);
+            // Visuals.wheelGroup starts with index 0 at right? 
+            // Pointer is at Top (PI/2)
+            // Need to map rotation to index under pointer.
+            const segAngle = (Math.PI * 2) / 8;
+            // Shift rotation by PI/2 to align 0 with top?
+            // Simplified: Just use raw math.
+            // If rot is 0, Index ? is at top. 
+            // Let's assume standard math: 
+            const idx = Math.floor((rot + (segAngle/2)) / segAngle) % 8;
+            
+            // MAPPING:
+            // 0: Right, 1: Top-Right, 2: Top, 3: Top-Left... 
+            // Actually Three.js cylinder UV mapping starts at one side.
+            // Let's rely on visuals logic:
+            // 0 is Jackpot. 
+            
+            let tier = 1;
+            const jackpotLvl = Upgrades['jackpot'].level;
+            const plat = Upgrades['plat'].level > 0;
+            const paint = Upgrades['paint'].level > 0;
+            const goldLvl = Upgrades['gold'].level;
+            const moneyPrinter = Upgrades['money_printer'].level > 0;
+
+            // Logic matching updateTexture
+            if(idx===0) tier = plat ? 5 : (jackpotLvl >= 1 ? 4 : 3);
+            else if(idx===4) {
+                 if (jackpotLvl >= 2) tier = 4;
+                 else tier = 3; 
+            }
+            else if(idx===2 || idx===6) tier = 2;
+            else {
+                if(idx===1 && paint) tier=2;
+                if(idx===3 && goldLvl >= 1) tier=2;
+                if(idx===7 && goldLvl >= 2) tier=2;
+                if(idx===5 && moneyPrinter) tier=3;
+            }
+
+            if(Game.fluxActive) {
+                tier = Math.max(tier, 3); 
+                pushFloat("OVERCHARGE!", "#0ff");
+            } 
+            
+            // SECOND WIND
+            // 20% per level, max 100%
+            if(tier===1 && Upgrades['second'].level > 0 && Math.random() < (Upgrades['second'].level * 0.2)) {
+                pushFloat("SECOND WIND", "#aaf");
+                spinWheel(3.0); 
+                return;
+            }
+
+            let val = 0.01;
+            if(tier===2) val = 0.02;
+            if(tier===3) val = 0.05;
+            if(tier===4) val = 5.00;
+            if(tier===5) val = 25.00;
+
+            // Base Value Increases per Tier
+            // Tier 1: polish (0.01)
+            // Tier 2: insider (0.05)
+            // Tier 3: vip (0.20)
+            // Tier 6: treasury (5.00)
+            val += (Upgrades['polish'].level * 0.01);
+            val += (Upgrades['insider'].level * 0.05);
+            val += (Upgrades['vip'].level * 0.20);
+            val += (Upgrades['treasury'].level * 5.00);
+            
+            let multi = 1.0;
+            multi += (Upgrades['mint'].level * 0.1);
+            multi += (Upgrades['copper'].level * 0.2);
+            multi += (Upgrades['sub'].level * 0.2);
+            multi += (Upgrades['cool'].level * 1.0);
+            multi += (Upgrades['cook'].level * 1.0);
+            multi += (Upgrades['dark'].level * 1.0);
+            
+            if(Game.frenzyActive) multi *= 5.0;
+            // FIXED: Removed chaos reference, used 'event'
+            if(Game.fluxActive) multi *= (5.0 + Upgrades['event'].level); 
+
+            // Double Down / Crit
+            if(Math.random() < (Upgrades['double'].level * 0.05)) {
+                val *= 2; 
+                pushFloat("2x LUCKY!", "#f55");
+            }
+
+            if(Game.lastTier === tier && Upgrades['echo'].level > 0) {
+                multi *= 2.0; 
+                pushFloat("COMBO x2", "#ff0");
+            }
+            Game.lastTier = tier;
+
+            val *= multi;
+            val *= (1 + Upgrades['tax'].level * 0.01); 
+
+            if(Upgrades['loan'].level > 0) val -= (Game.money * 0.01 * Upgrades['loan'].level);
+            if (val < 0) val = 0;
+
+            Game.money += val;
+            AudioEngine.sfxWin(tier);
+            
+            // Display Result Above Wheel
+            let resultTxt = tier === 5 ? "PLATINUM" : (tier === 4 ? "JACKPOT" : (tier === 3 ? "$$$" : (tier===2 ? "$$" : "$")));
+            let color = tier >= 4 ? "#d4af37" : (tier === 3 ? "#f00" : "#fff");
+            
+            pushFloat(resultTxt, color);
+            if(val > 0) pushFloat(`+$${val.toFixed(2)}`, "#0f0");
+
+            // Frenzy Logic
+            Game.frenzy += 5;
+            if(Game.frenzy >= 100 && !Game.frenzyActive) {
+                Game.frenzyActive = true; Game.frenzy = 0;
+                AudioEngine.sfxMeter('frenzy');
+                setTimeout(()=>{ Game.frenzyActive=false; }, 5000 + (Upgrades['panic'].level * 1000));
+            }
+            
+            // Flux Logic
+            if(Upgrades['flux_un'].level > 0) {
+                if(Game.fluxActive) {
+                    Game.fluxActive = false; Game.flux = 0;
+                } else {
+                    let fillRate = (tier * 3); // Removed broken chaos upgrade
+                    Game.flux += fillRate;
+                    if(Game.flux >= 100) {
+                        Game.flux = 100; Game.fluxActive = true;
+                        AudioEngine.sfxMeter('flux');
+                    }
+                }
+            }
+            
+            updateUI();
+        }
+
+        // Floating Text System (Stacking)
+        function pushFloat(txt, col) {
+            const container = document.getElementById('floating-container');
+            
+            // Move existing up
+            const existing = document.querySelectorAll('.float-item');
+            existing.forEach(el => {
+                const currentTop = parseFloat(el.style.top || "50");
+                el.style.top = (currentTop - 40) + "%"; // Shift up
+            });
+
+            const el = document.createElement('div');
+            el.className = 'float-item';
+            el.innerText = txt;
+            el.style.color = col;
+            el.style.left = '50%';
+            el.style.top = '40%'; // Start position (above wheel)
+            
+            container.appendChild(el);
+            setTimeout(() => el.remove(), 2000);
+        }
+
+        // --- SHOP UI ---
+        function initShopUI() {
+            const container = document.getElementById('tiers-container');
+            container.innerHTML = '';
+            
+            Tiers.forEach((tier, tIdx) => {
+                const tierDiv = document.createElement('div');
+                tierDiv.className = 'tier-block';
+                tierDiv.id = `tier-${tIdx}`;
+                
+                const h = document.createElement('div');
+                h.className = 'tier-header';
+                h.innerText = `TIER ${tIdx+1}: ${tier.name}`;
+                tierDiv.appendChild(h);
+                
+                tier.upgrades.forEach(u => {
+                    const card = document.createElement('div');
+                    card.className = 'upgrade-card';
+                    card.id = `upg-${u.id}`;
+                    card.onclick = () => buy(u.id);
+                    card.onmouseenter = () => AudioEngine.sfxClick();
+                    
+                    const descText = u.getDesc ? u.getDesc(u.level) : '';
+                    
+                    card.innerHTML = `
+                        <div class="u-top"><span class="u-name">${u.name}</span><span class="u-cost">$${u.cost.toFixed(2)}</span></div>
+                        <div class="u-desc">${descText}</div>
+                        <div class="u-lvl-container">
+                            <div class="u-lvl-fill" style="width:0%"></div>
+                            <div class="u-lvl-text">Lvl ${u.level}/${u.max}</div>
+                        </div>
+                    `;
+                    tierDiv.appendChild(card);
+                });
+                
+                const overlay = document.createElement('div');
+                overlay.className = 'tier-overlay';
+                overlay.id = `lock-${tIdx}`;
+                overlay.innerHTML = `<div class="lock-msg">LOCKED</div>`;
+                tierDiv.appendChild(overlay);
+
+                container.appendChild(tierDiv);
+            });
+            updateShopVisibility();
+            updateUI(); 
+        }
+
+        function updateShopVisibility() {
+            Tiers.forEach((tier, tIdx) => {
+                const block = document.getElementById(`tier-${tIdx}`);
+                const overlay = document.getElementById(`lock-${tIdx}`);
+                
+                let visible = false;
+                if (tIdx === 0) visible = true;
+                else {
+                    if (Game.tiersUnlocked.includes(tIdx - 1)) visible = true;
+                }
+                
+                if (visible) {
+                    block.classList.add('visible');
+                    const isUnlocked = Game.tiersUnlocked.includes(tIdx);
+                    
+                    if(!isUnlocked) {
+                        overlay.style.display = 'flex';
+                        const reqMet = Game.totalUpgrades >= tier.unlockReq;
+                        
+                        let html = '';
+                        if(!reqMet) {
+                            const remaining = tier.unlockReq - Game.totalUpgrades;
+                            html = `LOCKED<br><span style="font-size:16px; color:#aa5555">Need ${remaining} more Upgrades<br>(Total: ${Game.totalUpgrades}/${tier.unlockReq})</span>`;
+                        } else {
+                            html = `<div style="text-align:center">
+                                    <div style="color:#55ff55; margin-bottom:5px">ACCESS GRANTED</div>
+                                    <button class="unlock-btn" onclick="unlockTier(${tIdx})">UNLOCK: $${tier.unlockPrice.toFixed(2)}</button>
+                                    </div>`;
+                        }
+                        overlay.querySelector('.lock-msg').innerHTML = html;
+                        block.classList.add('tier-locked');
+                    } else {
+                        overlay.style.display = 'none';
+                        block.classList.remove('tier-locked');
+                    }
+                } else {
+                    block.classList.remove('visible');
+                }
+            });
+        }
+        
+        window.unlockTier = function(tIdx) {
+            const tier = Tiers[tIdx];
+            if(Game.money >= tier.unlockPrice) {
+                Game.money -= tier.unlockPrice;
+                Game.tiersUnlocked.push(tIdx);
+                AudioEngine.sfxBuy();
+                Visuals.updateTexture();
+                updateUI();
+                updateShopVisibility();
+            } else {
+                AudioEngine.sfxDeny();
+            }
+        };
+        
+        function buy(id) {
+            const u = Upgrades[id];
+            if(!u || u.level >= u.max) { AudioEngine.sfxDeny(); return; }
+            let parentTierIdx = Tiers.findIndex(t => t.upgrades.includes(u));
+            if(!Game.tiersUnlocked.includes(parentTierIdx)) { AudioEngine.sfxDeny(); return; }
+
+            if(Game.money >= u.cost) {
+                Game.money -= u.cost;
+                u.level++;
+                u.cost *= 1.5; 
+                Game.totalUpgrades++;
+                AudioEngine.sfxBuy();
+                if(['paint','gold','jackpot','plat','money_printer'].includes(id)) Visuals.updateTexture();
+                if(id==='flux_un') document.getElementById('flux-frame').style.display='block';
+                if(id==='deed') triggerEnd();
+                updateUI();
+                updateShopVisibility();
+            } else {
+                AudioEngine.sfxDeny();
+            }
+        }
+        
+        function updateUI() {
+            document.getElementById('money-display').innerText = `$${Game.money.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            document.getElementById('frenzy-fill').style.width = Game.frenzy + "%";
+            document.getElementById('flux-fill').style.width = Game.flux + "%";
+            
+            Object.values(Upgrades).forEach(u => {
+                const el = document.getElementById(`upg-${u.id}`);
+                if(!el) return;
+                const cEl = el.querySelector('.u-cost');
+                const dEl = el.querySelector('.u-desc');
+                const lFill = el.querySelector('.u-lvl-fill');
+                const lText = el.querySelector('.u-lvl-text');
+                
+                dEl.innerText = u.getDesc(u.level);
+                const pct = (u.level / u.max) * 100;
+                lFill.style.width = `${pct}%`;
+                lText.innerText = `Lvl ${u.level}/${u.max}`;
+
+                if(u.level >= u.max) {
+                    cEl.innerText = "MAX";
+                    el.classList.add('maxed'); 
+                    el.classList.remove('unaffordable');
+                    lFill.style.background = '#55ff55';
+                } else {
+                    let costString;
+                    if (u.cost >= 1000) costString = `$${Math.round(u.cost).toLocaleString()}`;
+                    else costString = `$${u.cost.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+                    cEl.innerText = costString;
+                    
+                    if(Game.money < u.cost) {
+                        el.classList.add('unaffordable');
+                        el.classList.remove('maxed');
+                    } else { 
+                        el.classList.remove('unaffordable'); 
+                        el.classList.remove('maxed'); 
+                    }
+                }
+            });
+            updateShopVisibility();
+        }
+
+        function triggerEnd() {
+            Game.active = false;
+            Game.endTriggered = true;
+            document.getElementById('shop-panel').style.display = 'none';
+            document.getElementById('money-display').style.display = 'none';
+            
+            // HaW2,1 Style Ending
+            // 1. Lift Camera up slightly to look at wheel
+            // 2. Zoom BACK fast
+            
+            let z = 8;
+            let y = 0;
+            const endInt = setInterval(() => {
+                // Lift up slightly first
+                if (y < 4) {
+                    y += 0.05;
+                    Visuals.camera.position.y = y;
+                    Visuals.camera.lookAt(0,0,0);
+                } else {
+                    // Zoom back
+                    z += 0.2; // Fast zoom
+                    Visuals.camera.position.z = z;
+                    Visuals.camera.position.y = 4 + (z/5); // Keep lifting slightly
+                    Visuals.camera.lookAt(0,0,0);
+                }
+
+                if(z > 80) {
+                    clearInterval(endInt);
+                    document.getElementById('end-screen').style.display = 'flex';
+                    setTimeout(() => document.getElementById('end-screen').style.opacity = 1, 100);
+                    document.getElementById('end-stats').innerText = `Wealth: $${Game.money.toLocaleString()}`;
+                }
+            }, 20);
+        }
+
+        // --- INPUT ---
+        document.addEventListener('keydown', (e) => {
+            if(!Game.active) return;
+            if(e.code === 'Space') { e.preventDefault(); spinWheel(); }
+            
+            if(e.altKey && e.key === '0') {
+                e.preventDefault();
+                Game.money += 500;
+                AudioEngine.sfxBuy();
+                updateUI();
+                pushFloat("+$500 CHEAT", "#0f0");
+            }
+            
+            if(e.altKey && e.key === '6') {
+                e.preventDefault();
+                pushFloat("DEV MODE ENABLED", "#0f0");
+                const excluded = ['rigged', 'deed'];
+                Tiers.forEach(t => {
+                    t.upgrades.forEach(u => {
+                        if (!excluded.includes(u.id)) {
+                            u.level = u.max;
+                        }
+                    });
+                });
+                Game.totalUpgrades = 9999; 
+                Game.money += 15000000; 
+                Game.tiersUnlocked = [0,1,2,3,4,5];
+                Visuals.updateTexture();
+                document.getElementById('flux-frame').style.display='block';
+                updateShopVisibility();
+                updateUI();
+            }
+        });
+
+    </script>
+</body>
+</html>
