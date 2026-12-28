@@ -1,0 +1,48 @@
+<canvas id="stage"></canvas>
+<div id="heat" hidden></div><div id="flash"></div>
+<main id="game">
+ <div id="hud">
+  <div id="money">$0.00</div><div id="circle"></div>
+  <div id="bells"></div>
+  <div class="bar" id="stormbar"><i id="sfill"></i><span id="stext"></span><b id="plock"></b></div>
+  <div id="stats"></div><div id="relicrow"></div><div id="boons"></div>
+ </div>
+ <div id="duelbar" hidden><div><h3 id="dname"></h3><small id="ddesc"></small><div class="dots"><span>Marks<i id="dhits"></i></span><span>Spins<i id="dspins"></i></span></div></div></div>
+ <div id="stormbig" hidden><b>Maelstrom</b><div><i id="stormt"></i></div><small>Strike each lit wedge as it passes the pointer</small></div>
+ <div id="cool"><span>Wait</span><div><i></i></div><b>1.0s</b></div>
+ <div id="mult"><b></b><div></div></div>
+ <div id="placing" hidden><div><span id="placeart"></span><span><b id="placename"></b><span id="placetext">Click a wedge to replace it</span></span><button id="tossit">Throw it back</button></div></div>
+ <div class="side"><button id="bottle" hidden aria-label="Open the bottle"><span></span></button></div>
+ <div id="lcol"><div id="toasts" aria-live="polite"></div><div id="hint"><span id="hinttext"></span></div></div>
+ <div id="corner"><button id="ledgerbtn" title="Log [L]"><i></i><span>Log</span></button><button id="menubtn" title="Settings [Esc]"><i></i><span>Settings</span></button></div>
+ <aside id="shop"><div class="awn"></div><div class="fan"><i></i><i></i><i></i><i></i></div><div id="crest"></div><h2>Davy Jones’ Locker</h2><button id="shopclose">Close</button><div class="rule"></div>
+  <div id="big"><button id="belltoll"></button><button id="dredge"></button></div><div id="list"><div id="sold">Claimed in full</div></div><div id="foot"></div></aside>
+ <div id="dock">
+  <div id="say" class="say"></div><div id="goal" hidden></div>
+  <div id="haul"><div><span class="k">Your haul</span><span id="haulv">$0.00</span></div><div id="chain"><span class="k">Chain</span><b>×1</b></div><div id="ringx" hidden><span class="k">Ring</span><b>×1</b></div><div id="risk"><span class="k">Danger</span><b>17%</b></div><button id="bank" disabled>Bank it</button></div>
+  <div id="bar"><div id="crewbox"><button id="skiptut" hidden>Skip tutorial</button><button id="auto" hidden></button><button id="bankat" hidden></button></div><button id="roll"><span>Spin</span></button><div id="keys"><div id="k1"><kbd>Space</kbd><span>Spin the wheel</span></div><div id="k2"><kbd>Space</kbd><span>again to drop the anchor</span></div><div id="k3"><kbd>B</kbd><span>Bank your haul</span></div></div><button id="shopbtn">Locker</button></div>
+ </div>
+</main>
+<div id="tip"></div>
+<div id="coach" role="status" aria-live="polite" hidden><i></i><div class="ct"><b></b><span></span></div><p></p><button>Got it</button></div>
+<div class="letter t"></div><div class="letter b"></div><div id="cinetext" class="say"></div>
+
+<section class="screen show" id="title">
+ <div class="fan"><i></i><i></i><i></i><i></i></div>
+ <div><h1 class="logo"><span>HOUSE</span><span class="l2">ALWAYS WINS II</span></h1><div class="tag"><b id="tagname">The Drowned Floor</b><span>Spin the wheel. Ring seven bells. Raise the ship.</span></div></div>
+ <div class="menu"><button id="enter"><i></i><span>Come aboard</span><i></i></button><div id="saveinfo" class="fine"></div><div class="row"><button id="how"><i></i><span>How to play</span></button><button id="tset" aria-label="Settings" title="Settings"></button></div><div class="fine">Game made by: FreeZ / Matīss Jasnovs. Version 2.3</div></div>
+</section>
+<section class="screen" id="dealscr"><div class="ev"><div class="scene"><div class="rays"></div><div class="bub"><i></i><i></i><i></i><i></i><i></i><i></i></div><div id="bottleart"></div></div><h2 id="dealtitle"></h2><div class="say" id="dealtext"></div></div><div class="cards" id="dealcards"></div></section>
+<section class="screen" id="draftscr"><h2 id="drafttitle">The net comes up</h2><div class="cards" id="draftcards"></div><div class="fine">Set a wedge on its twin to raise its stars, up to three.</div><div class="row"><button id="draftskip">Throw them all back</button></div><button id="peek" aria-label="See your wheel"><i></i><span>Your wheel</span></button><div id="peekbox"><canvas width="900" height="900"></canvas><div id="peeklist"></div></div></section>
+<section class="screen veil" id="howscr"><div class="panel frame" id="howbox"></div></section>
+<section class="screen veil" id="ledscr"><div id="book"><div class="cover"></div><div class="page l" id="pgL"></div><div class="page r" id="pgR"></div><div id="tabs" role="tablist" aria-label="Log sections"></div><div id="subs" aria-label="Parts of this section"></div></div><div id="bnav"><button id="bprev" aria-label="Previous page"></button><button id="bclose">Close the log</button><button id="bnext" aria-label="Next page"></button></div></section>
+<section class="screen veil" id="setscr"><div class="panel frame"><header class="phead"><i data-ic="gear"></i><h2>Settings</h2></header>
+ <h3 class="hsec"><span>Sound</span></h3>
+ <label class="set"><i data-ic="note"></i><span>Music</span><input type="range" id="vmus" min="0" max="1" step=".05"><output></output></label>
+ <label class="set"><i data-ic="speaker"></i><span>Effects</span><input type="range" id="vsfx" min="0" max="1" step=".05"><output></output></label>
+ <h3 class="hsec"><span>Picture</span></h3>
+ <div class="set"><i data-ic="gem"></i><span>Graphics</span><div id="qual" class="seg" role="group" aria-label="Graphics"><button data-q="auto">Auto</button><button data-q="high">High</button><button data-q="medium">Medium</button><button data-q="low">Low</button></div></div>
+ <label class="set"><i data-ic="flash"></i><span>Reduce flashing</span><input type="checkbox" id="calm" role="switch"></label>
+ <div class="tiles"><button id="full"><i data-ic="screen"></i>Fullscreen</button><button id="how2"><i data-ic="compass"></i>How to play</button><button id="tomenu"><i data-ic="home"></i>Return to main menu</button></div>
+ <button data-close class="plate">Resume</button><button id="reset"><i data-ic="skull"></i><span>Wipe save</span></button></div></section>
+<section class="screen" id="end"><h1 class="logo"><span id="endtitle">THAT WAS NOT THE SUN</span></h1><div class="say" id="endsay"></div><div class="ledger" id="endstats"></div><h3 id="marktitle" style="color:#f0cd78;font-size:22px">Keep one relic when you wake</h3><div class="cards" id="marks"></div><div class="row"><button id="descend" disabled>Wake up</button><button id="leave">Leave the ship</button></div><div class="fine">Game made by: FreeZ / Matīss Jasnovs</div></section>
