@@ -1,33 +1,30 @@
-// ---------- how to play: short steps, each with a small moving picture
+// ---------- how to play: one big moving picture and a few words at a time. The portholes below jump to any part
 function buildHow({D,ART,root}){
- const ic=ART.icon,TAU=Math.PI*2,pt=(a,r)=>`${(60+Math.sin(a)*r).toFixed(1)} ${(60-Math.cos(a)*r).toFixed(1)}`;
- const wheel=(cls,cols)=>`<svg class="hw ${cls}" viewBox="0 0 120 120" aria-hidden="true"><g>${cols.map((c,i)=>{const n=cols.length,a=(i-.5)*TAU/n,b=(i+.5)*TAU/n;return `<path d="M60 60L${pt(a,48)}A48 48 0 0 1 ${pt(b,48)}Z" fill="${c}" stroke="#e8b84a" stroke-width="1.600"/>`}).join('')}${cols.map((c,i)=>{const [x,y]=pt(i*TAU/cols.length,32).split(' ');return ic(c==R?'shark':c==B?'silver':'coin').replace('<svg ',`<svg class="wi" x="${x-9}" y="${y-9}" width="18" height="18" `)}).join('')}<circle cx="60" cy="60" r="50" fill="none" stroke="#7a4a20" stroke-width="7"/><circle cx="60" cy="60" r="53.500" fill="none" stroke="#e8b84a" stroke-width="1.600"/>${cols.map((c,i)=>{const [x,y]=pt((i+.5)*TAU/cols.length,50).split(' ');return `<circle cx="${x}" cy="${y}" r="2.600" fill="#fff0c0"/>`}).join('')}<circle cx="60" cy="60" r="11" fill="#c98a3a" stroke="#04141a" stroke-width="2"/></g><path d="M52 1H68L60 21Z" fill="#ff8a5a" stroke="#04141a" stroke-width="2"/></svg>`;
- const A='#8a5a1c',B='#2f6a80',G='#ffcf5a',R='#7a1420';
- const step=(n,t,txt,pic,key)=>`<li class="hs"><div class="pic">${pic}</div><h3><i>${n}</i>${t}</h3><p>${txt}</p>${key}</li>`;
- const k=(...a)=>`<div class="hk">${a.map(x=>`<kbd>${x}</kbd>`).join('')}</div>`;
- const tile=(i,t,txt,tag='')=>`<div class="ht"><span class="hi">${HOWART(i)}</span><div><b>${t}${tag?`<em>${tag}</em>`:''}</b>${txt}</div></div>`;
- root.innerHTML=`<button data-close class="xclose" aria-label="Close"></button><header class="phead"><i>${ic('wheel')}</i><h2>How to play</h2></header>
- <ol class="hsteps">
- ${step(1,'Spin','Set the wheel turning.',wheel('turn',[A,B,A,R,A,A,B,A]),k('Space'))}
- ${step(2,'Drop the anchor','It stops about two wedges later. Aim early.',wheel('stop',[A,B,A,A,G,A,B,R])+`<span class="anch">${ic('chainup')}</span>`,k('Space'))}
- ${step(3,'Push on, or bank','Each spin in a row pays more. A bite takes it, unless you bank.',HOWART('bank'),k('B'))}
- ${step(4,'Ring seven bells','Pay the toll and beat the Captain. Seven bells raise the ship.',HOWART('bells'),k('R'))}
- </ol>
- <h3 class="hsec"><span>On the wheel</span></h3>
- <div class="hgrid">
- ${tile('dredge','Dredge','Pick one of three new wedges and choose where it goes.')}
- ${tile('twins','Twins','Set a wedge on its twin to add a star. Three is the most.')}
- ${tile('glow','Glowing wedge','Land it for triple pay. It moves every spin.')}
- ${tile('shark','Shark','Bites half your haul and half your chain.')}
- ${tile('kraken','Kraken','Takes the whole haul. Banked money is safe.')}
- ${tile('bottle','Bottles','Click one when it floats past. Most give you a choice.')}
- </div>
- <h3 class="hsec"><span>Later on</span></h3>
- <div class="hgrid">
- ${tile('storm','Maelstrom','Strike each lit wedge as it passes for double pay. Its speed varies.','Bell 2')}
- ${tile('crew','Ghost Crew','They spin and bank for you. They hide from Maelstroms.','Bell 3')}
- ${tile('ring','Inner ring','The number under the teal arrow multiplies your landing.','Bell 4')}
- </div>
- <h3 class="hsec"><span>Keys</span></h3>
- <div class="hkeys">${[['Space','Spin, anchor'],['B','Bank'],['R','Ring bell'],['D','Dredge'],['E','Open bottle'],['A','Crew'],['L','Log'],['M','Mute'],['Esc','Settings']].map(([a,b])=>`<span><kbd>${a}</kbd>${b}</span>`).join('')}</div>
- <button data-close class="plate">To the wheel</button>`}
+ const ic=(k,f)=>ART.icon(k)||ART.icon(f||'info'),k=a=>a.map(x=>`<kbd>${x}</kbd>`).join('');
+ // [picture, porthole icon, short name, title, text, keys]
+ const STEPS=[
+ ['spin','wheel','Spin','Spin the wheel','The wedge under the arrow pays you. A glowing wedge pays triple.',['Space']],
+ ['anchor','anchor','Stop','Drop the anchor','Press again to stop. The wheel slides on for about two more wedges, so drop it early.',['Space']],
+ ['bank','haul','Bank','Bank your haul','What you win is at risk until you bank it. Every win in a row adds to your chain, and a longer chain pays more. Banking ends the chain.',['B']],
+ ['teeth','danger','Teeth','Mind the teeth',`A shark bites off half your haul. The kraken takes it all. Sirens can keep them away, but then nothing scares them again for ${D.HUSH||14} spins.`,[]],
+ ['net','castnet','Net','Cast the net','Pick one of three new wedges and put it on your wheel. Two of the same become one with more stars, and it pays more.',['N']],
+ ['bells','bell','Bells','Ring seven bells','Beat the Captain: land on his gold wedges before your spins run out. Each bell adds 5% to all winnings. The last fight is twice as hard, and halfway through he loses his temper.',['R']],
+ ['storm','storm','Maelstrom','Ride the Maelstrom','Buy the Barometer after bell two. When the storm comes, hit each lit wedge as it passes the arrow. Every hit pays double.',['Space']],
+ ['favour','kraken','Favour','The Kraken’s Favour','Earn pearls from bells, deeds, clean sweeps and long chains lost to the kraken. Trade them for gifts you keep for good, on every voyage.',['K']],
+ ['keys','info','Keys','All the keys','',[]]];
+ const KEYS=[['Space','Spin, drop the anchor','wheel'],['B','Bank your haul','haul'],['N','Cast the net','castnet'],['R','Ring the bell','bell'],['E','Open a drifting bottle','msg'],['A','Ghost Crew on or off','crew'],['K','The Kraken','kraken'],['L','The log','log'],['M','Sound on or off','speaker'],['Esc','Settings','gear']];
+ root.innerHTML=`<header class="phead"><h2>How to play</h2></header>
+ <div class="hwpic"><div class="hwart"></div></div>
+ <div class="hwtxt" aria-live="polite"><h3></h3><p></p></div>
+ <div class="hwnav" role="tablist" aria-label="Parts of the guide">${STEPS.map((s,i)=>`<button role="tab" data-i="${i}" aria-label="${s[3]}"><i>${ic(s[1])}</i><span>${s[2]}</span></button>`).join('')}</div>
+ <div class="hwbar"><button class="plate hwprev" aria-label="Previous"><svg viewBox="0 0 40 24" aria-hidden="true"><path d="M3 12L17 2V8H37V16H17V22Z"/></svg></button><button data-close class="plate">To the wheel</button><button class="plate hwnext" aria-label="Next"><svg viewBox="0 0 40 24" aria-hidden="true"><path d="M3 12L17 2V8H37V16H17V22Z"/></svg></button></div>`;
+ const q=s=>root.querySelector(s),scr=root.closest('.screen'),art=q('.hwart');let at=-1;
+ function go(i){i=Math.max(0,Math.min(STEPS.length-1,i));if(i===at)return;at=i;const[p,,,t,txt,keys]=STEPS[i];root.classList.toggle('allkeys',p==='keys');
+  art.innerHTML=p==='keys'?`<div class="hwkeys">${KEYS.map(([a,b,c])=>`<div><i>${ic(c)}</i><span>${b}</span><kbd>${a}</kbd></div>`).join('')}</div>`:HOWART(p);
+  q('.hwtxt h3').innerHTML=`<span>${t}</span>${k(keys)}`;q('.hwtxt p').textContent=txt||'Hold Space to keep spinning.';
+  [...q('.hwnav').children].forEach((b,j)=>{b.classList.toggle('sel',j===i);b.classList.toggle('done',j<i);b.setAttribute('aria-selected',j===i)});q('.hwprev').disabled=!i;q('.hwnext').disabled=i===STEPS.length-1;
+  art.style.animation='none';art.offsetWidth;art.style.animation=''}
+ q('.hwnav').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)};q('.hwprev').onclick=()=>go(at-1);q('.hwnext').onclick=()=>go(at+1);
+ addEventListener('keydown',e=>{if(!scr||!scr.classList.contains('show')||e.ctrlKey||e.metaKey||e.altKey)return;const d={ArrowRight:1,PageDown:1,ArrowLeft:-1,PageUp:-1}[e.code];if(d){go(at+d);e.preventDefault()}});
+ let sx=null;art.addEventListener('pointerdown',e=>sx=e.clientX);art.addEventListener('pointerup',e=>{if(sx!==null&&Math.abs(e.clientX-sx)>40)go(at+(e.clientX<sx?1:-1));sx=null});
+ go(0)}

@@ -1,0 +1,10 @@
+/* ---------- the drowned casino: one palette, one family of plates and frames ---------- */
+:root{--abyss:#020c10;--deep:#07222a;--sea:#0f4650;--foam:#8ff0dc;--brass:#dcae52;--brassline:#b98f3e;--cream:#f7e8c4;--sand:#c9b48a;--coral:#e8452f;--lamp:#ffc65a;--paper:#ecdcb2;--inkbrown:#33200f;
+--goldtext:linear-gradient(#fff6cf,#ecc868 40%,#8a5a1c 54%,#f3d484 62%,#a8742a)}
+.gt{background:var(--goldtext);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #02090b)}
+.plate,.platered,.plategold{appearance:none;background:none;box-shadow:none;border:16px solid transparent;border-image:var(--plate) 32 fill/16px;border-radius:0;padding:0 14px 2px;min-height:48px;font:700 19px/1.05 'Cormorant SC',Georgia,serif;color:var(--cream);text-shadow:0 1px 0 #000a;filter:drop-shadow(0 4px 6px #000a);cursor:pointer;transition:filter .18s,transform .1s}
+.platered{border-image-source:var(--platered);font-family:'Limelight',serif;font-weight:400;color:#fff3d2}.plategold{border-image-source:var(--plategold);color:#2c1804;text-shadow:0 1px 0 #fff3c088}
+.plate:hover:not(:disabled),.platered:hover:not(:disabled),.plategold:hover:not(:disabled){filter:drop-shadow(0 4px 8px #000a) drop-shadow(0 0 12px #ffc65a88) brightness(1.16)}
+.plate:disabled,.platered:disabled,.plategold:disabled{filter:grayscale(.55) brightness(.62)}
+.framed{border:44px solid transparent;border-image:var(--frame) 90 fill/60px;filter:drop-shadow(0 20px 50px #000)}
+.x{width:46px;height:46px;border:0;padding:0;background:none;box-shadow:none}
