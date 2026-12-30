@@ -104,3 +104,7 @@
 .ob .cnt:empty{display:none}
 @media(max-width:760px){.card .f,#dealscr .card .f,#end .card .f{padding-top:20px!important;padding-bottom:20px!important}#krakscr .kclose{font-size:15px;padding:0 20px 2px;border-image-width:50% 24px;min-width:0;max-width:none;white-space:nowrap}}
 @media(max-width:760px){#howbox .hwbar .plate{font-size:15px;padding:0 12px 2px;white-space:nowrap}}
+/* a card is as tall as its words need, and its neighbours match it */
+@media(min-width:761px){#draftcards{align-items:stretch}#draftcards .card{height:auto;min-height:356px;display:grid}#draftcards .card .in,#draftcards .card .f{position:relative;inset:auto;display:grid}#draftcards .card .f{display:flex;padding-bottom:26px}}
+@media(max-height:700px) and (min-width:761px){#draftcards .card{min-height:300px}}
+@media(max-width:760px){.card.myth .f{background:none!important}#draftcards:has(.card:nth-child(4)) .f{min-height:0;padding-top:14px!important;padding-bottom:14px!important}#draftcards:has(.card:nth-child(4)){gap:4px}}

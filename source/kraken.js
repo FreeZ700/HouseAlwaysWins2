@@ -6,21 +6,21 @@ function createKraken({D,ART,get,buy,sfx,close,calm}){
  const mq=matchMedia('(prefers-reduced-motion:reduce)'),still=()=>calm?!!calm():mq.matches;
  const snd=(k,...a)=>{try{sfx&&sfx[k]&&sfx[k](...a)}catch(e){}};
  const pick=(...k)=>{for(const x of k){const i=ART.icon(x);if(i)return i}return ''};
- const ICON={greed1:['gold'],greed2:['chest'],greed3:['crown'],grip1:['peg'],grip2:['knot','chainup'],grip3:['anchor','keel'],mercy1:['bribe'],mercy2:['siren'],mercy3:['kraken'],teeth1:['whistle','cage'],teeth2:['tooth'],teeth3:['shark'],
+ const ICON={greed1:['gold'],greed2:['chest'],greed3:['crown'],grip1:['peg'],grip2:['knot','chainup'],grip3:['anchor','keel'],mercy1:['fools','knot'],mercy2:['siren'],mercy3:['kraken'],teeth1:['whistle','cage'],teeth2:['tooth'],teeth3:['shark'],
   tide1:['tide'],tide2:['grease'],tide3:['compass'],nets1:['net'],nets2:['castnet','dredge','hull'],nets3:['spyglass','galleon'],storm1:['baro'],storm2:['eye'],storm3:['storm'],bells1:['bell'],bells2:['wheel','hand2'],bells3:['trident','sun']};
  const PEARL=pick('pearlcoin','pearl'),N=D.GIFTS.length,num=n=>n+(n==1?' pearl':' pearls');
  const mk=(w,h)=>{const c=document.createElement('canvas');c.width=max(1,round(w));c.height=max(1,round(h));return c};
 
  // ---- page
  const el=document.createElement('section');el.className='screen';el.id='krakscr';el.setAttribute('aria-label','The Kraken’s Favour');
- el.innerHTML=`<canvas class="kbg" aria-hidden="true"></canvas><canvas class="kfx" aria-hidden="true"></canvas>
+ el.innerHTML=`<canvas class="kbg" aria-hidden="true"></canvas><canvas class="khalo" aria-hidden="true"></canvas><canvas class="kfx" aria-hidden="true"></canvas>
  <header class="khead"><h2 class="gt">The Kraken’s Favour</h2><p>${HOW}</p></header>
  <div class="kpurse"><span class="kp" role="status"><i>${PEARL}</i><b>0</b><small>pearls</small></span><span class="kprog"><b></b><i><u></u></i></span></div>
  <div class="ksea" role="group" aria-label="Her eight arms">${D.GIFTS.map(g=>`<button class="kn" data-id="${g.id}" tabindex="-1"><span class="kin"><span class="cup"></span><span class="med">${pick(...(ICON[g.id]||[]),'pearl')}</span><span class="tag"></span></span></button>`).join('')}</div>
  <aside class="kpanel" aria-live="polite"><div class="kart"><span></span></div><div class="ktxt"><div class="karm"><b></b><i></i></div><h3></h3><p class="kwhat"></p><p class="ksay"></p></div><div class="kbuy"><div class="kcost"></div><button class="platered ktake"></button></div></aside>
  <button class="plate kclose">Leave her be</button>`;
  document.body.appendChild(el);
- const q=s=>el.querySelector(s),bg=q('.kbg'),fx=q('.kfx'),X=fx.getContext('2d'),sea=q('.ksea'),nodes=D.GIFTS.map(g=>sea.querySelector(`[data-id="${g.id}"]`)),take=q('.ktake'),purse=q('.kp');
+ const q=s=>el.querySelector(s),bg=q('.kbg'),fx=q('.kfx'),hal=q('.khalo'),X=fx.getContext('2d'),sea=q('.ksea'),nodes=D.GIFTS.map(g=>sea.querySelector(`[data-id="${g.id}"]`)),take=q('.ktake'),purse=q('.kp');
 
  // ---- noise
  const NT=new Float32Array(65536);{let s=7;for(let i=0;i<65536;i++){s=(s*16807)%2147483647;NT[i]=s/2147483647}}
@@ -109,7 +109,7 @@ function createKraken({D,ART,get,buy,sfx,close,calm}){
  const SLOT=[[1,0],[1,1],[1,2],[1,3],[-1,3],[-1,2],[-1,1],[-1,0]];
  let W=0,H=0,Q=1,B=300,cx=0,cy=0,nd=60,arms=[],stars=[];
  function layout(){
-  W=innerWidth;H=innerHeight;const side=W>=1000&&W/H>1.12;el.classList.toggle('kside',side);el.classList.toggle('kphone',W<620);
+  W=innerWidth;H=innerHeight;
   const r=sea.getBoundingClientRect(),A=r.width/2,b=r.height/2,tall=r.width/r.height<.95;cx=r.left+A;cy=r.top+b*(tall?1:1.02);
   nd=round(cl(min(b*.205,A*.17),44,84));el.style.setProperty('--nd',nd+'px');B=min(b*.98,A*(tall?.72:.62));
   const px=A-nd*.5-3,py=b-nd*.5-(W<620?9:13),head=B*.44+nd*.5;
@@ -119,20 +119,49 @@ function createKraken({D,ART,get,buy,sfx,close,calm}){
   Q=min(devicePixelRatio||1,W*H>1.6e6?1.25:1.6);fx.width=round(W*Q);fx.height=round(H*Q);
   stars=[...Array(round(cl(W*H/15000,30,90)))].map(()=>({x:rnd(W),y:rnd(H),z:rnd(1,.25),p:rnd(7)}));
   deep()}
- // the still water behind her
- function deep(){const c=bg;c.width=W;c.height=H;const x=c.getContext('2d');let g=x.createRadialGradient(cx,cy-B*.2,B*.1,cx,cy,max(W,H)*.75);g.addColorStop(0,'#2a1846');g.addColorStop(.3,'#150d2a');g.addColorStop(.62,'#070d18');g.addColorStop(1,'#020609');x.fillStyle=g;x.fillRect(0,0,W,H);
-  // light that nearly reaches her
-  x.globalCompositeOperation='lighter';for(let i=0;i<7;i++){const a=cx+(i-3)*W*.10+sin(i*4)*40,w=30+NT[i]*70,l=H*(.55+NT[i+9]*.4),d=(i-3)*W*.05;g=x.createLinearGradient(0,-20,0,l);g.addColorStop(0,'#3f8f9a30');g.addColorStop(1,'#1a4a5a00');x.fillStyle=g;x.beginPath();x.moveTo(a-w*.4,-10);x.lineTo(a+w*.4,-10);x.lineTo(a+d+w*1.6,l);x.lineTo(a+d-w*1.6,l);x.fill()}
-  x.globalCompositeOperation='source-over';
-  // far coils, out of focus: drawn tiny, then stretched
-  const s=mk(W/9,H/9),y=s.getContext('2d');y.scale(1/9,1/9);y.lineCap='round';for(let i=0;i<9;i++){const a=i/9*TAU+.3,R=B*(1.05+NT[i+3]*.5);y.strokeStyle=i%2?'#1c1233':'#130f26';for(let k=0;k<26;k++){const t=k/26,q=a+t*1.5*(i%2?1:-1),rr=R*(.5+t*1.1);y.lineWidth=B*.24*(1-t*.8);y.beginPath();y.moveTo(cx+cos(q)*rr*1.3,cy+sin(q)*rr);const q2=q+.09*(i%2?1:-1),r2=rr+R*.045;y.lineTo(cx+cos(q2)*r2*1.3,cy+sin(q2)*r2);y.stroke()}}
-  x.globalAlpha=.75;x.imageSmoothingQuality='high';x.drawImage(s,0,0,W,H);x.globalAlpha=1;
-  g=x.createRadialGradient(cx,cy,B*.8,cx,cy,hypot(W,H)*.62);g.addColorStop(0,'#02060900');g.addColorStop(1,'#020609e0');x.fillStyle=g;x.fillRect(0,0,W,H)}
+ // the water behind her: a paper theatre of a drowned chapel, with rays, swells, a wreck and her brass halo
+ function deep(){const c=bg;c.width=W;c.height=H;const x=c.getContext('2d'),far=hypot(W,H),w2=min(W,cx*2),lin=(y0,y1,...k)=>{const g=x.createLinearGradient(0,y0,0,y1);k.forEach((q,i)=>g.addColorStop(i/(k.length-1),q));return g},rad=(r0,r1,...k)=>{const g=x.createRadialGradient(cx,cy,r0,cx,cy,r1);k.forEach((q,i)=>g.addColorStop(i/(k.length-1),q));return g};
+  x.fillStyle=lin(0,H,'#0c4a58','#123a5a','#2a1a52','#160c30','#05060f');x.fillRect(0,0,W,H);
+  x.fillStyle=rad(B*.1,max(W,H)*.62,'#7a4aa8d0','#4a2a7a90','#1a4a6a40','#0000');x.fillRect(0,0,W,H);
+  // rays, cut like a fan, with a brass edge on every blade
+  const n=40;for(let i=0;i<n;i++){const q=(i+.5)/n*TAU,d=TAU/n/2;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+cos(q-d)*far,cy+sin(q-d)*far);x.lineTo(cx+cos(q+d)*far,cy+sin(q+d)*far);x.closePath();x.fillStyle=i%2?rad(B*.5,far*.7,'#6fd0c838','#3a8a9a1c','#0000'):rad(B*.5,far*.7,'#1a08304a','#0a041a30','#0000');x.fill();x.strokeStyle=rad(B*.6,far*.6,'#ffd98a5c','#e9b85a22','#0000');x.lineWidth=1.3;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+cos(q-d)*far,cy+sin(q-d)*far);x.stroke()}
+  // tiers of scales open around her like a shell
+  for(let j=7;j>=0;j--){const R=B*(1.02+j*.2),m=30+j*4,s=TAU/m;x.beginPath();for(let i=0;i<m;i++){const q=i*s+(j%2)*s/2;x.moveTo(cx+cos(q)*R,cy+sin(q)*R);x.quadraticCurveTo(cx+cos(q+s/2)*R*(1+1.3/m*2),cy+sin(q+s/2)*R*(1+1.3/m*2),cx+cos(q+s)*R,cy+sin(q+s)*R)}x.strokeStyle='#ffcf7a';x.globalAlpha=.26-j*.028;x.lineWidth=1.6;x.stroke()}x.globalAlpha=1;
+  const z=H/900;
+  // the surface hangs above in scalloped folds
+  for(const[y,s,col,rim]of[[78,150,'#0e3a4c','#5fd0c4'],[50,118,'#0a2c3e','#c89a4a'],[24,92,'#061c2a','#5fd0c4']]){const r=s*z;x.beginPath();x.moveTo(-r,-9);let i=0;for(let X=-r*(y%2?.5:1);X<W+r;X+=r,i++){x.lineTo(X,y*z*.72);x.quadraticCurveTo(X+r/2,y*z*1.5,X+r,y*z*.72)}x.lineTo(W+r*2,-9);x.closePath();x.fillStyle=col;x.globalAlpha=.8;x.fill();x.strokeStyle=rim;x.globalAlpha=.4;x.lineWidth=2;x.stroke()}x.globalAlpha=1;
+  // chains that go up and never arrive
+  for(const[u,l]of[[.045,.50],[.955,.40]]){const X=w2*u,L=H*l,r=11*z;x.strokeStyle='#0a1826';for(let y=-r;y<L;y+=r*1.75){const flat=round(y/(r*1.75))%2;x.lineWidth=5*z+1;x.beginPath();x.ellipse(X,y,flat?r*.18:r*.6,r*1.15,0,0,TAU);x.stroke();x.lineWidth=1;x.save();x.strokeStyle='#c89a4a66';x.stroke();x.restore()}
+   x.save();x.translate(X,L+34*z);x.scale(z,z);x.fillStyle='#0a1826';x.strokeStyle='#c89a4a99';x.lineWidth=2;x.beginPath();const A=new Path2D('M-5 -30H5V-18H24V-9H5V34Q28 30 34 10L24 14L42 -10L52 18L42 14Q34 44 0 52Q-34 44 -42 14L-52 18L-42 -10L-24 14L-34 10Q-28 30 -5 34V-9H-24V-18H-5Z');x.fill(A);x.stroke(A);x.restore()}
+  // swells, back to front. Each is one sheet of paper with a lit edge
+  const swell=(y,amp,len,ph,cols,rim)=>{const g=lin(y-amp,H,...cols);x.beginPath();x.moveTo(-len,H+9);x.lineTo(-len,y);for(let X=-len+ph%len;X<W+len;X+=len){x.bezierCurveTo(X+len*.28,y,X+len*.42,y-amp*1.05,X+len*.66,y-amp);x.bezierCurveTo(X+len*.84,y-amp*.96,X+len*.86,y-amp*.42,X+len*.70,y-amp*.46);x.bezierCurveTo(X+len*.74,y-amp*.1,X+len*.86,y,X+len,y)}x.lineTo(W+len,H+9);x.closePath();x.fillStyle=g;x.fill();x.strokeStyle=rim;x.lineWidth=2.4;x.stroke();
+   // two engraved lines follow the crest
+   x.save();x.clip();x.globalAlpha=.3;x.lineWidth=1.2;for(const o of[11,20]){x.translate(0,o*z);x.stroke()}x.restore()};
+  swell(H*.80,46*z,250*z,60*z,['#2c2a66','#150e34'],'#8a6ac088');
+  // a wreck lies where she put it
+  const art2=(X,Y,s,r,f)=>{x.save();x.translate(X,Y);x.rotate(r);x.scale(s,s);f();x.restore()},sh=(d,fill,rim,lw=2)=>{const p=new Path2D(d);x.fillStyle=fill;x.fill(p);if(rim){x.strokeStyle=rim;x.lineWidth=lw;x.stroke(p)}};
+  art2(w2*.13,H*.85,z*1.05,-.2,()=>{sh('M-6 -190H2L6 0H-8ZM-84 -140H-77L-72 0H-84ZM70 -130H77L78 0H66ZM-40 -160H38V-155H-40ZM-112 -112H-48V-107H-112ZM44 -104H104V-99H44Z','#120c2c');sh('M-34 -154Q-20 -110 -38 -66Q-14 -78 4 -62Q16 -82 34 -70Q22 -112 32 -154Q0 -146 -34 -154ZM-106 -106Q-96 -76 -108 -44Q-90 -54 -76 -40Q-62 -58 -52 -46Q-60 -78 -54 -106ZM50 -98Q58 -72 48 -46Q66 -56 78 -42Q90 -58 100 -48Q92 -74 98 -98Z','#251a4c','#b98ae066');sh('M-150 -34Q-120 -16 -96 -14H86Q118 -18 150 -52Q148 20 104 60H-92Q-140 30 -150 -34Z','#150e30','#ffcf7a77');x.fillStyle='#ffb84a';for(const q of[-84,-46,-8,30,68]){x.globalAlpha=.75;x.fillRect(q,8,13,11)}x.globalAlpha=1;x.strokeStyle='#ffcf7a44';x.beginPath();x.moveTo(-128,28);x.lineTo(126,28);x.stroke()});
+  // drowned columns on the other side, one of them broken
+  art2(w2*.885,H*.88,z,.03,()=>{for(const[X,h]of[[-96,150],[-30,236],[40,196],[104,112]]){sh(`M${X-15} 0L${X-12} ${-h}H${X+12}L${X+15} 0Z`,'#1a1238','#b98ae055');x.strokeStyle='#8a6ac044';x.lineWidth=1.5;x.beginPath();for(const q of[-6,0,6]){x.moveTo(X+q,-6);x.lineTo(X+q*.85,-h+6)}x.stroke();sh(`M${X-22} ${-h}Q${X} ${-h+9} ${X+22} ${-h}V${-h-11}H${X-22}Z`,'#251a4c','#ffcf7a77')}sh('M-58 -248H64L68 -262H18L6 -290L-8 -264H-62Z','#251a4c','#ffcf7a88')});
+  swell(H*.875,54*z,310*z,190*z,['#1c4a6a','#0c1a38'],'#5fd0c477');
+  // weed in the corners, bent by one slow current
+  for(const[X,m]of[[w2*.02,1],[w2*.06,1],[w2*.23,.6],[w2*.78,.6],[w2*.965,1.05],[w2*.93,.8]]){x.strokeStyle='#0c2434';const y0=H+6,h=H*.26*m;for(let i=0;i<9;i++){const t=i/9,Y=y0-h*t,X1=X+sin(t*4+X)*16*z,s=(1-t)*30*z+9*z;for(const d of[-1,1]){x.beginPath();x.moveTo(X1,Y);x.quadraticCurveTo(X1+d*s*.7,Y-s*.1,X1+d*s,Y-s*.95);x.quadraticCurveTo(X1+d*s*.3,Y-s*.6,X1,Y-s*.35);x.fillStyle='#0a2230';x.fill();x.strokeStyle='#5fd0c455';x.lineWidth=1.1;x.stroke()}}}
+  swell(H*.965,48*z,220*z,110*z,['#0c2c40','#040a14'],'#ffcf7a88');
+  x.fillStyle=rad(B*.9,far*.66,'#02040a00','#02040a30','#02040ad8');x.fillRect(0,0,W,H);
+  halo()}
+ // her halo: a brass sea clock that turns once in four minutes
+ function halo(){const R=B*1.2,S=round(R*2.2),x=hal.getContext('2d');hal.width=hal.height=S;hal.style.cssText=`left:${cx-S/2}px;top:${cy-B*.1-S/2}px;width:${S}px;height:${S}px`;x.translate(S/2,S/2);const g=x.createLinearGradient(0,-R,0,R);g.addColorStop(0,'#fff0b8');g.addColorStop(.4,'#d8a648');g.addColorStop(.7,'#7d5418');g.addColorStop(1,'#e9c36a');x.strokeStyle=x.fillStyle=g;
+  const ring=(r,w,o)=>{x.globalAlpha=o;x.lineWidth=w;x.beginPath();x.arc(0,0,r,0,TAU);x.stroke()};ring(R,5,.62);ring(R*.965,1.5,.6);ring(R*.84,2.5,.55);ring(R*.815,1,.5);
+  x.globalAlpha=.55;for(let i=0;i<72;i++){x.save();x.rotate(i/72*TAU);x.fillRect(-1,-R*.955,2,i%6?R*.022:R*.05);x.restore()}
+  for(let i=0;i<16;i++){x.save();x.rotate(i/16*TAU);x.globalAlpha=.42;x.fillStyle='#d8a648';x.beginPath();if(i%2){x.moveTo(0,-R*1.085);x.lineTo(R*.022,-R*1.015);x.lineTo(-R*.022,-R*1.015)}else{x.moveTo(0,-R*1.09);x.quadraticCurveTo(R*.05,-R*1.04,R*.045,-R*1.01);x.lineTo(-R*.045,-R*1.01);x.quadraticCurveTo(-R*.05,-R*1.04,0,-R*1.09)}x.fill();x.restore()}
+  // the moon goes round eight times between the rings, waves in between
+  for(let i=0;i<8;i++){x.save();x.rotate(i/8*TAU);x.translate(0,-R*.898);const r=R*.036;x.globalAlpha=.85;x.fillStyle='#120a26';x.beginPath();x.arc(0,0,r*1.25,0,TAU);x.fill();x.fillStyle='#f6e6c4';x.beginPath();x.arc(0,0,r,0,TAU);x.fill();if(i!=4){x.fillStyle='#120a26';x.beginPath();x.arc((i<4?-1:1)*r*(i<4?i:8-i)*.52,0,r*1.02,0,TAU);x.fill()}x.strokeStyle=g;x.lineWidth=1.6;x.beginPath();x.arc(0,0,r*1.25,0,TAU);x.stroke();x.restore();
+   x.globalAlpha=.55;x.lineWidth=1.8;x.beginPath();for(let k=0;k<=20;k++){const q=(i+.2+k/20*.6)/8*TAU,rr=R*(.898+.016*sin(k/20*TAU*3));x.lineTo(cos(q-TAU/4)*rr,sin(q-TAU/4)*rr)}x.stroke()}}
 
  // ---- bend an arm: a smooth curve through root, sockets and a curling tip
  const SEG=[7,12,14,14];
  function bend(m,t,calmly){
-  const am=calmly?0:(2.2+1.9*m.lit)*(B/300)*(1+m.boost),wv=(k,l)=>sin(t*(.55+.06*m.lit)+m.ph-k*.9)*am*l,p=[m.root,[m.mid[0]+wv(.5,.5),m.mid[1]+wv(.9,.6)],...m.n.map((n,i)=>[n[0]+wv(i+1.2,.7+i*.35),n[1]+wv(i+2.6,.8+i*.4)])];
+  const am=calmly?0:(2.2+1.9*m.lit)*(B/300)*(1+m.boost),wv=(k,l)=>sin(t*(.55+.06*m.lit)+m.ph-k*.9)*am*l,p=[m.root,[m.mid[0]+wv(.5,.5),m.mid[1]+wv(.9,.6)],...m.n];
   m.at=p.slice(2);const a=p[3],b=p[4];let h=atan2(b[1]-a[1],b[0]-a[0]),st=nd*.50,x=b[0],y=b[1],kk=.18;const c=m.curl*(1+(calmly?0:sin(t*.5+m.ph)*.10));for(let i=0;i<9;i++){h+=c*kk;kk=min(.92,kk+.15);x+=cos(h)*st;y+=sin(h)*st;st*=.87;p.push([x,y])}
   const o=m.pts;let n=0;m.cut.length=0;const put=(x,y)=>{const e=o[n]||(o[n]=[0,0,0,0]);e[0]=x;e[1]=y;n++};
   const cr=(i,cnt)=>{const p0=p[max(0,i-1)],p1=p[i],p2=p[i+1],p3=p[min(p.length-1,i+2)];for(let k=0;k<cnt;k++){const u=k/cnt,u2=u*u,u3=u2*u;put(.5*(2*p1[0]+(p2[0]-p0[0])*u+(2*p0[0]-5*p1[0]+4*p2[0]-p3[0])*u2+(3*p1[0]-p0[0]-3*p2[0]+p3[0])*u3),.5*(2*p1[1]+(p2[1]-p0[1])*u+(2*p0[1]-5*p1[1]+4*p2[1]-p3[1])*u2+(3*p1[1]-p0[1]-3*p2[1]+p3[1])*u3))}};
@@ -256,9 +285,11 @@ function createKraken({D,ART,get,buy,sfx,close,calm}){
  take.onclick=offer;q('.kclose').onclick=()=>close();
  el.addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;moved=now()});
  el.addEventListener('pointerdown',e=>{mx=e.clientX;my=e.clientY;moved=now();if(hypot((mx-cx)/(.27*B),(my-cy)/(.22*B))<1&&!e.target.closest('button')){eye.bl=1;kick=max(kick,.25)}}); // do not poke her
- const place=()=>{layout();const r=sea.getBoundingClientRect();ox=r.left;oy=r.top;arms.forEach(m=>m.wait=[])};
+ // the panel is as tall as its longest gift, so choosing another never shifts anything
+ const roomy=()=>{const P=q('.kpanel'),L=['h3','.kwhat','.ksay','.karm b'].map(s=>P.querySelector(s));let m=0;P.style.minHeight='';take.classList.add('long');for(const a of D.ARMS)a.n.forEach((g,i)=>{[g.name,g.text,a.say,a.name].forEach((t,j)=>L[j].textContent=t);take.textContent=i?`Take ${a.n[i-1].name} first`:'Take the gift';q('.kcost').innerHTML=`<b>${g.cost}</b><i>${PEARL}</i>`;m=max(m,P.offsetHeight)});P.style.minHeight=m+'px';shown='';if(on)panel()};
+ const place=()=>{el.classList.toggle('kside',innerWidth>=1000&&innerWidth/innerHeight>1.12);el.classList.toggle('kphone',innerWidth<620);roomy();layout();const r=sea.getBoundingClientRect();ox=r.left;oy=r.top;arms.forEach(m=>m.wait=[])};
  let visit=0;
- function open(){finish();visit++;waking.clear();fly.length=bits.length=inks.length=rings.length=0;const s=G(),f=k=>D.GIFTS.findIndex(g=>state(g,s)==k);sel=max(0,f('can')>=0?f('can'):f('poor'));shown='';place();on=true;draw();if(!still())arms.forEach(m=>{m.lit=0;m.fast=2.2});else arms.forEach(m=>m.lit=m.to);
+ function open(){finish();visit++;waking.clear();fly.length=bits.length=inks.length=rings.length=0;const s=G(),f=k=>D.GIFTS.findIndex(g=>state(g,s)==k);el.classList.toggle('still',still());sel=max(0,f('can')>=0?f('can'):f('poor'));shown='';place();on=true;draw();if(!still())arms.forEach(m=>{m.lit=0;m.fast=2.2});else arms.forEach(m=>m.lit=m.to);
   eye.open=eye.lid=0;eye.joy=eye.cross=0;eye.blink=3;eye.bl=0;moved=-9;cancelAnimationFrame(raf);last=performance.now();paint(0);raf=requestAnimationFrame(frame);setTimeout(()=>{if(on)nodes[sel].focus({preventScroll:true})},30)}
  function stop(){on=false;visit++;cancelAnimationFrame(raf);fx.width=fx.height=1;W=0}
  const resize=()=>{if(!on)return;const w=arms.map(m=>[m.lit,m.to,m.wait,m.boost]);place();arms.forEach((m,i)=>[m.lit,m.to,m.wait,m.boost]=w[i])};

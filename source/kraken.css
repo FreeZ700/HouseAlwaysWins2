@@ -1,6 +1,7 @@
 /* ---------- the Kraken's Favour ---------- */
 #krakscr{display:grid;grid-template:auto minmax(0,1fr) auto/100%;gap:0;padding:max(12px,env(safe-area-inset-top)) 16px calc(12px + var(--sb));background:#020609;overflow:hidden;justify-items:center;align-items:center;z-index:12}
 #krakscr>*{position:relative}
+#krakscr>.khalo{inset:auto;animation:kturn 240s linear infinite}@keyframes kturn{to{rotate:360deg}}
 #krakscr>canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .khead{max-width:760px;pointer-events:none}
 .khead h2{margin:0;font:400 clamp(30px,3.6vw,56px)/1.08 'Limelight',serif}
@@ -13,7 +14,7 @@
 /* gifts */
 .kn,.kn:hover:not(:disabled){filter:none}
 .kn{position:absolute;left:0;top:0;width:var(--nd);height:var(--nd);margin:calc(var(--nd)/-2) 0 0 calc(var(--nd)/-2);padding:0;border:0;background:none;box-shadow:none;border-radius:50%;transition:none}
-.kn:active:not(:disabled){scale:.95}
+.kn:active:not(:disabled) .kin{scale:1.02}
 .kin{position:absolute;inset:0;transition:scale .2s cubic-bezier(.3,1.6,.5,1)}
 .cup,.cup::after{position:absolute;inset:0;border-radius:50%}
 .cup{background:var(--cup1) center/100% 100%;filter:drop-shadow(0 5px 6px #000b)}
@@ -36,18 +37,23 @@
 .kn.wake .med{animation:kwait .5s ease-in-out infinite alternate}.kn.wake .tag{display:none}
 @keyframes kwait{to{scale:.86;filter:brightness(1.4)}}
 .kn:hover .kin{scale:1.09}.kn.sel{z-index:2}.kn.sel .kin{scale:1.14}
-.kn.sel::before{content:'';position:absolute;inset:-13%;border-radius:50%;border:3px solid #ffe29a;box-shadow:0 0 0 1px #02090b,inset 0 0 0 1px #02090b;-webkit-mask:conic-gradient(from -22deg,#000 44deg,#0000 0 90deg,#000 0 134deg,#0000 0 180deg,#000 0 224deg,#0000 0 270deg,#000 0 314deg,#0000 0);mask:conic-gradient(from -22deg,#000 44deg,#0000 0 90deg,#000 0 134deg,#0000 0 180deg,#000 0 224deg,#0000 0 270deg,#000 0 314deg,#0000 0)}
+/* the chosen one: two sparks chase each other round its rim, a ring of beads turns the other way */
+.kn.sel::before,.kn.sel::after{content:'';position:absolute;border-radius:50%;pointer-events:none}
+.kn.sel::before{inset:-17%;background:conic-gradient(#0000 8%,#ffb43a 34%,#fff6cf 49%,#0000 50% 58%,#3fc7b8 84%,#eafffa 99%,#0000);-webkit-mask:radial-gradient(closest-side,#0000 calc(100% - 6px),#000 calc(100% - 5px));mask:radial-gradient(closest-side,#0000 calc(100% - 6px),#000 calc(100% - 5px));animation:kturn 1.8s linear infinite}
+.kn.sel::after{inset:-26%;border:3px dotted #ffd77ecc;animation:kturn 14s linear infinite reverse}
+.still .kn.sel::before,.still .kn.sel::after,.still>.khalo{animation:none!important}
 .kn:focus-visible{outline:2px solid #fff6cf;outline-offset:9px}
 .kn.pop .kin{animation:kpop .8s cubic-bezier(.2,.9,.3,1)}
 @keyframes kpop{0%{scale:.55}30%{scale:1.55 1.3}52%{scale:.98 1.16}72%{scale:1.2 1.1}100%{scale:1.14}}
 /* the chosen gift */
-.kpanel{border:34px solid transparent;border-image:var(--frame) 90 fill/54px;filter:drop-shadow(0 14px 30px #000);display:flex;color:var(--cream)}
+.kpanel{border:20px solid transparent;padding:14px;border-image:var(--framehollow) 90/54px;background:var(--kemblem) center/min(94%,330px) no-repeat,var(--kskin),radial-gradient(ellipse at 50% 22%,#6a3f92,#38205a 45%,#180c2c 88%);background-clip:padding-box;filter:drop-shadow(0 14px 30px #000);display:flex;color:var(--cream)}
 .kart{flex:none;width:118px;height:118px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#3a2450,#0c0618 74%);box-shadow:0 0 0 2px #02090b,0 0 0 5px #dcae52,0 0 0 7px #02090b,0 0 0 8px #8a5a1c,inset 0 6px 16px #000}
 .kart svg{width:82px;height:82px;display:block;filter:drop-shadow(0 4px 4px #0009)}
 .kpanel[data-st=own] .kart{background:radial-gradient(circle at 50% 35%,#2a7f86,#14304a 55%,#1b0f32)}.kpanel[data-st=shut] .kart svg{filter:saturate(.35) brightness(.7)}
 .ktxt{min-width:0}.karm{display:flex;align-items:center;justify-content:center;gap:10px;font-size:18px;color:var(--sand)}.karm i{display:flex;gap:4px}.karm u{width:10px;height:10px;border-radius:50%;border:1.5px solid #a87a30;background:#0c0618}.karm u.on{background:#8ff0dc;border-color:#eafffa}.karm u.me{outline:1.5px solid #ffe29a;outline-offset:1.5px}
 .kpanel h3{margin:5px 0 7px;font:400 29px/1.04 'Limelight',serif;color:#ffe3a0;text-shadow:0 2px 0 #02090b;text-wrap:balance}
-.kpanel p{margin:0;text-wrap:balance}.kwhat{font-size:21px;line-height:1.16}.kpanel .ksay{margin-top:10px;font:italic 600 20px/1.15 'Cormorant',serif;color:#cdb9dc}
+.kpanel h3::after{content:'';display:block;height:13px;margin:7px 0 1px;background:var(--kflourish) center/contain no-repeat}
+.kpanel p{margin:0;text-wrap:balance}.kwhat{font-size:21px;line-height:1.16;padding:9px 12px 10px;border:1px solid #e9c36a88;border-radius:3px;background:linear-gradient(#0a0418b8,#0a041880);box-shadow:inset 0 0 0 2px #0a0418,inset 0 0 0 3px #e9c36a33;text-shadow:0 1px 2px #000}.kpanel .ksay{margin-top:10px;font:italic 600 20px/1.15 'Cormorant',serif;color:#cdb9dc}
 .kcost{display:flex;align-items:center;justify-content:center;gap:5px;height:40px;color:#fff0c4}.kcost b{font:400 30px/1 'Limelight',serif}.kcost i,.kcost i svg{display:block;width:32px;height:32px}.kcost small{font-size:18px;color:var(--sand)}
 .ktake{width:100%;min-height:60px;font-size:22px;padding:0 4px 2px}.ktake.long{font-size:18px}.ktake.off{border-image-source:var(--plateink);color:#d9c8dd}
 .ktake:focus-visible,.kclose:focus-visible{outline:2px solid #ffe29a;outline-offset:2px}
@@ -55,17 +61,18 @@
 #krakscr.kside{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) clamp(300px,25vw,390px);padding:14px 26px 18px;column-gap:14px}
 .kside .khead{grid-area:1/1}.kside .ksea{grid-area:2/1/4/2}.kside .kpurse{grid-area:1/2;flex-direction:column;gap:6px;align-self:center}.kside .kprog{text-align:center;width:190px}
 .kside .kpanel{grid-area:2/2;flex-direction:column;align-items:center;width:100%;gap:12px;align-self:center}.kside .kbuy{width:100%}.kside .kclose{grid-area:3/2;min-width:210px}
-@media(max-height:700px){.kside .kart{width:84px;height:84px}.kside .kart svg{width:60px;height:60px}.kside .kpanel{gap:7px;border-width:28px}.kside .kpanel h3{font-size:24px;margin:3px 0 4px}.kside .kwhat{font-size:18px}.kside .ksay{font-size:17px;margin-top:5px}.kside .ktake{min-height:52px}.kside .kcost{height:34px}.kside .khead p{font-size:15px}.kside .kp b{font-size:32px}}
+@media(max-height:790px){.kside .kart{width:84px;height:84px}.kside .kart svg{width:60px;height:60px}.kside .kpanel{gap:7px;padding:8px}.kside .kpanel h3{font-size:24px;margin:3px 0 4px}.kside .kwhat{font-size:18px;padding:5px 9px 6px}.kside .kpanel h3::after{margin:3px 0 0;height:10px}.kside .ksay{font-size:17px;margin-top:5px}.kside .ktake{min-height:52px}.kside .kcost{height:34px}.kside .khead p{font-size:15px}.kside .kp b{font-size:32px}}
 @media(min-height:950px){.kside .kart{width:150px;height:150px}.kside .kart svg{width:106px;height:106px}.kside .kpanel{gap:18px}.kside .kpanel h3{font-size:35px}.kside .kwhat{font-size:24px}.kside .khead p{font-size:19px;max-width:700px}}
 /* narrow: the panel lies along the bottom */
 #krakscr:not(.kside){grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr) auto}
 #krakscr:not(.kside) .kpurse{grid-area:1/1;justify-self:start}#krakscr:not(.kside) .kclose{grid-area:1/2}#krakscr:not(.kside) .khead{grid-area:2/1/3/3}#krakscr:not(.kside) .ksea{grid-area:3/1/4/3}
-#krakscr:not(.kside) .kpanel{grid-area:4/1/5/3;width:min(100%,800px);align-items:center;gap:18px;text-align:left}#krakscr:not(.kside) .ktxt{flex:1}#krakscr:not(.kside) .karm{justify-content:flex-start}#krakscr:not(.kside) .kbuy{width:220px;flex:none}
+#krakscr:not(.kside) .kpanel{grid-area:4/1/5/3;width:min(100%,800px);align-items:center;gap:18px;text-align:left}#krakscr:not(.kside) .ktxt{flex:1}#krakscr:not(.kside) .karm{justify-content:flex-start}#krakscr:not(.kside) .kpanel h3::after{background-position:0}#krakscr:not(.kside) .kbuy{width:220px;flex:none}
 #krakscr.kphone{padding:max(8px,env(safe-area-inset-top)) 8px calc(8px + var(--sb))}
 .kphone .khead h2{font-size:28px;margin-top:4px}.kphone .khead p{font-size:14px;line-height:1.12;margin-top:1px}
 .kphone .kp{gap:4px}.kphone .kp i{width:34px;height:34px}.kphone .kp b{font-size:28px}.kphone .kp small{display:none}.kphone .kprog{font-size:15px}.kphone .kpurse{gap:10px}.kphone .kclose{font-size:16px;min-height:44px;padding:0 2px 2px}
 .kphone .tag{height:19px;font-size:14px;bottom:-8px;padding:0 3px 1px 6px}.kphone .tag i,.kphone .tag i svg{width:14px;height:14px}.kphone .kn.shut .tag,.kphone .kn.own .tag{width:19px;height:19px}
-#krakscr.kphone .kpanel{display:grid;grid-template-columns:62px 1fr;gap:4px 12px;border-width:20px;border-image-width:34px}.kphone .kart{width:58px;height:58px;box-shadow:0 0 0 2px #02090b,0 0 0 4px #dcae52,0 0 0 5px #02090b}.kphone .kart svg{width:42px;height:42px}
-.kphone .karm{font-size:15px}.kphone .kpanel h3{font-size:21px;margin:1px 0 2px}.kphone .kwhat{font-size:17px}.kphone .kpanel .ksay{font-size:16px;margin-top:2px}
+#krakscr.kphone .kpanel{display:grid;grid-template-columns:62px 1fr;gap:4px 12px;border-width:12px;padding:8px;border-image-width:34px}.kphone .kart{width:58px;height:58px;box-shadow:0 0 0 2px #02090b,0 0 0 4px #dcae52,0 0 0 5px #02090b}.kphone .kart svg{width:42px;height:42px}
+.kphone .karm{font-size:15px}.kphone .kpanel h3{font-size:21px;margin:1px 0 2px}.kphone .kwhat{font-size:17px;padding:4px 8px 5px}.kphone .kpanel h3::after{display:none}.kphone .kpanel .ksay{font-size:16px;margin-top:2px}
 #krakscr.kphone .kbuy{grid-column:1/3;width:100%;display:flex;gap:8px;align-items:center}.kphone .kcost{flex:none;min-width:74px}.kphone .kcost small{display:none}.kphone .kpanel[data-st=own] .kcost{display:none}.kphone .ktake{min-height:48px;font-size:19px}.kphone .ktake.long{font-size:16px}
-@media(prefers-reduced-motion:reduce){.kn.can .cup::after{animation:none;opacity:.8;transform:scale(1.02)}.kn.pop .kin,.kn.wake .med{animation:none}}
+@media(prefers-reduced-motion:reduce){.kn.sel::before,.kn.sel::after,#krakscr>.khalo{animation:none}.kn.can .cup::after{animation:none;opacity:.8;transform:scale(1.02)}.kn.pop .kin,.kn.wake .med{animation:none}}
+.kside .kpanel .ktxt{flex:1;width:100%;display:grid;align-content:center}.kside .kpanel{justify-content:space-between}

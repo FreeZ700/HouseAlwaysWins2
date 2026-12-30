@@ -1,4 +1,4 @@
-# House Always Wins II: everything in the game (v3.0)
+# House Always Wins II: everything in the game (v3.1)
 
 Generated from the game's own data. Money values are for voyage 1.
 
@@ -24,6 +24,11 @@ List: `WEDGES`. Amounts are in coins. One coin starts at $0.12 and grows with up
 | **Starfish** | `starfish` | Common | Pays 2. Pays ×5 on every fifth spin. | Pays 5. Pays ×5 on every fifth spin. | Pays 12. Pays ×5 on every fifth spin. |
 | **Old Turtle** | `turtle` | Common | Pays 2, and 2 more for every bell you have rung. | Pays 5, and 5 more for every bell you have rung. | Pays 12, and 12 more for every bell you have rung. |
 | **Sea Sponge** | `sponge` | Common | Pays 3. Soaks up 30% of the next bite. | Pays 7.5. Soaks up 45% of the next bite. | Pays 18. Soaks up 60% of the next bite. |
+| **Sea Anemone** | `anemone` | Common | Pays 4. Pays ×3 while your chain is 2 or shorter. | Pays 10. Pays ×3 while your chain is 2 or shorter. | Pays 24. Pays ×3 while your chain is 2 or shorter. |
+| **Storm Gull** | `gull` | Common | Pays 1.5 for every common wedge on the wheel. | Pays 3.75 for every common wedge on the wheel. | Pays 9 for every common wedge on the wheel. |
+| **Kelp Rope** | `kelp` | Common | Pays 1 for every link in your chain, up to 12 links. | Pays 2.5 for every link in your chain, up to 12 links. | Pays 6 for every link in your chain, up to 12 links. |
+| **Pufferfish** | `puffer` | Common | Pays 4. Pays ×4 on the first landing after a bite. | Pays 10. Pays ×4 on the first landing after a bite. | Pays 24. Pays ×4 on the first landing after a bite. |
+| **Mermaid’s Purse** | `mpurse` | Common | Pays 3. One landing in five it opens and pays ×8. | Pays 7.5. One landing in five it opens and pays ×8. | Pays 18. One landing in five it opens and pays ×8. |
 | **Echo Shell** | `shell` | Uncommon | Pays what both neighbours pay. | Pays what both neighbours pay, ×1.5. | Pays what both neighbours pay, ×2. |
 | **Gold Doubloon** | `gold` | Uncommon | Pays 9 coins. | Pays 22.5 coins. | Pays 54 coins. |
 | **Storm Lantern** | `lantern` | Uncommon | Pays 3. Adds 2 extra links to your chain. | Pays 7.5. Adds 3 extra links to your chain. | Pays 18. Adds 4 extra links to your chain. |
@@ -38,6 +43,12 @@ List: `WEDGES`. Amounts are in coins. One coin starts at $0.12 and grows with up
 | **Sandglass** | `sand` | Uncommon | Pays 4. The next bottle drifts by 4 spins sooner. | Pays 10. The next bottle drifts by 6 spins sooner. | Pays 24. The next bottle drifts by 8 spins sooner. |
 | **Ship’s Cannon** | `cannon` | Uncommon | Pays 5. Drives one kraken off for 4 spins. | Pays 12.5. Drives one kraken off for 6 spins. | Pays 30. Drives one kraken off for 8 spins. |
 | **Torn Map** | `map` | Uncommon | Pays 3. Every third landing digs up 45 instead. | Pays 7.5. Every third landing digs up 112.5 instead. | Pays 18. Every third landing digs up 270 instead. |
+| **Seahorse** | `seahorse` | Uncommon | Pays 5. Your next 2 spins take 40% less time. | Pays 12.5. Your next 3 spins take 40% less time. | Pays 30. Your next 4 spins take 40% less time. |
+| **Swordfish** | `sword` | Uncommon | Pays 3, and 4 more for every shark on the wheel. | Pays 7.5, and 10 more for every shark on the wheel. | Pays 18, and 24 more for every shark on the wheel. |
+| **War Drum** | `drum` | Uncommon | Pays 3, then 14 on every second landing. | Pays 7.5, then 35 on every second landing. | Pays 18, then 84 on every second landing. |
+| **Manta Ray** | `manta` | Uncommon | Pays as much as its better neighbour, ×1.5. | Pays as much as its better neighbour, ×2. | Pays as much as its better neighbour, ×2.5. |
+| **Lighthouse** | `light` | Uncommon | Pays 4, and 1 more per 5 glows landed, up to 100 glows. | Pays 10, and 2.5 more per 5 glows landed, up to 100 glows. | Pays 24, and 6 more per 5 glows landed, up to 100 glows. |
+| **Little Octopus** | `octo` | Uncommon | Pays 2.5 for every uncommon wedge on the wheel. | Pays 6.25 for every uncommon wedge on the wheel. | Pays 15 for every uncommon wedge on the wheel. |
 | **Figurehead** | `figure` | Rare | Pays 2. Both neighbours always pay ×2. | Pays 5. Both neighbours always pay ×3. | Pays 12. Both neighbours always pay ×4. |
 | **Drowned Crown** | `crown` | Rare | Pays 6. ×5 if your chain is 6 or longer. | Pays 15. ×5 if your chain is 6 or longer. | Pays 36. ×5 if your chain is 6 or longer. |
 | **Moonstone** | `moon` | Rare | Multiplies your whole haul by 2. | Multiplies your whole haul by 2.5. | Multiplies your whole haul by 3. |
@@ -45,6 +56,9 @@ List: `WEDGES`. Amounts are in coins. One coin starts at $0.12 and grows with up
 | **Lantern Jaw** | `angler` | Rare | Pays 4. It carries its own light, so it always glows. | Pays 10. It carries its own light, so it always glows. | Pays 24. It carries its own light, so it always glows. |
 | **White Whale** | `whale` | Rare | Pays 6, plus 2% of your purse, up to 25 coins. | Pays 15, plus 2% of your purse, up to 62.5 coins. | Pays 36, plus 2% of your purse, up to 150 coins. |
 | **King of Coins** | `king` | Rare | Pays 3 for every Brass Coin and Gold Doubloon on the wheel. | Pays 7.5 for every Brass Coin and Gold Doubloon on the wheel. | Pays 18 for every Brass Coin and Gold Doubloon on the wheel. |
+| **Brass Astrolabe** | `astro` | Rare | Pays 4 for each rarity on the wheel. Doubled if you have all four. | Pays 10 for each rarity on the wheel. Doubled if you have all four. | Pays 24 for each rarity on the wheel. Doubled if you have all four. |
+| **Mermaid’s Comb** | `comb` | Rare | Pays 6. Every 5 landings earn a free cast of the net. | Pays 15. Every 4 landings earn a free cast of the net. | Pays 36. Every 3 landings earn a free cast of the net. |
+| **Jolly Roger** | `roger` | Rare | Pays 6 for every rare wedge on the wheel. | Pays 15 for every rare wedge on the wheel. | Pays 36 for every rare wedge on the wheel. |
 
 ## 2. Legendaries
 List: `WEDGES`, with `r:4`. They can appear in any cast of the net from bell 2. The free cast after bells 4 and 6 always holds one.
@@ -58,14 +72,17 @@ List: `WEDGES`, with `r:4`. They can appear in any cast of the net from bell 2. 
 | **The Kraken’s Egg** | `egg` | Legendary | Pays 8, plus 1 for every bite you have taken this voyage, up to 60 bites. | Pays 20, plus 2.5 for every bite you have taken this voyage, up to 60 bites. | Pays 48, plus 6 for every bite you have taken this voyage, up to 60 bites. |
 | **The Ninth Wave** | `wave9` | Legendary | Pays 9. Pays ×9 if your chain is 9 or longer. | Pays 22.5. Pays ×9 if your chain is 9 or longer. | Pays 54. Pays ×9 if your chain is 9 or longer. |
 | **The World Serpent** | `serpent` | Legendary | Pays 5 for every wedge with more than one star, and 10 more by itself. | Pays 12.5 for every wedge with more than one star, and 10 more by itself. | Pays 30 for every wedge with more than one star, and 10 more by itself. |
+| **The Hydra** | `hydra` | Legendary | Pays 8, and 4 more every time you land it. It grows a new head. | Pays 20, and 10 more every time you land it. It grows a new head. | Pays 48, and 24 more every time you land it. It grows a new head. |
+| **Davy Jones’ Key** | `jones` | Legendary | Pays 10. Locks 40% of your haul in your purse, and your chain keeps going. | Pays 25. Locks 55% of your haul in your purse, and your chain keeps going. | Pays 60. Locks 70% of your haul in your purse, and your chain keeps going. |
+| **The Blood Moon** | `blood` | Legendary | Pays 9. All winnings are doubled for your next 2 spins. | Pays 22.5. All winnings are doubled for your next 3 spins. | Pays 54. All winnings are doubled for your next 4 spins. |
 
 ### Odds per card
 | When | Common | Uncommon | Rare | Legendary |
 |---|---|---|---|---|
-| Bells 0 to 1 | 60.9% | 36.0% | 3.1% | 0.0% |
-| Bell 2, no net | 60.6% | 35.8% | 3.1% | 0.5% |
-| Bell 3, Stronger Net 3 | 41.7% | 50.4% | 6.9% | 1.0% |
-| Bell 5, Stronger Net 5 | 34.9% | 55.5% | 8.4% | 1.2% |
+| Bells 0 to 1 | 61.7% | 35.3% | 3.0% | 0.0% |
+| Bell 2, no net | 61.4% | 35.2% | 3.0% | 0.4% |
+| Bell 3, Stronger Net 3 | 43.0% | 49.3% | 6.7% | 0.9% |
+| Bell 5, Stronger Net 5 | 36.1% | 54.4% | 8.3% | 1.1% |
 
 Every cast without a legendary raises the chance of the next one a little. A cast costs $9 at first and 62% more each time.
 
@@ -258,27 +275,27 @@ List: `ARMS`. Permanent gifts, kept across every voyage and bought with pearls, 
 
 | Arm | Gift | id | Pearls | Effect |
 |---|---|---|---|---|
-| **The Greedy Arm** | Loose Change | `greed1` | 2 | All winnings +15%. |
-|  | Heavy Pockets | `greed2` | 5 | All winnings +25%. |
-|  | Her Private Hoard | `greed3` | 10 | All winnings +50%. |
-| **The Steady Arm** | Dry Hands | `grip1` | 2 | The anchor slips 12% less. |
-|  | Barnacled Rope | `grip2` | 5 | The anchor slips 18% less. |
-|  | Dead Stop | `grip3` | 10 | The anchor slips 30% less. |
-| **The Gentle Arm** | Table Manners | `mercy1` | 2 | The kraken leaves 12% more of your haul. |
-|  | She Knows You Now | `mercy2` | 5 | Nothing can bite you for 8 spins after every bell. |
-|  | Fed and Sleepy | `mercy3` | 10 | The kraken leaves 20% more of your haul. |
-| **The Biting Arm** | Shark Repellent | `teeth1` | 2 | Sharks bite 15% less. |
-|  | Old Scars | `teeth2` | 5 | Sharks bite 20% less. |
-|  | Shark Supper | `teeth3` | 10 | Every fourth bite misses you. |
-| **The Restless Arm** | Quick Current | `tide1` | 2 | Spins are 5% faster. |
-|  | Riptide | `tide2` | 5 | Spins are 7% faster. |
-|  | Head Start | `tide3` | 10 | Every voyage starts with 5 free upgrades. |
-| **The Searching Arm** | Good Knots | `nets1` | 2 | Casting the net costs 15% less. |
-|  | First Cast Free | `nets2` | 5 | Every voyage starts with two free casts of the net. |
-|  | A Wider Net | `nets3` | 10 | The net brings up four wedges to choose from, not three. |
-| **The Stormy Arm** | Low Pressure | `storm1` | 2 | Maelstroms come 12% sooner. |
-|  | Eye Wide Open | `storm2` | 5 | Maelstroms last 2 seconds longer. |
-|  | Thunderstruck | `storm3` | 10 | Wedges you strike in a Maelstrom pay triple, not double. |
-| **The Ringing Arm** | Cheap Rope | `bells1` | 2 | Every bell costs 10% less. |
-|  | One More Spin | `bells2` | 5 | One extra spin in every duel. |
-|  | Her Mark | `bells3` | 10 | One extra gold mark on the wheel in every duel. |
+| **The Greedy Arm** | Loose Change | `greed1` | 5 | All winnings +15%. |
+|  | Heavy Pockets | `greed2` | 9 | All winnings +20%. |
+|  | Her Private Hoard | `greed3` | 18 | All winnings +35%. |
+| **The Steady Arm** | Dry Hands | `grip1` | 3 | The anchor slips 10% less. |
+|  | Barnacled Rope | `grip2` | 6 | The anchor slips 15% less. |
+|  | Dead Stop | `grip3` | 11 | The anchor slips 20% less. |
+| **The Gentle Arm** | A Light Touch | `mercy1` | 3 | Every chain starts with 1 link. |
+|  | She Knows You Now | `mercy2` | 6 | Nothing can bite you for 8 spins after every bell. |
+|  | Fed and Sleepy | `mercy3` | 11 | The kraken leaves 10% more of your haul. |
+| **The Biting Arm** | Shark Repellent | `teeth1` | 3 | Sharks bite 2% less. |
+|  | Old Scars | `teeth2` | 6 | Sharks bite 5% less. |
+|  | Shark Supper | `teeth3` | 11 | Every fifth bite misses you. |
+| **The Restless Arm** | Quick Current | `tide1` | 3 | Spins are 5% faster. |
+|  | Riptide | `tide2` | 6 | Spins are 7% faster. |
+|  | Head Start | `tide3` | 11 | Every voyage starts with 5 free upgrades. |
+| **The Searching Arm** | Good Knots | `nets1` | 3 | Casting the net costs 5% less. |
+|  | First Cast Free | `nets2` | 6 | Every voyage starts with two free casts of the net. |
+|  | A Wider Net | `nets3` | 11 | The net brings up four wedges to choose from, not three. |
+| **The Stormy Arm** | Low Pressure | `storm1` | 3 | Maelstroms come 10% sooner. |
+|  | Eye Wide Open | `storm2` | 6 | Maelstroms last 2 seconds longer. |
+|  | Thunderstruck | `storm3` | 11 | Wedges you strike in a Maelstrom pay ×2.5, not ×2. |
+| **The Ringing Arm** | Cheap Rope | `bells1` | 4 | Every bell costs 10% less. |
+|  | One More Spin | `bells2` | 7 | One extra spin in every duel. |
+|  | Her Mark | `bells3` | 20 | One extra gold mark on the wheel in every duel. |
