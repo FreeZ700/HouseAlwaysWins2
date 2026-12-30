@@ -1,6 +1,6 @@
 // ---------- the Kraken’s Favour: a living skill tree, one arm to a branch ----------
 // Skin is sculpted once as height fields lit per pixel; every frame only bends and places those pictures.
-function createKraken({D,ART,get,buy,sfx,close,calm}){
+function createKraken({D,ART,get,buy,sfx,close,calm,lost,buyBack}){
  const HOW='Ring bells, sink with a long chain, earn deeds and sweep Maelstroms to find pearls. Her gifts are yours for every voyage.';
  const TAU=Math.PI*2,{sin,cos,abs,min,max,sqrt,hypot,atan2,exp,round,floor}=Math,cl=(v,a=0,b=1)=>v<a?a:v>b?b:v,mix=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},rnd=(a=1,b=0)=>b+Math.random()*(a-b);
  const mq=matchMedia('(prefers-reduced-motion:reduce)'),still=()=>calm?!!calm():mq.matches;
@@ -16,9 +16,10 @@ function createKraken({D,ART,get,buy,sfx,close,calm}){
  el.innerHTML=`<canvas class="kbg" aria-hidden="true"></canvas><canvas class="khalo" aria-hidden="true"></canvas><canvas class="kfx" aria-hidden="true"></canvas>
  <header class="khead"><h2 class="gt">The Kraken’s Favour</h2><p>${HOW}</p></header>
  <div class="kpurse"><span class="kp" role="status"><i>${PEARL}</i><b>0</b><small>pearls</small></span><span class="kprog"><b></b><i><u></u></i></span></div>
+ <div class="klost" role="group" aria-label="Wedges she will sell back" hidden></div>
  <div class="ksea" role="group" aria-label="Her eight arms">${D.GIFTS.map(g=>`<button class="kn" data-id="${g.id}" tabindex="-1"><span class="kin"><span class="cup"></span><span class="med">${pick(...(ICON[g.id]||[]),'pearl')}</span><span class="tag"></span></span></button>`).join('')}</div>
  <aside class="kpanel" aria-live="polite"><div class="kart"><span></span></div><div class="ktxt"><div class="karm"><b></b><i></i></div><h3></h3><p class="kwhat"></p><p class="ksay"></p></div><div class="kbuy"><div class="kcost"></div><button class="platered ktake"></button></div></aside>
- <button class="plate kclose">Leave her be</button>`;
+ <button class="plate kclose"><i>${pick('wheel')}</i>Leave her be</button><button class="kx" aria-label="Close" title="Close"></button>`;
  document.body.appendChild(el);
  const q=s=>el.querySelector(s),bg=q('.kbg'),fx=q('.kfx'),hal=q('.khalo'),X=fx.getContext('2d'),sea=q('.ksea'),nodes=D.GIFTS.map(g=>sea.querySelector(`[data-id="${g.id}"]`)),take=q('.ktake'),purse=q('.kp');
 
@@ -282,17 +283,21 @@ function createKraken({D,ART,get,buy,sfx,close,calm}){
  // the next node that way, near the line of travel
  function step(dx,dy){const p=nodes[sel].p||[0,0];let b=-1,bs=1e9;nodes.forEach((n,i)=>{if(i==sel||!n.p)return;const x=n.p[0]-p[0],y=n.p[1]-p[1],f=x*dx+y*dy,o=abs(x*dy)+abs(y*dx);if(f<8||o>f*2.4)return;const s=(f+o*1.7)*((i/3|0)==(sel/3|0)?.55:1);if(s<bs){bs=s;b=i}});if(b>=0)choose(b,true)}
  nodes.forEach((n,i)=>{n.onclick=e=>{const was=n._was;n._was=false;if(e.detail&&was)return offer();if(i!=sel||!e.detail)snd('click');choose(i)};n.onpointerdown=()=>{n._was=sel==i};n.onfocus=()=>choose(i)});
- take.onclick=offer;q('.kclose').onclick=()=>close();
+ take.onclick=offer;q('.kclose').onclick=q('.kx').onclick=()=>close();
+ // ---- the wedges the gulpers swallowed. She sells each back for a while, then keeps it
+ function stall(){const l=lost?lost():[],p=G().pearls,b=q('.klost');b.hidden=!l.length;b.innerHTML=l.length?`<b class="klh">Swallowed.<br>She has it now.</b>`+l.map((x,i)=>{const w=D.WD[x.w.t],c=D.lostPrice(x),wait=D.LOSTREADY-x.n,ok=wait<=0,can=ok&&p>=c;
+   return `<button data-i="${i}" class="${ok?can?'can':'poor':'wait'}" ${can?'':'aria-disabled="true"'}><i class="klm q${w.r}">${ART.icon(x.w.t)}<em>${'★'.repeat(x.w.l)}</em></i><span><b>${w.name}</b></span><u style="--p:${(ok?(D.LOSTGONE-x.n)/(D.LOSTGONE-D.LOSTREADY):x.n/D.LOSTREADY).toFixed(3)}"></u><small>${ok?`Gone in ${D.LOSTGONE-x.n} spins`:`She sells in ${wait} spin${wait>1?'s':''}`}</small><strong>${c}<i>${PEARL}</i></strong></button>`}).join(''):'';
+  for(const e of b.querySelectorAll('button'))e.onclick=()=>{if(!buyBack(+e.dataset.i))no()}}
  el.addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;moved=now()});
  el.addEventListener('pointerdown',e=>{mx=e.clientX;my=e.clientY;moved=now();if(hypot((mx-cx)/(.27*B),(my-cy)/(.22*B))<1&&!e.target.closest('button')){eye.bl=1;kick=max(kick,.25)}}); // do not poke her
  // the panel is as tall as its longest gift, so choosing another never shifts anything
  const roomy=()=>{const P=q('.kpanel'),L=['h3','.kwhat','.ksay','.karm b'].map(s=>P.querySelector(s));let m=0;P.style.minHeight='';take.classList.add('long');for(const a of D.ARMS)a.n.forEach((g,i)=>{[g.name,g.text,a.say,a.name].forEach((t,j)=>L[j].textContent=t);take.textContent=i?`Take ${a.n[i-1].name} first`:'Take the gift';q('.kcost').innerHTML=`<b>${g.cost}</b><i>${PEARL}</i>`;m=max(m,P.offsetHeight)});P.style.minHeight=m+'px';shown='';if(on)panel()};
  const place=()=>{el.classList.toggle('kside',innerWidth>=1000&&innerWidth/innerHeight>1.12);el.classList.toggle('kphone',innerWidth<620);roomy();layout();const r=sea.getBoundingClientRect();ox=r.left;oy=r.top;arms.forEach(m=>m.wait=[])};
  let visit=0;
- function open(){finish();visit++;waking.clear();fly.length=bits.length=inks.length=rings.length=0;const s=G(),f=k=>D.GIFTS.findIndex(g=>state(g,s)==k);el.classList.toggle('still',still());sel=max(0,f('can')>=0?f('can'):f('poor'));shown='';place();on=true;draw();if(!still())arms.forEach(m=>{m.lit=0;m.fast=2.2});else arms.forEach(m=>m.lit=m.to);
+ function open(){finish();visit++;waking.clear();fly.length=bits.length=inks.length=rings.length=0;const s=G(),f=k=>D.GIFTS.findIndex(g=>state(g,s)==k);el.classList.toggle('still',still());sel=max(0,f('can')>=0?f('can'):f('poor'));shown='';q('.kx').innerHTML=document.getElementById('bx').innerHTML;stall();place();on=true;draw();if(!still())arms.forEach(m=>{m.lit=0;m.fast=2.2});else arms.forEach(m=>m.lit=m.to);
   eye.open=eye.lid=0;eye.joy=eye.cross=0;eye.blink=3;eye.bl=0;moved=-9;cancelAnimationFrame(raf);last=performance.now();paint(0);raf=requestAnimationFrame(frame);setTimeout(()=>{if(on)nodes[sel].focus({preventScroll:true})},30)}
  function stop(){on=false;visit++;cancelAnimationFrame(raf);fx.width=fx.height=1;W=0}
  const resize=()=>{if(!on)return;const w=arms.map(m=>[m.lit,m.to,m.wait,m.boost]);place();arms.forEach((m,i)=>[m.lit,m.to,m.wait,m.boost]=w[i])};
  function key(c){if(!on)return false;const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[c];if(d){step(...d);return true}
-  if(c=='Enter'||c=='NumpadEnter'){const f=document.activeElement;if(f==take||f&&f.classList.contains('kclose'))return false;offer();return true}return false} // a focused button already answers Enter itself
+  if(c=='Enter'||c=='NumpadEnter'){const f=document.activeElement;if(f==take||f&&f.closest('.kclose,.kx,.klost'))return false;offer();return true}return false} // a focused button already answers Enter itself
  return{open,stop,draw,key,el,get cost(){return cost},frame:paint}}

@@ -1,5 +1,5 @@
 // ---------- music ----------
-// Adaptive score for a drowned dance band: a slow habanera in D minor that tightens as the haul grows. API: start(scene) stop(fade) scene(name) intensity(0..1) duck(amount,sec) streak(n)
+// Adaptive score for a drowned dance band: a slow habanera in D minor that tightens as the haul grows. API: start(scene) stop(fade) scene(name) intensity(0..1) duck(amount,sec)
 function createMusic(bus){
   'use strict';
   const ac=bus.ac, SR=ac.sampleRate||44100, LOOK=.35;
@@ -141,7 +141,7 @@ function createMusic(bus){
   function bell(t,m,v){if(!room(4))return;t=safe(t);const g=G(0),s=[0,12,15.2].map(d=>osc(W.ther,m+d,t,t+4));const e=pluck(g.gain,t,v*.03,.004,4);s.forEach(o=>o.connect(g));g.connect(parts.organ.in);reg(s,s.concat(g),e)}
 
   // ---------- state ----------
-  let running=false,timer=0,stopAt=0,cur='',pend='',inten=0,strk=0,next=0,bt=0,unit=0,playUnit=0,sec='V',arr=REST,mel=[],finT=0,lastTick=0,voicing=[56,60,64,69],musGain=-1,fadeTo=0;
+  let running=false,timer=0,stopAt=0,cur='',pend='',inten=0,next=0,bt=0,unit=0,playUnit=0,sec='V',arr=REST,mel=[],finT=0,lastTick=0,voicing=[56,60,64,69],musGain=-1,fadeTo=0;
   function bend(t){if(cur!=='finale')return 0;const x=clamp((t-finT)/34,0,1);return -900*x*x-Math.sin((t-finT)*1.7)*18*x}
   function bpm(){if(cur==='play')return 88+16*inten;if(cur==='finale')return 82-36*clamp((next-finT)/34,0,1);return BPM[cur]}
   const swing=x=>{const i=Math.floor(x),f=x-i,s=cur==='frenzy'?.61:cur==='deal'||cur==='defy'||cur==='finale'?.5:.545;return i+(f<.5?f/.5*s:s+(f-.5)/.5*(1-s))};
@@ -220,7 +220,6 @@ function createMusic(bus){
     else if(arr.bass==='drone'&&q===0)block('bass',W.str,[38,38.1],t,spb*3.95,.06,.3,.3,160,240);
     // strings / choir pad: open spacing, guide tones on top
     if(arr.pad&&changed){const p=[c[0]+12,vc[0],vc[2]];block('pad',W.str,p,t,clen,(cur==='title'||cur==='end'?.055:.04)*(1+inten*.25),clen*.35,Math.min(1.4,clen*.5),500,1100,7)}
-    if(cur==='play'&&inten>.6&&changed&&arr!==REST&&(unit&1))block('trem',W.str,[vc[3]+12],t,clen*.95,.022*inten,.3,.4,1400,2200,5);
     if(cur==='play'&&inten>.8&&last&&q===0&&unit%5)block('brass',W.tpt,vc.slice(0,3),t,spb*3.5,.035,spb*2.5,.3,400,1900);
     // drums
     const D=arr.dr,lift=.85+inten*.3;
@@ -233,8 +232,6 @@ function createMusic(bus){
     if(cur==='deal'){if(q===0)tom(t,58,.8);if(q===3)brush(t,.35);if(q%2===0)tick(t,.4,q===0);if(q===0&&(b>>2)%4===3)block('trem',W.str,[vc[3],vc[3]+6],t,spb*3.6,.03,spb*2,.4,900,2400)}
     if(cur==='title'&&last&&q===0&&sec==='V')box(81,t,.4);
     if(cur==='end'&&sec==='R'&&b===4){box(78,t,.5);box(81,t+spb,.42);box(86,t+spb*2,.34)}
-    // streak colour: a climbing, trembling pedal, then a clock under it
-    if(strk>=2&&(cur==='play'||cur==='frenzy')){const n=Math.min(10,strk);if(b%2===0)block('trem',W.str,n>5?[68+n,74+n]:[68+n],t,spb*2,.012+.0035*n,Math.min(.3,spb*.5),.3,1200,1800+n*160);if(n>=5&&cur==='play'){tick(t,.3+n*.05,1);if(n>=8)tick(t+spb/2,.4)}}
     bt++;if(bt>=bars*4){unit++;enter()}
     return spb;
   }
@@ -265,7 +262,6 @@ function createMusic(bus){
     stop(sec){if(!running)return music;sec=clamp(num(sec,1.5),.05,20);level(0,sec/4);stopAt=ac.currentTime+sec*1.25;return music},
     scene(name){if(!valid(name))return music;if(!running)return music.start(name);pend=name===cur?'':name;return music},
     intensity(x){inten=clamp(num(x,0),0,1);return music},
-    streak(n){strk=clamp(Math.floor(num(n,0)),0,20);return music},
     duck(amount,sec){if(!built)return music;const k=1-clamp(num(amount,.6),0,1),d=clamp(num(sec,.6),.05,20),n=ac.currentTime;
       for(const g of [duckD,duckW]){g.gain.cancelScheduledValues(n);g.gain.setTargetAtTime(k,n,.025);g.gain.setTargetAtTime(1,n+d,.22)}return music},
     get current(){return pend||cur},get playing(){return running&&!stopAt},

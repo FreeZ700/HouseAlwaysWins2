@@ -9,8 +9,9 @@ function buildHow({D,ART,root}){
  ['teeth','danger','Teeth','Mind the teeth',`A shark bites off half your haul. The kraken takes it all. Sirens can keep them away, but then nothing scares them again for ${D.HUSH||14} spins.`,[]],
  ['net','castnet','Net','Cast the net','Pick one of three new wedges and put it on your wheel. Two of the same become one with more stars, and it pays more.',['N']],
  ['bells','bell','Bells','Ring seven bells','Beat the Captain: land on his gold wedges before your spins run out. Each bell adds 5% to all winnings. The last fight is twice as hard, and halfway through he loses his temper.',['R']],
- ['storm','storm','Maelstrom','Ride the Maelstrom','Buy the Barometer after bell two. When the storm comes, hit each lit wedge as it passes the arrow. Every hit pays double.',['Space']],
- ['favour','kraken','Favour','The Kraken’s Favour','Earn pearls from bells, deeds, clean sweeps and long chains lost to the kraken. Trade them for gifts you keep for good, on every voyage.',['K']],
+ ['storm','storm','Maelstrom','Ride the Maelstrom','Buy the Barometer after bell two. When the storm comes, hit each lit wedge as it passes the arrow. Every hit pays double. A miss freezes you for a second and a half.',['Space']],
+ ['curses','hex','Curses','Curses and trades','The first Maelstrom wakes the deep. Its gauge fills with every spin, then you turn over a curse. Outlast it and the sea pays you. After each bell Davy Jones offers a trade that lasts until the next one.',[]],
+ ['favour','kraken','Favour','The Kraken’s Favour','Earn pearls from bells, deeds, clean sweeps and chains of 8 or more lost to the kraken. Trade them for gifts you keep for good, on every voyage.',['K']],
  ['keys','info','Keys','All the keys','',[]]];
  const KEYS=[['Space','Spin, drop the anchor','wheel'],['B','Bank your haul','haul'],['N','Cast the net','castnet'],['R','Ring the bell','bell'],['E','Open a drifting bottle','msg'],['A','Ghost Crew on or off','crew'],['K','The Kraken','kraken'],['L','The log','log'],['M','Sound on or off','speaker'],['Esc','Settings','gear']];
  root.innerHTML=`<header class="phead"><h2>How to play</h2></header>

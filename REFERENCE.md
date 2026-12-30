@@ -1,11 +1,11 @@
-# House Always Wins II: everything in the game (v3.1)
+# House Always Wins II: everything in the game (v3.2)
 
 Generated from the game's own data. Money values are for voyage 1.
 
 **To add something:** open `index.html` and search for `const DESIGN`. Each table below names the list to add to. The log book, the drafts and the shop read those lists, so a new entry appears in them by itself. A new wedge, upgrade, bottle or relic also needs an icon with the same id in the `ART` block just after it, and a wedge with a special effect needs its rule in `flat()` (what it pays) or `land()` (what it does).
 
 ## Contents
-1. [Wedges](#1-wedges) 2. [Legendaries](#2-legendaries) 3. [Hazards](#3-hazards) 4. [Upgrades](#4-upgrades) 5. [Bells and duels](#5-bells-and-duels) 6. [Bottles](#6-bottles-random-events) 7. [Maelstrom](#7-maelstrom) 8. [Relics](#8-relics) 9. [Deeds](#9-deeds) 10. [Voyages](#10-voyages) 11. [How a landing is paid](#11-how-a-landing-is-paid) 12. [The Kraken’s Favour](#12-the-krakens-favour)
+1. [Wedges](#1-wedges) 2. [Legendaries](#2-legendaries) 3. [Hazards](#3-hazards) 4. [Upgrades](#4-upgrades) 5. [Bells and duels](#5-bells-and-duels) 6. [Bottles](#6-bottles-random-events) 7. [Maelstrom](#7-maelstrom) 8. [Relics](#8-relics) 9. [Deeds](#9-deeds) 10. [Voyages](#10-voyages) 11. [How a landing is paid](#11-how-a-landing-is-paid) 12. [The Kraken’s Favour](#12-the-krakens-favour) 13. [Curses](#13-curses) 14. [Davy Jones’ trades](#14-davy-jones-trades) 15. [Harder voyages and gulpers](#15-harder-voyages-and-gulpers)
 
 ## 1. Wedges
 List: `WEDGES`. Amounts are in coins. One coin starts at $0.12 and grows with upgrades. Setting a wedge on its twin raises its stars, up to three. Brass Coins cannot be drafted.
@@ -91,6 +91,7 @@ Every cast without a legendary raises the chance of the next one a little. A cas
 |---|---|---|
 | **Shark** | `shark` | Bites a chunk out of your haul and halves your chain. |
 | **Kraken** | `kraken` | Drags your whole haul and chain to the bottom. |
+| **Gulper** | `gulper` | Swallows one of your wedges whole and leaves a Brass Coin behind. If you have four good wedges or fewer, it bites your haul like a shark. |
 
 A shark takes 50% of the haul before upgrades and the kraken takes 100%. A new shark joins the wheel after bells 3 and 5, and one more is there from the start on voyage 2 and deeper.
 
@@ -150,17 +151,17 @@ List: `UPGRADES`. "Opens" is how many bells you must have rung. Each level costs
 | **The Choir Below** | `choir` | Bell 6 | 5 | $1.9M | $14M | ×1.65 | +8% winnings for every bell rung | +40% winnings for every bell rung |
 
 ## 5. Bells and duels
-Lists: `DUELS`, `CURSES`, `TOLL`. Land enough marks before the spins run out. If you lose, half the toll comes back and the next try has one more gold wedge. **Every bell you ring adds 5% to all winnings.** The trick is shown in the middle of the screen before the duel, then stays at the top.
+Lists: `DUELS`, `CURSES`, `TOLL`. Land enough marks before the spins run out. If you lose, half the toll comes back and the next try has one more gold wedge. **Every bell you ring adds 5% to all winnings.** The trick is shown in the middle of the screen before the duel, then stays at the top. The wheel turns for at least 0.3 seconds before the anchor can drop.
 
 | Bell | Duel | Toll | Marks to land | Spins | Gold wedges | Trick | Reward |
 |---|---|---|---|---|---|---|---|
-| 1 | **Calm Waters** | $45 | 3 | 6 | 5 | No tricks. He is only watching. | Free cast |
-| 2 | **Ink Cloud** | $520 | 3 | 6 | 5 | He clouds the wheel while it turns. | Free cast |
-| 3 | **Undertow** | $6,200 | 3 | 6 | 4 | The wheel turns back on itself. | Free cast, and a new shark |
-| 4 | **Drifting Marks** | $80K | 4 | 7 | 4 | The marks crawl while you aim. | Free cast with a legendary |
-| 5 | **Gale** | $1M | 4 | 7 | 4 | A faster wheel and a loose anchor. | Free cast, and a new shark |
-| 6 | **Black Spot** | $6.5M | 4 | 7 | 4 | Land on a black spot and lose a mark. | Free cast with a legendary |
-| 7 | **The Captain’s Own** | $48M | 6 | 10 | 4 | Every trick he has, one after another. | The surface, and a relic |
+| 1 | **Calm Waters** | $45 | 3 | 5 | 5 | No tricks. He is only watching. | Free cast |
+| 2 | **Ink Cloud** | $520 | 3 | 5 | 5 | He clouds the wheel while it turns. | Free cast |
+| 3 | **Undertow** | $6,200 | 3 | 5 | 4 | The wheel turns back on itself. | Free cast, and a new shark |
+| 4 | **Drifting Marks** | $80K | 4 | 6 | 4 | The marks crawl while you aim. | Free cast with a legendary |
+| 5 | **Gale** | $1M | 4 | 6 | 4 | A faster wheel and a loose anchor. | Free cast, and a new shark |
+| 6 | **Black Spot** | $6.5M | 4 | 6 | 4 | Land on a black spot and lose a mark. | Free cast with a legendary |
+| 7 | **The Captain’s Own** | $48M | 6 | 9 | 4 | Every trick he has, one after another. | The surface, and a relic |
 
 ## 6. Bottles (random events)
 List: `BOTTLES`. One floats past every 30 spins. Ten offer two choices, the other two offer none. "Spins of pay" means that many average landings at your current strength.
@@ -187,7 +188,7 @@ Opens with The Barometer. Rules: `strike()`, `stormNeed()`, `stormLen()`.
 - Lasts 7 seconds. Eye of the Storm raises that to 11.8.
 - Each lit wedge can be struck once and pays double.
 - Strike every wedge for a clean sweep: half of what the storm paid, again.
-- Striking an empty or toothed wedge locks you out for 1 second. The storm carries on.
+- Striking an empty or toothed wedge locks you out for 1.5 seconds. The storm carries on.
 - The wheel's speed keeps changing during the storm, up to 10% slower or faster.
 - The Ghost Crew never strikes. This one is yours.
 
@@ -299,3 +300,59 @@ List: `ARMS`. Permanent gifts, kept across every voyage and bought with pearls, 
 | **The Ringing Arm** | Cheap Rope | `bells1` | 4 | Every bell costs 10% less. |
 |  | One More Spin | `bells2` | 7 | One extra spin in every duel. |
 |  | Her Mark | `bells3` | 20 | One extra gold mark on the wheel in every duel. |
+
+## 13. Curses
+List: `HEXES`. The gauge opens after the first Maelstrom and fills in 20 spins. The player then turns over one of three face-down curses. A curse ends by itself, and pays 12 spins of pay when it does. No curse can appear while another is active.
+
+| Name | id | Effect | Spins |
+|---|---|---|---|
+| **Barnacled Axle** | `rime` | Spins take 35% longer | 8 |
+| **Leaden Purse** | `lead` | Winnings −25% | 10 |
+| **Salt Thirst** | `salt` | Everything costs 30% more | 10 |
+| **Blood in the Water** | `chum` | Sharks bite 50% harder | 9 |
+| **Eel Slime** | `slick` | The anchor slips 70% more | 9 |
+| **Black Water** | `black` | No wedge glows | 10 |
+| **Rusted Links** | `links` | Only 4 links of your chain count | 9 |
+| **Leaking Hold** | `leak` | 5% of your haul drips away on every spin | 9 |
+| **Deaf Teeth** | `deaf` | Nothing can scare the teeth away | 10 |
+| **Jammed Winch** | `jam` | The anchor will not drop | 6 |
+| **The Ferryman’s Cut** | `toll` | Banking costs you 15% of the haul | 10 |
+| **The Dead Calm** | `calm` | The Milestone stops filling | 12 |
+
+## 14. Davy Jones’ trades
+List: `TRADES`. After bells 1 to 6 he offers two. Take one or neither. It ends when the next bell is rung.
+
+| Name | id | You get | He takes |
+|---|---|---|---|
+| **The Chained Wedge** | `chains` | Winnings +50% | One of your wedges is chained shut |
+| **Blood Money** | `blood` | Winnings +80% | Sharks bite 60% harder |
+| **Cheap Goods** | `goods` | Everything costs 30% less | Winnings −15% |
+| **Dead Man’s Wind** | `wind` | Spins 30% faster | The anchor slips 50% more |
+| **A Steady Hand** | `hand` | The anchor slips 50% less | Spins take 25% longer |
+| **The Long Light** | `lamp` | Glowing wedges pay double | Winnings −20% |
+| **Leashed Sharks** | `leash` | Sharks bite 70% less | Everything costs 25% more |
+| **Four Good Links** | `links` | Every chain starts with 4 links | Banking costs you 12% of the haul |
+| **Borrowed Weather** | `squall` | Maelstroms come 40% sooner | The anchor slips 40% more |
+| **Two Faces** | `faces` | +20% chance to pay double | Only 12 links of your chain count |
+| **A Dead Man’s Net** | `nets` | Casting the net costs 50% less | Winnings −12% |
+| **Cash in Hand** | `cash` | 60 spins of pay, right now | Winnings −20% |
+
+## 15. Harder voyages and gulpers
+From voyage 2. Rules: `hard()`, `TURN`, `GULP`, `LOSTREADY`, `LOSTGONE`, `LOSTMAX`.
+
+- Tolls cost 1.5 times as much, on top of the voyage's own prices.
+- Every 20 spins all sharks turn into gulpers for up to 8 spins, or until one has eaten.
+- Landing on a gulper costs one random wedge and leaves a Brass Coin in its place. The haul is safe.
+- The Kraken holds up to 3 lost wedges. With three held, or with 4 good wedges or fewer on the wheel, a gulper bites like a shark.
+- A lost wedge can be bought back after 30 spins and is gone after 100. Price in pearls: common 1, uncommon 2, rare 3, legendary 5, and 1 more per extra star.
+- Every bell pays 1 more pearl.
+
+| Bell | Marks to land | Spins | Gold wedges |
+|---|---|---|---|
+| 1 | 4 | 5 | 4 |
+| 2 | 4 | 5 | 4 |
+| 3 | 4 | 5 | 3 |
+| 4 | 5 | 6 | 3 |
+| 5 | 5 | 6 | 3 |
+| 6 | 5 | 6 | 3 |
+| 7 | 7 | 9 | 3 |
