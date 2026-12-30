@@ -43,4 +43,11 @@ s=D.newRun(2,[]);s.lost=[1,2,3].map(()=>({w:{t:'gold',l:1,g:0},n:0}));spin(s,5,2
 s=D.newRun(2,[]);spin(s,5,20);put(s,D.GULPMIN);s.haul=100;e=spin(s,s.wheel.findIndex(w=>w.t==='gulper'));A(!e.stole&&e.lost>0); // it leaves four
 // harder: hits needed per spin, against the gold on the wheel, at least 1.5 times
 for(let b=0;b<7;b++){const a=D.duelSpec(safe({bells:b})),h=D.duelSpec(Object.assign(D.newRun(2,[]),{bells:b}));A(h.need<=h.spins);A(h.need/h.marks/(a.need/a.marks)>=1.5,'bell '+(b+1));near(a.spins,[5,5,5,6,6,6,9][b])}
+// putting a curse back costs one pearl more each time and leaves nothing of it behind
+s=safe({storms:1,hex:20});near(D.hexCost(s),1);D.takeHex(s,D.HEXES[1]);D.rerollHex(s);A(!D.cursed(s)&&D.hexDue(s));near(D.hexCost(s),2);near(D.coin(s),D.coin(D.newRun(1,[])));
+// tasks: closed until the board is bought, three at a time, never two alike, each one ends and pays once
+s=safe({});A.equal(D.doJobs(s).length,0);A.equal(s.jobs.length,0);s.L.tasks=1;s.L.baro=1;s.storms=1;for(let i=0;i<400;i++){D.doJobs(s);A.equal(s.jobs.length,3);A.equal(new Set(s.jobs.map(j=>D.jobOf(j).t(1))).size,3);A(s.jobs.filter(j=>D.jobOf(j).big).length<2);
+ const j=s.jobs[i%3],n=s.tasks;A(D.jobOf(j).t(j.n)&&j.pay>=1&&j.pay<=5);near(D.jobAt(s,j),0);j.from-=j.n;A.deepEqual(D.doJobs(s),[j]);A.equal(s.tasks,n+1)}
+A.equal(D.goodJobs(s,[{id:'nope',n:1,from:0},null,{id:'spins',n:5,from:2,pay:99}])[0].pay,5);A.equal(D.goodJobs(s,undefined).length,0);
+s=D.newRun(1,[]);s.L.tasks=1;s.jobs=[{id:'spins',n:3,from:0,pay:1}];spin(s,0,2);A.equal(D.doJobs(s).length,0);spin(s,0);A.equal(D.doJobs(s)[0].id,'spins');s.chain=6;s.haul=9;D.bank(s);near(s.six,1);near(s.twelve,0);
 console.log('all rules hold');

@@ -1,11 +1,11 @@
-# House Always Wins II: everything in the game (v3.2)
+# House Always Wins II: everything in the game (v3.3)
 
 Generated from the game's own data. Money values are for voyage 1.
 
 **To add something:** open `index.html` and search for `const DESIGN`. Each table below names the list to add to. The log book, the drafts and the shop read those lists, so a new entry appears in them by itself. A new wedge, upgrade, bottle or relic also needs an icon with the same id in the `ART` block just after it, and a wedge with a special effect needs its rule in `flat()` (what it pays) or `land()` (what it does).
 
 ## Contents
-1. [Wedges](#1-wedges) 2. [Legendaries](#2-legendaries) 3. [Hazards](#3-hazards) 4. [Upgrades](#4-upgrades) 5. [Bells and duels](#5-bells-and-duels) 6. [Bottles](#6-bottles-random-events) 7. [Maelstrom](#7-maelstrom) 8. [Relics](#8-relics) 9. [Deeds](#9-deeds) 10. [Voyages](#10-voyages) 11. [How a landing is paid](#11-how-a-landing-is-paid) 12. [The Kraken’s Favour](#12-the-krakens-favour) 13. [Curses](#13-curses) 14. [Davy Jones’ trades](#14-davy-jones-trades) 15. [Harder voyages and gulpers](#15-harder-voyages-and-gulpers)
+1. [Wedges](#1-wedges) 2. [Legendaries](#2-legendaries) 3. [Hazards](#3-hazards) 4. [Upgrades](#4-upgrades) 5. [Bells and duels](#5-bells-and-duels) 6. [Bottles](#6-bottles-random-events) 7. [Maelstrom](#7-maelstrom) 8. [Relics](#8-relics) 9. [Deeds](#9-deeds) 10. [Voyages](#10-voyages) 11. [How a landing is paid](#11-how-a-landing-is-paid) 12. [The Kraken’s Favour](#12-the-krakens-favour) 13. [Curses](#13-curses) 14. [Davy Jones’ trades](#14-davy-jones-trades) 15. [Harder voyages and gulpers](#15-harder-voyages-and-gulpers) 16. [Tasks](#16-tasks)
 
 ## 1. Wedges
 List: `WEDGES`. Amounts are in coins. One coin starts at $0.12 and grows with upgrades. Setting a wedge on its twin raises its stars, up to three. Brass Coins cannot be drafted.
@@ -119,6 +119,7 @@ List: `UPGRADES`. "Opens" is how many bells you must have rung. Each level costs
 | **The Fog Horn** | `horn` | Bell 2 | 6 | $1,000 | $14K | ×1.7 | every 5th link pays ×1.5 | every 5th link pays ×4 |
 | **Salvage Rights** | `salvage` | Bell 1 | 5 | $190 | $1,600 | ×1.7 | after a bite, next landing pays ×2 | after a bite, next landing pays ×6 |
 | **The Barometer** | `baro` | Bell 2 | 1 | $880 | – | – | Maelstroms unlocked | – |
+| **The Task Board** | `tasks` | Bell 2 | 1 | $970 | – | – | three tasks at a time, paid in pearls | – |
 | **Hungry Glow** | `glow` | Bell 2 | 6 | $1,100 | $17K | ×1.75 | glowing wedge pays ×4 | glowing wedge pays ×9 |
 | **Second Hand** | `hand2` | Bell 3 | 1 | $7,400 | – | – | a second pointer pays 60% | – |
 | **Ghost Crew** | `crew` | Bell 3 | 1 | $8,800 | – | – | they spin and bank for you [A] | – |
@@ -211,7 +212,7 @@ List: `RELICS`. Pick one of three each time you finish a voyage. They are perman
 | **The Ferryman’s Coin** | `coin2` | +8% chance to pay double. |
 
 ## 9. Deeds
-List: `ACH`. There are 28, and each adds 4% to all winnings.
+List: `ACH`. There are 29, and each adds 4% to all winnings.
 
 | Name | id | How |
 |---|---|---|
@@ -242,6 +243,7 @@ List: `ACH`. There are 28, and each adds 4% to all winnings.
 | **Second Voyage** | `deeper` | Go down again. |
 | **Long Haul** | `fifth` | Bank a chain of 12 or more. |
 | **Perfect Reckoning** | `deadstop` | Land 10 gold marks in duels. |
+| **Odd Jobs** | `tasks10` | Finish 10 tasks in one voyage. |
 | **The Seventh Bell** | `bell7` | Ring all seven bells. |
 
 ## 10. Voyages
@@ -302,7 +304,7 @@ List: `ARMS`. Permanent gifts, kept across every voyage and bought with pearls, 
 |  | Her Mark | `bells3` | 20 | One extra gold mark on the wheel in every duel. |
 
 ## 13. Curses
-List: `HEXES`. The gauge opens after the first Maelstrom and fills in 20 spins. The player then turns over one of three face-down curses. A curse ends by itself, and pays 12 spins of pay when it does. No curse can appear while another is active.
+List: `HEXES`. The gauge opens after the first Maelstrom and fills in 20 spins. The player then turns over one of three face-down curses. A curse ends by itself, and pays 12 spins of pay when it does. No curse can appear while another is active. A turned card can be thrown back for pearls to draw again: 1 pearl the first time, then 1 more each time for the rest of the voyage (`hexCost`).
 
 | Name | id | Effect | Spins |
 |---|---|---|---|
@@ -312,12 +314,12 @@ List: `HEXES`. The gauge opens after the first Maelstrom and fills in 20 spins. 
 | **Blood in the Water** | `chum` | Sharks bite 50% harder | 9 |
 | **Eel Slime** | `slick` | The anchor slips 70% more | 9 |
 | **Black Water** | `black` | No wedge glows | 10 |
-| **Rusted Links** | `links` | Only 4 links of your chain count | 9 |
+| **Rusted Links** | `links` | Your chain pays no more after 4 links | 9 |
 | **Leaking Hold** | `leak` | 5% of your haul drips away on every spin | 9 |
 | **Deaf Teeth** | `deaf` | Nothing can scare the teeth away | 10 |
 | **Jammed Winch** | `jam` | The anchor will not drop | 6 |
 | **The Ferryman’s Cut** | `toll` | Banking costs you 15% of the haul | 10 |
-| **The Dead Calm** | `calm` | The Milestone stops filling | 12 |
+| **The Dead Calm** | `calm` | Spins no longer feed the Maelstrom | 12 |
 
 ## 14. Davy Jones’ trades
 List: `TRADES`. After bells 1 to 6 he offers two. Take one or neither. It ends when the next bell is rung.
@@ -333,7 +335,7 @@ List: `TRADES`. After bells 1 to 6 he offers two. Take one or neither. It ends w
 | **Leashed Sharks** | `leash` | Sharks bite 70% less | Everything costs 25% more |
 | **Four Good Links** | `links` | Every chain starts with 4 links | Banking costs you 12% of the haul |
 | **Borrowed Weather** | `squall` | Maelstroms come 40% sooner | The anchor slips 40% more |
-| **Two Faces** | `faces` | +20% chance to pay double | Only 12 links of your chain count |
+| **Two Faces** | `faces` | +20% chance to pay double | Glowing wedges pay only half |
 | **A Dead Man’s Net** | `nets` | Casting the net costs 50% less | Winnings −12% |
 | **Cash in Hand** | `cash` | 60 spins of pay, right now | Winnings −20% |
 
@@ -356,3 +358,24 @@ From voyage 2. Rules: `hard()`, `TURN`, `GULP`, `LOSTREADY`, `LOSTGONE`, `LOSTMA
 | 5 | 5 | 6 | 3 |
 | 6 | 5 | 6 | 3 |
 | 7 | 7 | 9 | 3 |
+
+## 16. Tasks
+List: `JOBS`. Opens with The Task Board, sold after bell 2. Three tasks hang at a time and a finished one is replaced at once. They pay pearls. The big ones only appear after three finished tasks.
+
+| id | Task | Amounts | Pearls |
+|---|---|---|---|
+| `glow` | Land N glowing wedges | 6, 8, 11 | 1, 1, 2 |
+| `spins` | Spin the wheel N times | 50, 70, 95 | 1, 1, 2 |
+| `six` | Bank N chains of 6 or more | 3, 5, 7 | 1, 1, 2 |
+| `anchor` | Drop the anchor N times | 30, 45, 60 | 1, 1, 2 |
+| `bottles` | Open N bottles | 2, 2, 3 | 1, 1, 2 |
+| `casts` | Cast the net N times | 2, 3, 4 | 1, 1, 2 |
+| `buy` | Buy N upgrades | 6, 9, 13 | 1, 1, 2 |
+| `stars` | Land N wedges with two stars or more | 8, 12, 17 | 1, 1, 2 |
+| `rare` | Land N rare or legendary wedges | 5, 8, 11 | 1, 1, 2 |
+| `storms` | Ride out N Maelstroms | 2, 3, 4 | 1, 1, 2 |
+| `struck` | Strike N wedges in a Maelstrom | 12, 18, 26 | 1, 1, 2 |
+| `hexes` | Outlast N curses | 1, 2, 2 | 1, 1, 2 |
+| `twelve` | Bank N chains of 12 or more | 3, 4, 5 | 3, 4, 5 |
+| `moths` | Land N glowing wedges | 25, 32, 40 | 3, 4, 5 |
+| `gales` | Strike N wedges in a Maelstrom | 45, 60, 75 | 3, 4, 5 |

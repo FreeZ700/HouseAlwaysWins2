@@ -22,14 +22,14 @@ const opened=o=>{if(o.bottles>0||o.drunk.length)o.seen.opened=1;return o};
 function load(){
  s=extra(D.newRun(1,[]));
  try{const d=JSON.parse(localStorage.getItem(SAVE));
-  if(d&&d.s&&Array.isArray(d.s.wheel)&&d.s.wheel.length===N&&d.s.wheel.every(w=>w&&D.WD[w.t])){const b=D.newRun(d.s.voyage||1,d.s.relics||[]),L={...b.L};for(const u of D.UPGRADES)L[u.k]=clamp(d.s.L&&d.s.L[u.k]|0,0,u.max);for(const k in b)if(typeof b[k]=='number'&&!Number.isFinite(d.s[k]))delete d.s[k];s=opened(extra({...b,...d.s,L}));fresh=false;return d.at||0}
+  if(d&&d.s&&Array.isArray(d.s.wheel)&&d.s.wheel.length===N&&d.s.wheel.every(w=>w&&D.WD[w.t])){const b=D.newRun(d.s.voyage||1,d.s.relics||[]),L={...b.L};for(const u of D.UPGRADES)L[u.k]=clamp(d.s.L&&d.s.L[u.k]|0,0,u.max);for(const k in b)if(typeof b[k]=='number'&&!Number.isFinite(d.s[k]))delete d.s[k];s=opened(extra({...b,...d.s,L}));s.jobs=D.goodJobs(s,s.jobs);if(!Array.isArray(s.last))s.last=[];fresh=false;return d.at||0}
  }catch(e){}
  return 0}
 function save(){if(noSave||fresh&&!s.spins)return;try{localStorage.setItem(SAVE,JSON.stringify({s,at:Date.now()}))}catch(e){}}
 const savedAt=load();
 // a save from before the Kraken: she pays for bells and deeds already done
 if(!fresh&&!P.total){P.deeds=[...s.ach];owed=s.ach.length+(s.voyage-1)*17+D.PEARLS.slice(0,s.bells).reduce((a,b)=>a+b,0);P.pearls+=owed;P.total+=owed;if(owed)saveP()}
-const opt={mus:.7,sfx:.8,qual:'auto',calm:matchMedia('(prefers-reduced-motion:reduce)').matches,mute:false,bankAt:0};
+const opt={mus:.7,sfx:.8,qual:'auto',calm:matchMedia('(prefers-reduced-motion:reduce)').matches,mute:false,bankAt:0,jobs:null};
 try{Object.assign(opt,JSON.parse(localStorage.getItem(OPT)))}catch(e){}
 const saveOpt=()=>{try{localStorage.setItem(OPT,JSON.stringify(opt))}catch(e){}};
 
@@ -97,8 +97,8 @@ const setBtn=(b,h,ready,p,dis)=>{if(b.h!==h)b.innerHTML=b.h=h;b.classList.toggle
 function ui(){
  let maxed=0,ready=0,locked=0;
  for(const u of D.UPGRADES){const l=s.L[u.k],max=l>=u.max,op=D.open(s,u)||l>0;if(l>0)s.had[u.k]=1;const tease=!op&&u.deck==s.bells+1&&!locked;if(tease)locked=1;u.el.hidden=!op&&!tease;if(u.el.hidden)continue;if(max)maxed++;const p=max?0:D.price(s,u);
-  const h=tease?`<span class="ic">${ART.icon('bell')}</span><b>Locked below deck</b><small>Ring bell ${s.bells+1} to open ${D.UPGRADES.filter(x=>x.deck==s.bells+1).length} more upgrades</small>`:`<span class="ic">${ART.icon(u.k)}</span>${max?'':`<em>${short(p)}</em>`}<b>${u.name}</b><small>${max?u.fx(l):step(u.fx(l),u.fx(l+1)).join(' → <u>')+'</u>'}</small><span class="pips">${'<i class="d"></i>'.repeat(l)+'<i></i>'.repeat(u.max-l)}</span>`;
-  if(u.h!==h)u.el.innerHTML=u.h=h;const can=!tease&&!max&&s.money>=p;if(can)ready++;if(u.can!==can){u.can=can;u.el.disabled=!can;u.el.classList.toggle('ready',can)}if(u.k=='wages'){const n=can&&!l&&s.voyage==1;u.el.classList.toggle('nudge',n);$('shopbtn').classList.toggle('nudge',n)}u.el.classList.toggle('max',max);u.el.style.setProperty('--p',tease||max?0:clamp(s.money/p,0,1).toFixed(3))}
+  const h=tease?`<span class="ic">${ART.icon('hatch')}</span><b>Locked below deck</b><small>Ring bell ${s.bells+1} to break the chain</small><span class="below" aria-label="${D.UPGRADES.filter(x=>x.deck==s.bells+1).length} upgrades wait below">${D.UPGRADES.filter(x=>x.deck==s.bells+1).slice(0,6).map(x=>'<i>'+ART.icon(x.k)+'</i>').join('')}</span>`:`<span class="ic">${ART.icon(u.k)}</span>${max?'':`<em>${short(p)}</em>`}<b>${u.name}</b><small>${max?u.fx(l):step(u.fx(l),u.fx(l+1)).join(' → <u>')+'</u>'}</small><span class="pips">${'<i class="d"></i>'.repeat(l)+'<i></i>'.repeat(u.max-l)}</span>`;
+  if(u.h!==h)u.el.innerHTML=u.h=h;const can=!tease&&!max&&s.money>=p;if(can)ready++;if(u.can!==can){u.can=can;u.el.disabled=!can;u.el.classList.toggle('ready',can)}if(u.k=='wages'){const n=can&&!l&&s.voyage==1;u.el.classList.toggle('nudge',n);$('shopbtn').classList.toggle('nudge',n)}u.el.classList.toggle('max',max);u.el.classList.toggle('tease',tease);u.el.style.setProperty('--p',tease||max?0:clamp(s.money/p,0,1).toFixed(3))}
  $('sold').hidden=!maxed;
  const tl=D.toll(s),dp=D.dredgePrice(s),spec=s.bells<7?D.duelSpec(s):null,can=s.money+s.haul>=tl;
  if(spec)setBtn($('belltoll'),`<span class="pic1">${ART.icon('bell')}</span><b>Ring bell ${s.bells+1}</b><small><span>${spec.name}<br>${spec.need} marks, ${spec.spins} spins</span></small><span class="mt"><i></i></span><em>${short(tl)}</em>`,can,(s.money+s.haul)/tl,!can||!!duel||!!storm);
@@ -107,9 +107,9 @@ function ui(){
  [...$('bells').children].forEach((e,i)=>{e.classList.toggle('on',i<s.bells);e.classList.toggle('next',i==s.bells)});pearlUi();
  $('belltower').title=`${s.bells} of 7 bells rung. Each one adds 5% to all winnings.`;$('foot').textContent=s.bells?`${7-s.bells} more bell${s.bells<6?'s':''} to raise the ship`:'Ring all 7 bells to raise the ship';
  $('circle').textContent=(s.voyage>1?`Voyage ${s.voyage}: `:'')+D.voyageName(s.voyage);
- {const lk=!s.L.baro,sb=$('stormbar');if(sb.classList.contains('locked')&&!lk&&on){sb.classList.add('unlock');setTimeout(()=>sb.classList.remove('unlock'),1600)}sb.classList.toggle('locked',lk);sb.tip={ic:'storm',name:'Milestone',text:lk?'Locked. The Barometer opens it, in the Locker after bell 2.':'Good spins fill it. When it is full, a Maelstrom starts.'};if(lk){$('sfill').style.transform='scaleX(.55)';$('stext').textContent='Milestone';sb.classList.remove('full')}}
- gauges();
- if(s.L.baro){const v=clamp(s.storm/D.stormNeed(s),0,1);$('sfill').style.transform=`scaleX(${v})`;$('stext').textContent=storm?'Maelstrom!':'Milestone';$('stormbar').classList.toggle('full',v>=1)}
+ {const lk=!s.L.baro,sb=$('stormbar');if(sb.classList.contains('locked')&&!lk&&on){sb.classList.add('unlock');setTimeout(()=>sb.classList.remove('unlock'),1600)}sb.classList.toggle('locked',lk);sb.tip={ic:'storm',name:'The Maelstrom',text:lk?'Locked. The Barometer opens it, in the Locker after bell 2.':'Good spins fill it. When it is full, a Maelstrom starts.'};if(lk){fill($('sfill'),.55);$('stext').textContent='Maelstrom';sb.classList.remove('full')}}
+ gauges();jobsUi();
+ if(s.L.baro){const v=clamp(s.storm/D.stormNeed(s),0,1);fill($('sfill'),storm?1-Math.max(0,storm.t)/storm.L:v);$('stext').textContent=storm?'Maelstrom!':'Maelstrom';$('stormbar').classList.toggle('full',v>=1)}
  $('auto').hidden=$('bankat').hidden=!s.L.crew;$('auto').textContent='Crew: '+(auto?'on':'off');$('bankat').textContent=opt.bankAt?`Bank at ${opt.bankAt}`:'Bank wisely';
  $('stats').textContent=`${s.spins.toLocaleString('en-US')} spins, best haul ${short(s.best)}`;
  $('chain').lastChild.textContent='×'+(+D.chainX(s).toFixed(2));const dg=D.danger(s);$('risk').lastChild.textContent=dg?Math.round(dg*100)+'%':'Safe';$('risk').classList.toggle('safe',!dg);
@@ -132,12 +132,21 @@ function drawBoons(L){for(const[k,e]of chips)if(!L.some(x=>x.k==k)){e.remove();c
  for(const x of L){let e=chips.get(x.k);if(!e){e=document.createElement('div');e.dataset.tip='';e.tabIndex=0;e.innerHTML=`<i>${ART.icon(x.ic)}</i><span></span><b></b><u></u>`;chips.set(x.k,e);$('boons').append(e)}
   most[x.k]=Math.max(most[x.k]||0,x.v);e.className='boon '+x.c;e.children[1].textContent=x.name;e.children[2].textContent=x.b;e.style.setProperty('--p',x.v>0?(x.v/most[x.k]).toFixed(3):1);e.classList.toggle('low',x.v>0&&x.v<=3);e.tip=x;e.setAttribute('aria-label',`${x.name}. ${x.text} ${x.small}`)}
  if(infoEl){if(!infoEl.isConnected)infoHide();else infoShow(infoEl)}}
-// the gulpers and the curse, two gauges under the Milestone
-function gauges(){const g=$('gulpbar'),h=$('hexbar'),set=(e,v,t)=>{e.lastChild.firstChild.style.transform=`scaleX(${clamp(v,0,1)})`;const x=e.lastChild.lastChild;if(x.textContent!==t)x.textContent=t};
+// the liquid in a gauge. Every change makes it slosh
+function fill(e,v){v=clamp(v,0,1);if(e.v===v)return;const jump=Math.abs(v-(e.v||0))>.008;e.v=v;e.style.setProperty('--v',v.toFixed(4));if(jump&&!opt.calm){e.classList.remove('slosh');void e.offsetWidth;e.classList.add('slosh')}}
+// the gulpers and the curse, two gauges under the Maelstrom
+function gauges(){const g=$('gulpbar'),h=$('hexbar'),set=(e,v,t)=>{fill(e.lastChild.firstChild,v);const x=e.lastChild.lastChild;if(x.textContent!==t)x.textContent=t};
  g.hidden=!D.hard(s);if(!g.hidden){const on=s.gulp>0,left=D.TURN-s.beast;g.classList.toggle('hunt',on);set(g,on?s.gulp/D.GULP:s.beast/D.TURN,on?`Gulpers! ${s.gulp} left`:'Gulpers');
   g.tip={ic:'gulper',name:on?'The gulpers are here':'Gulpers',text:'Every '+D.TURN+' spins the sharks turn into gulpers. Land on one and it swallows a wedge. Once one has eaten, they turn back.',small:(on?`They leave in ${s.gulp} spin${s.gulp>1?'s':''}`:`They come in ${left} spin${left>1?'s':''}`)+(s.lost.length?`. The Kraken holds ${s.lost.length} of your wedges`:'')}}
  h.hidden=!D.hexOpen(s);if(!h.hidden){s.seen.hex=1;const c=D.cursed(s),q=c&&D.HEXES.find(x=>x.id==c.curse),ic=q?'h_'+q.id:'hex',left=Math.max(0,D.HEXEVERY-s.hex);if(hexIc!==ic){hexIc=ic;h.firstChild.innerHTML=ART.icon(ic)}h.classList.toggle('on',!!c);set(h,c?c.left/c.max:s.hex/D.HEXEVERY,c?`${c.name}: ${c.left}`:'Curse');
   h.tip=c?{ic,name:c.name,text:q.text+'.',small:`${c.left} spin${c.left>1?'s':''} left, then the sea pays you`}:{ic,name:'Curse of the deep',text:'It fills with every spin. When it is full, you turn over one of three curses. Outlast it and the sea pays you '+D.HEXPAY+' spins of pay.',small:left?`${left} more spin${left>1?'s':''}`:'Any moment now'}}}
+// ---- tasks: three slips under the gauges. Folded, only their medallions show
+let jobKey='';const pl=n=>`${n} pearl${n>1?'s':''}`;
+function jobsUi(){const b=$('jobs'),L=$('joblist'),lk=!s.L.tasks;if(b.hidden!==lk)b.hidden=lk;if(lk)return;const open=opt.jobs==null?innerHeight>880&&innerWidth>1000:opt.jobs;b.classList.toggle('open',open);$('jobhead').setAttribute('aria-expanded',open);
+ const key=s.jobs.map(j=>j.id+j.from).join();if(key!==jobKey){const old=jobKey.split(',');jobKey=key;L.replaceChildren(...s.jobs.map(j=>{const o=D.jobOf(j),e=document.createElement('div');e.className='job'+(o.big?' big':'')+(old.includes(j.id+j.from)?'':' new');e.dataset.tip='';e.tabIndex=0;e.innerHTML=`<i><span>${ART.icon(o.ic)}</span></i><b>${o.t(j.n)}</b><u></u><em>${j.pay}${pearlIc()}</em>`;return e}))}
+ s.jobs.forEach((j,i)=>{const e=L.children[i],o=D.jobOf(j),v=D.jobAt(s,j);e.style.setProperty('--p',(v/j.n).toFixed(3));const t=v+' of '+j.n;if(e.t!==t){e.t=t;e.children[2].textContent=t;e.setAttribute('aria-label',`${o.t(j.n)}: ${t}. Pays ${pl(j.pay)}`);e.tip={ic:o.ic,name:o.t(j.n),text:`${t} done.`,small:`Pays ${pl(j.pay)}, then a new task takes its place`}}})}
+function doTasks(){if(!s.L.tasks)return;const n=s.jobs.length,done=D.doJobs(s);for(const j of done){banner('Task done',D.jobOf(j).t(j.n),3,'sea');gainPearls(j.pay,'Task done: '+D.jobOf(j).t(j.n));sfx.achievement()}if(done.length||n!=s.jobs.length){jobsUi();if(done.length){achieve();save()}}}
+function foldJobs(){if(!s.L.tasks)return;opt.jobs=!$('jobs').classList.contains('open');saveOpt();sfx.page?sfx.page(1):sfx.click();jobsUi()}
 // ---- one small panel explains anything that carries a tip
 const info=$('info');let infoEl=null,infoT=0;
 function infoHide(){infoEl=null;info.classList.remove('show')}
@@ -153,7 +162,7 @@ let pearlN='';const pearlIc=()=>ART.icon('pearlcoin')||ART.icon('pearl');
 function pearlUi(){const n=P.pearls,can=D.GIFTS.some(g=>!P.got.includes(g.id)&&D.giftOpen(P.got,g.id)&&g.cost<=n);const back=!!s&&!s.won&&s.lost.some(x=>x.n>=D.LOSTREADY&&D.lostPrice(x)<=n),key=[n,can,back].join();if(pearlN===key)return;pearlN=key;$('pearls').innerHTML=pearlIc()+'<b>'+n+'</b>';for(const id of['krakbtn','tkrak','endkrak']){$(id).querySelector('.cnt').innerHTML=n?pearlIc()+n:'';$(id).classList.toggle('new',can||back&&id!='endkrak')}}
 function gainPearls(n,why){if(!(n>0))return;P.pearls+=n;P.total+=n;saveP();pearlUi();const e=$('pearls');e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump');if(why)toast(`+${n} pearl${n>1?'s':''}`,why);sfx.coins(2);
  teach('pearl',PEARLS)}
-const PEARLS={head:'Pearls for the Kraken',text:'Something bigger lives below us, and she likes <b>pearls</b>. Every bell you ring pays some. So does every new <b>deed</b>, a <b>clean sweep</b> of a Maelstrom, and a chain of 8 or more lost to the kraken. Trade them to her for gifts you keep on every voyage.',at:()=>$('krakbtn'),stop:1};
+const PEARLS={head:'Pearls for the Kraken',text:'Something bigger lives below us, and she likes <b>pearls</b>. Every bell you ring pays some. So does every new <b>deed</b>, every <b>task</b>, a <b>clean sweep</b> of a Maelstrom, and a chain of 8 or more lost to the kraken. Trade them to her for gifts you keep on every voyage.',at:()=>$('krakbtn'),stop:1};
 function buyGift(id){const g=D.GIFTS.find(x=>x.id==id);if(!g||P.got.includes(id)||!D.giftOpen(P.got,id)||P.pearls<g.cost)return false;P.pearls-=g.cost;P.got.push(id);D.setGifts(P.got);saveP();if(fresh||!s.spins&&!s.bells&&s.voyage==1){s=extra(Object.assign(D.newRun(1,[]),{seen:s.seen}))}
  pearlUi();syncStage();ui();return true}
 // a swallowed wedge, bought back. It waits in s.ret until it is set into the wheel
@@ -270,8 +279,9 @@ function rollLabel(){const idle=!storm&&!spin;$('k1').lastChild.textContent=stor
 
 // ---------- maelstrom
 function startStorm(){
- s.storm=0;s.storms++;const L=D.stormLen(s);storm={t:-1.1,L,hit:new Set(),v:0,lock:0,dir:Math.random()<.5?1:-1,k:1,kn:1,kt:.8,won:0,total:s.wheel.filter(w=>!D.dead(w)).length};
- $('stormbig').hidden=false;sfx.stormStart();stage.fx('storm',1);banner('Maelstrom','Strike each wedge as it passes',5,'sea');line('storm','shock');baseScene();showGlow();rollLabel();ui();if(s.storms<2)teach('storm',{head:'Maelstrom',text:'The sea turns the wheel now. '+(tap()?'Tap <b>Strike</b>':'Press <kbd>Space</kbd>')+' each time a lit wedge passes the pointer. Every wedge you strike pays double. Miss, and you stand still for a second and a half.',at:wheelRect,round:1})}
+ s.storm=0;s.storms++;const L=D.stormLen(s);storm={t:-1.1,L,hit:new Set(),v:0,lock:0,dir:Math.random()<.5?1:-1,k:1,kn:1,kt:.8,won:0,total:s.wheel.filter(w=>!D.dead(w)).length,slow:s.storms<2?1:0,rate:1};
+ $('stormbig').hidden=false;sfx.stormStart();stage.fx('storm',1);banner('Maelstrom','Strike each wedge as it passes',5,'sea');line('storm','shock');baseScene();showGlow();rollLabel();ui();$('stormbig').querySelector('small').textContent=storm.slow?'Slow water. Learn the beat':STRIKE}
+const STRIKE='Strike each lit wedge as it passes the pointer';
 const MISS=1.5; // seconds a miss costs
 function strike(){
  const q=storm;if(!q||q.t<0||q.lock>0)return;const i=topIdx();if(i===q.last&&q.t-q.lastT<.4)return;
@@ -281,14 +291,16 @@ function strike(){
  if(q.hit.size>=q.total){s.sweeps++;gainPearls(1,'A clean sweep');const b=q.won*.5;s.haul+=b;q.won+=b;banner('Clean sweep','+'+fmt(b)+' extra',6);sfx.jackpot();stage.fx('big',1);stage.fx('rain',1);endStorm()}
  ui()}
 const coolOff=()=>{$('miss').classList.remove('show');$('redtint').style.opacity=0;$('roll').classList.remove('wait')};
-function endStorm(){const q=storm;storm=null;coolOff();$('stormbig').hidden=true;sfx.stormEnd();if(q.hit.size<q.total)banner('The sea settles',`${q.hit.size} of ${q.total} struck, +${fmt(q.won)}`,5,'sea');baseScene();wait=.9;peg=Math.floor(ang/SEG-.5);snap=null;showGlow();rollLabel();achieve();ui();save();if(s.storms==1)later(1.6,()=>{if(on)teach('hex',{head:'You woke something',text:'The storm was loud, and the deep heard it. This gauge fills with every spin. When it is full you must turn over a <b>curse</b>. None of them last, and each one pays you when it ends.',at:()=>$('hexbar')})})}
-function stormTick(dt){const q=storm;q.t+=dt;q.lock-=dt;const ease=clamp((q.t+1.1)/1.1,0,1);const wob=1+.28*Math.sin(q.t*1.7);
+function endStorm(){const q=storm;storm=null;$('roll').classList.remove('hit');coolOff();$('stormbig').hidden=true;sfx.stormEnd();if(q.hit.size<q.total)banner('The sea settles',`${q.hit.size} of ${q.total} struck, +${fmt(q.won)}`,5,'sea');baseScene();wait=.9;peg=Math.floor(ang/SEG-.5);snap=null;showGlow();rollLabel();achieve();ui();save();}
+// the very first one runs slow until four wedges are struck
+function stormTick(dt){const q=storm;if(q.slow&&q.hit.size>3){q.slow=0;banner('Full speed','Now the sea means it',6,'sea');sfx.stormStart();$('stormbig').querySelector('small').textContent=STRIKE}q.rate+=((q.slow?.42:1)-q.rate)*Math.min(1,dt*2.5);dt*=q.rate;$('roll').classList.toggle('hit',!!q.slow&&q.t>0&&!q.wait&&!q.hit.has(topIdx())&&!D.dead(s.wheel[topIdx()]));
+ q.t+=dt;q.lock-=dt;const ease=clamp((q.t+1.1)/1.1,0,1);const wob=1+.28*Math.sin(q.t*1.7);
  // every second or so the current picks a new speed: 10% slower, normal, or 10% faster
  if((q.kt-=dt)<=0){q.kt=.6+Math.random()*.9;q.kn=pick([.9,1,1.1].filter(x=>x!=q.kn))}q.k+=(q.kn-q.k)*Math.min(1,dt*7);
  q.v=q.dir*(1.9+.25*Math.min(3,s.bells/2))*ease*wob*q.k;ang+=q.v*dt;rang-=q.v*dt*.8;pegs();
  // the crew never strikes: a Maelstrom is the player's job
  if(q.wait){const u=q.lock/MISS;if(u>0){$('miss').style.setProperty('--p',u.toFixed(3));$('miss').querySelector('em').textContent=q.lock.toFixed(1);$('redtint').style.opacity=u.toFixed(3)}else{q.wait=0;coolOff()}}
- $('stormt').style.transform=`scaleX(${clamp(1-Math.max(0,q.t)/q.L,0,1)})`;if(q.t>=q.L)endStorm()}
+ fill($('sfill'),1-Math.max(0,q.t)/q.L);$('stormt').style.transform=`scaleX(${clamp(1-Math.max(0,q.t)/q.L,0,1)})`;if(q.t>=q.L)endStorm()}
 
 // ---------- the Captain's duels
 function ringBell(){
@@ -366,31 +378,47 @@ function tipFor(i,x,y){const w=s.wheel[i],d=D.WD[w.t],hz=D.hazard(w.t);
 // ---------- modals
 function openModal(id){modal=id;$(id).scrollTop=0;held=false;tipHide();peek(false);$(id).classList.add('show');popAt=performance.now();const b=$(id).querySelector('.card,.choice,button');if(b&&!POPS.test(id))b.focus({preventScroll:true})}
 // screens that open by themselves take no key press or tap for the first half second
-const POPS=/^(hex|trade|hard)scr$/;let popAt=0;const early=()=>performance.now()-popAt<500;
+const POPS=/^(hex|trade|hard|guide)scr$/;let popAt=0;const early=()=>performance.now()-popAt<500;
 function closeModal(){if(!modal)return;infoHide();if(modal=='krakscr')krak.stop();$(modal).classList.remove('show');$('deednote').hidden=true;modal=null;if(document.activeElement)document.activeElement.blur();if(on&&!cine)baseScene()}
 function openBottle(){
  if(!live()||spin||storm||duel||placing||!D.bottleDue(s))return;const b=D.drawBottle(s,Math.random);s.bottles++;s.sinceBottle=0;body.classList.remove('shopopen');
  s.seen.opened=1;s.met[b.id]=1;
- $('bottleart').innerHTML=ART.icon(b.id);$('dealtitle').textContent=b.name;$('dealtext').textContent=b.text;$('dealscr').dataset.kind=b.kind||'';
+ $('bottleart').innerHTML=BOTTLEART(b.kind,b.id);$('dealtitle').textContent=b.name;$('dealtext').textContent=b.text;$('dealscr').dataset.kind=b.kind||'';
  const TONE={gold:['#5a3a08','#e0a02c'],sea:['#04343c','#1fa898'],red:['#4a0a18','#c83a40']};
  $('dealcards').replaceChildren(...[b.a,b.b].filter(Boolean).map(([t,d,f,o],i)=>{const pay=f(JSON.parse(JSON.stringify(s)),()=>.4).g,e=card(t,o.i,i,[[b.kind=='curse'?'meh':'good',d],['worth',pay?'Worth '+short(pay):''],['bad',o.bad||''],['dur',o.dur]],TONE[o.c]);
   e.onclick=()=>{if(modal!='dealscr')return;const r=f(s,Math.random),o=typeof r=='string'?{t:r}:r;s.money=Math.max(0,s.money);closeModal();b.kind=='curse'?sfx.dud():b.kind=='grand'?sfx.jackpot():sfx.set(false);if(o.g)sfx.coins(12);if(b.kind=='grand'){stage.fx('big',1);stage.fx('rain',1)}else stage.fx(o.g?'bank':'flash',.4,0x40e0d0);banner(b.name,o.t+(o.g?' +'+fmt(o.g):''),5,b.kind=='curse'?'bad':'sea');s.wheel.forEach(w=>caught(w,true));achieve();syncStage();ui();save()};setTimeout(()=>sfx.draw(i),i*140);return e}));
  b.kind=='curse'?sfx.bite():sfx.bottle();stage.showBottle(false);setScene('deal');openModal('dealscr');ui()}
 
 // ---------- curses, trades and the colder water. They open by themselves when the wheel stands still
-function popup(){if(s.ret){startPlacing(s.ret);return true}if(D.hard(s)&&!s.seen.hard){openHard();return true}if(s.trades){openTrade();return true}if(D.hexDue(s)){openHex();return true}return false}
+function popup(){if(s.ret){startPlacing(s.ret);return true}if(D.hard(s)&&!s.seen.hard){openHard();return true}
+ for(const[k,on]of[['gulper',s.gulp>0],['lost',s.lost.length],['trade',s.trades],['tasks',s.L.tasks],['hex',D.hexOpen(s)]])if(on&&!s.seen['g_'+k]){openGuide(k);return true}
+ if(s.trades){openTrade();return true}if(D.hexDue(s)){openHex();return true}return false}
+// ---- a page of its own for everything new, once: a moving picture and three short steps
+const GUIDES={
+ storm:['gsea','The sea takes the wheel','Maelstrom','strike',[['wheel','It turns by itself','You cannot stop it. Watch the pointer at the top.'],['trident','Strike the lit wedges','KEY as a lit wedge passes the pointer. Each one pays double.'],['shark','Do not miss','Teeth and empty wedges freeze you for a second and a half.']],'Into the storm'],
+ hex:['gink','You woke something','Curses','hexes',[['hex','The gauge fills','A little with every spin. You cannot stop that either.'],['h_leak','Turn one over','Three cards, face down. The one you turn holds for a few spins.'],['gold','Outlast it','When it lifts, the sea pays you '+D.HEXPAY+' spins of pay.'],],'I am listening'],
+ trade:['gwood','Davy Jones calls','Trades','trade',[['purse','He gives','Every contract has something good in it.'],['danger','He takes','And something bad. You get both, or you walk away.'],['bell','Until the next bell','Ring one more bell and the deal is over.']],'Show me'],
+ tasks:['gsea','Nailed to the mast','The Task Board','tasks',[['tasks','Three at a time','They hang on the left, under your gauges.'],['chain','Just play','Spins, banks and catches count by themselves.'],['pearlcoin','Paid in pearls','Finish one, get pearls, and a new task takes its place.']],'To work'],
+ gulper:['gmoss','The sharks have changed','Gulpers','gulp',[['gulper','They are hungry','For '+D.GULP+' spins every shark is a gulper.'],['danger','They eat wedges','Land on one and it swallows a wedge off your wheel.'],['shark','Then they turn back','One meal is enough. Or wait them out.']],'I will be careful'],
+ lost:['gink','It is not gone yet','Swallowed wedges','lost',[['kraken','The Kraken has it','Whatever a gulper eats ends up with her.'],['pearlcoin','Buy it back','After '+D.LOSTREADY+' spins she sells it for pearls. Open the Kraken to see.'],['hourglass','Do not wait too long','After '+D.LOSTGONE+' spins she keeps it for good.']],'I will be back']};
+function openGuide(k){const[plate,tag,head,pic,steps,go]=GUIDES[k],g=$('guide');body.classList.remove('shopopen');g.style.setProperty('--g','var(--'+plate+')');g.dataset.k=k;g.querySelector('.gtag').textContent=tag;$('gh').textContent=head;g.querySelector('.gpic').innerHTML=HOWART(pic);
+ g.querySelector('ol').innerHTML=steps.map(([ic,h,t],i)=>`<li style="--i:${i}"><i>${ART.icon(ic)}</i><b>${h}</b><span>${t.replace('KEY',tap()?'Tap <em>Strike</em>':'Press <kbd>Space</kbd>')}</span></li>`).join('');
+ $('guideok').textContent=go;$('guideok').onclick=()=>{if(modal!='guidescr'||performance.now()-popAt<700)return;s.seen['g_'+k]=1;sfx.click();closeModal();save()};sfx.groan();sfx.page(0);setScene('deal');openModal('guidescr')}
 function openHex(){
- body.classList.remove('shopopen');const hs=D.drawHexes(s),box=$('hexcards'),scr=$('hexscr');let took=null;scr.classList.remove('took');$('hextitle').textContent='The deep wants its due';$('hextext').textContent=pick(D.LINES.hex);$('hexok').hidden=true;
- const out=()=>{if(modal!='hexscr'||!took)return;closeModal();banner(took.name,took.text,5,'ink');stage.fx('flash',.3,0x8040d0);showGlow();ui();save()};
- box.replaceChildren(...hs.map((h,i)=>{const b=document.createElement('button');b.className='hx';b.style.setProperty('--i',i);b.setAttribute('aria-label','A face-down curse, '+(i+1)+' of 3');b.innerHTML=`<span class="hin"><span class="hback"><i></i><em>${ART.icon('hex')}</em></span><span class="hface"><em>${ART.icon('h_'+h.id)}</em><b>${h.name}</b><q>${h.say}</q><strong>${h.text}</strong><small>For ${h.n} spins. Then the sea pays you <u></u></small></span></span>`;
-  b.onpointerenter=()=>{if(!took)sfx.hover()};b.onclick=()=>{if(took||modal!='hexscr'||early())return;took=h;D.takeHex(s,h);s.hexed[h.id]=1;b.querySelector('u').textContent=short(D.HEXPAY*D.avgLand({...s,boons:s.boons.filter(x=>!x.curse)}));b.classList.add('up');scr.classList.add('took');sfx.cardFlip();later(.35,()=>{sfx.kraken();$('hextitle').textContent=h.name;$('hextext').textContent='It is yours now. For a while.'});later(.9,()=>{$('hexok').hidden=false;$('hexok').focus({preventScroll:true})});ui();save();if(auto)later(4,out)};setTimeout(()=>sfx.draw(i),i*140);return b}));
- $('hexok').onclick=out;sfx.groan();setScene('deal');openModal('hexscr');
- if(auto)later(6,()=>{if(modal=='hexscr'&&!took)pick([...box.children]).click()})} // the crew does not wait for you
+ body.classList.remove('shopopen');const hs=D.drawHexes(s),box=$('hexcards'),scr=$('hexscr');let took=null;scr.classList.remove('took');$('hextitle').textContent='The deep wants its due';$('hextext').textContent=pick(D.LINES.hex);$('hexok').hidden=$('hexre').hidden=true;let gone=0;const cost=D.hexCost(s);
+ const out=()=>{if(gone||modal!='hexscr'||!took)return;closeModal();banner(took.name,took.text,5,'ink');stage.fx('flash',.3,0x8040d0);showGlow();ui();save()};
+ box.replaceChildren(...hs.map((h,i)=>{const b=document.createElement('button');b.className='hx';b.style.setProperty('--i',i);b.setAttribute('aria-label','A face-down curse, '+(i+1)+' of 3');b.innerHTML=`<span class="hin"><span class="hback"><i></i><em>${ART.icon('hex')}</em></span><span class="hface"><em>${ART.icon('h_'+h.id)}</em><b>${h.name}</b><strong>${h.text}</strong><span class="hrow"><span>Holds for <b>${h.n} spins</b></span><span>Then pays you <b class="hpay"></b></span></span></span></span>`;
+  b.onpointerenter=()=>{if(!took)sfx.hover()};b.onclick=()=>{if(took||modal!='hexscr'||early())return;took=h;D.takeHex(s,h);s.hexed[h.id]=1;b.querySelector('.hpay').textContent=short(D.HEXPAY*D.avgLand({...s,boons:s.boons.filter(x=>!x.curse)}));b.classList.add('up');scr.classList.add('took');sfx.cardFlip();later(.35,()=>{sfx.kraken();$('hextitle').textContent='It is yours now';$('hextext').textContent=h.say});later(.9,()=>{if(gone||modal!='hexscr')return;const r=$('hexre'),ok=P.pearls>=cost;r.hidden=false;r.setAttribute('aria-disabled',!ok);r.classList.toggle('off',!ok);r.lastChild.innerHTML=ok?`and draw again for <b>${cost}</b>${pearlIc()}`:`costs <b>${cost}</b>${pearlIc()}, you have ${P.pearls}`;$('hexok').hidden=false;$('hexok').focus({preventScroll:true})});ui();save();if(auto)later(4,out)};setTimeout(()=>sfx.draw(i),i*140);return b}));
+ $('hexok').onclick=out;$('hexre').onclick=()=>{if(gone||!took||modal!='hexscr')return;if(P.pearls<cost){sfx.denied();return}gone=1;P.pearls-=cost;saveP();pearlUi();D.rerollHex(s);stage.fx('shake',.4);sfx.bottle();save();openHex()};
+ sfx.groan();setScene('deal');openModal('hexscr');
+ if(auto)later(6,()=>{if(!gone&&modal=='hexscr'&&!took)pick([...box.children]).click()})} // the crew does not wait for you
+const INK='M30 46C38 14 52 4 50 20C48 36 34 50 46 44C58 36 58 26 62 32C66 40 54 46 66 42C78 36 74 26 82 30C90 36 76 48 88 42C100 34 96 8 106 8C114 10 96 44 108 42C120 40 116 28 126 30C134 34 122 46 136 40C148 34 146 24 154 30C160 38 150 46 166 38C180 30 188 24 196 34C176 52 112 58 58 54';
 function openTrade(){
  body.classList.remove('shopopen');const ts=s.trades.map(id=>D.TRADES.find(x=>x.id==id)).filter(Boolean);if(!ts.length){s.trades=null;return}let took=0;ts.forEach(q=>s.dealt[q.id]=1);
- $('tradetext').textContent=pick(D.LINES.trade);$('tradewhen').innerHTML=`<i>${ART.icon('bell')}</i><span>Both end when you ring <b>bell ${s.bells+1}</b></span>`;
- $('tradecards').replaceChildren(...ts.map((q,i)=>{const b=document.createElement('button');b.className='tc';b.style.setProperty('--i',i);b.innerHTML=`<span class="tart">${ART.icon(q.ic)}</span><b>${q.name}</b><q>${q.say}</q><span class="tg"><i>+</i><span><small>You get</small>${q.good}</span></span><span class="tb"><i>−</i><span><small>He takes</small>${q.bad}</span></span><span class="tseal">Sign<kbd>${i+1}</kbd></span><span class="tstamp">Signed</span>`;
-  b.onpointerenter=()=>{if(!took)sfx.hover()};b.onclick=()=>{if(took||modal!='tradescr'||early())return;took=1;b.classList.add('done');sfx.knock?sfx.knock():sfx.click();D.takeTrade(s,q.id);later(.95,()=>{if(modal!='tradescr')return;closeModal();banner(q.name,'Until bell '+(s.bells+1),5,'sea');sfx.laugh();stage.mood('laugh',2);if(q.id=='cash')sfx.coins(12);syncStage();ui();save()})};setTimeout(()=>sfx.draw(i),i*140);return b}));
+ $('tradetext').textContent=pick(D.LINES.trade);
+ const when=document.createElement('div');when.id='tradewhen';when.innerHTML=`<i>${ART.icon('bell')}</i><span>The deal ends at <b>bell ${s.bells+1}</b></span>`;$('tradescr').classList.remove('signed');
+ $('tradecards').replaceChildren(...ts.map((q,i)=>{const b=document.createElement('button');b.className='tc';b.style.setProperty('--i',i);b.innerHTML=`<span class="tart">${ART.icon(q.ic)}</span><b>${q.name}</b><span class="tg"><small>You get</small>${q.good}</span><span class="tb"><small>He takes</small>${q.bad}</span><span class="tsign"><svg viewBox="0 0 210 64" aria-hidden="true"><path class="tline" d="M22 50H200"/><path class="tx" d="M6 40L16 52M16 40L6 52"/><path class="tink" pathLength="1" d="${INK}"/></svg><span class="tword">Sign here</span><i class="tquill">${ART.icon('quill')}</i></span><span class="tseal">${ART.icon('seal')}</span>`;b.setAttribute('aria-label',`${q.name}. You get: ${q.good}. He takes: ${q.bad}. Sign`);
+  b.onpointerenter=()=>{if(!took)sfx.hover()};b.onclick=()=>{if(took||modal!='tradescr'||early())return;took=1;const fast=opt.calm;b.classList.add('signing');$('tradescr').classList.add('signed');sfx.scratch();D.takeTrade(s,q.id);save();later(fast?.1:1.35,()=>{b.classList.add('sealed');sfx.sold();stage.fx('shake',.25)});later(fast?.9:2.5,()=>{if(modal!='tradescr')return;closeModal();banner(q.name,'Until bell '+(s.bells+1),5,'sea');sfx.laugh();stage.mood('laugh',2);if(q.id=='cash')sfx.coins(12);syncStage();ui();save()})};setTimeout(()=>sfx.draw(i),i*140);return b}));$('tradecards').children[0].after(when);
  $('tradeno').onclick=()=>{if(took||early())return;took=1;s.trades=null;sfx.click();closeModal();line('noTrade','talk');ui();save()};
  setScene('deal');openModal('tradescr')}
 function openHard(){
@@ -453,7 +481,7 @@ $('roll').addEventListener('pointerdown',e=>{e.preventDefault();act()});$('roll'
 $('bank').onclick=()=>{doBank();$('bank').blur()};$('belltoll').onclick=()=>{ringBell();$('belltoll').blur()};$('dredge').onclick=()=>{openDredge();$('dredge').blur()};$('bottle').onclick=()=>{$('bottle').blur();openBottle()};
 function toggleAuto(){if(s.L.crew&&live()){auto=!auto;sfx.click();ui()}}
 $('auto').onclick=()=>{toggleAuto();$('auto').blur()};$('bankat').onclick=()=>{const o=[0,4,8,12,16];opt.bankAt=o[(o.indexOf(opt.bankAt)+1)%o.length];saveOpt();sfx.click();ui();$('bankat').blur()};
-$('shopbtn').onclick=()=>body.classList.add('shopopen');$('shopclose').onclick=()=>body.classList.remove('shopopen');
+$('jobhead').onclick=()=>{foldJobs();$('jobhead').blur()};$('jobhead').firstChild.innerHTML=ART.icon('tasks');$('shopbtn').onclick=()=>body.classList.add('shopopen');$('shopclose').onclick=()=>body.classList.remove('shopopen');
 function openPanel(id){if(modal||cine||storm||spin&&duel)return;sfx.click();openModal(id)}
 buildHow({D,ART,root:$('howbox')});document.querySelectorAll('[data-ic]').forEach(e=>{if(!e.firstChild)e.innerHTML=ART.icon(e.dataset.ic)});
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{sfx.click();closeModal()});
@@ -477,14 +505,15 @@ addEventListener('keydown',e=>{
  if(e.altKey&&!e.ctrlKey&&!e.metaKey&&/^Digit[1-6]$/.test(e.code)){e.preventDefault();if(on&&!cine)dev(+e.code[5]);return}
  if(e.ctrlKey||e.metaKey||e.altKey)return;
  if(e.code=='KeyM'){opt.mute=!opt.mute;volumes();saveOpt();toast(opt.mute?'Sound off':'Sound on');return}
- const CB={dealscr:'dealcards',draftscr:'draftcards',hexscr:'hexcards',tradescr:'tradecards'}[modal];if(CB&&/^(Digit|Numpad)[1234]$/.test(e.code)){const c=$(CB).children[+e.code.slice(-1)-1];if(c)c.click();return}
+ if((modal=='guidescr'||modal=='hardscr')&&(e.code=='Space'||e.code=='Enter')){e.preventDefault();$(modal=='hardscr'?'hardok':'guideok').click();return}
+ const CB={dealscr:'dealcards',draftscr:'draftcards',hexscr:'hexcards',tradescr:'tradecards'}[modal];if(CB&&/^(Digit|Numpad)[1234]$/.test(e.code)){const c=$(CB).querySelectorAll('button')[+e.code.slice(-1)-1];if(c)c.click();return}
  if(modal=='ledscr'){if(e.code=='KeyL')closeModal();else if(book.key(e.code))e.preventDefault();return}
  if(modal=='krakscr'){if(e.code=='KeyK')closeModal();else if(krak.key(e.code))e.preventDefault();return}
  if(halted()&&!modal&&(e.code=='Space'||e.code=='Enter')){e.preventDefault();lessonDone();return}
  if(!live())return;
  if(e.code=='Space'){e.preventDefault();held=!duel&&!storm;heldT=0;act()}
  else if(e.code=='KeyB'||e.code=='Enter'&&e.target==body)doBank();else if(e.code=='KeyR')ringBell();else if(e.code=='KeyN'||e.code=='KeyD')openDredge();else if(e.code=='KeyK')openKrak();else if(e.code=='KeyE')openBottle();
- else if(e.code=='KeyA')toggleAuto();else if(e.code=='KeyL')openLog()});
+ else if(e.code=='KeyA')toggleAuto();else if(e.code=='KeyT')foldJobs();else if(e.code=='KeyL')openLog()});
 // developer keys
 function dev(n){
  if(n==1){s.freeDredge++;ui();if(live()&&!spin&&!storm&&!duel&&!placing)openDredge();else toast('One free cast')}
@@ -562,7 +591,7 @@ function tick(dt){
   s.time+=dt;wait-=dt;if(held)heldT+=dt;if(queued>0)queued-=dt;
   if(spin)spinTick(dt);else if(storm)stormTick(dt);else if(snap&&!drag){snap.t+=dt;const u=clamp(snap.t/.22,0,1);ang=snap.from+(snap.to-snap.from)*(1-(1-u)**3);if(u>=1)snap=null}
   if(!spin&&!storm&&!duel&&!placing&&!drag){
-   if(toMael>0&&(toMael-=dt)<=0&&D.stormReady(s))startStorm();
+   if(toMael>0&&(toMael-=dt)<=0&&D.stormReady(s)){if(s.seen.g_storm)startStorm();else{toMael=.5;openGuide('storm')}}
    else if(toMael<=0&&wait<=0&&popup());
    else if(toMael<=0&&wait<=0){
     if(auto&&s.haul>0&&(opt.bankAt?s.chain>=opt.bankAt:!D.pressOn(s))){doBank();wait=.4}
@@ -570,7 +599,7 @@ function tick(dt){
   else if(duel&&!spin&&wait<=0&&queued>0&&duel.spins>0){queued=0;startSpin()}
   if(!placing&&!duel&&(idleT-=dt)<=0){idleT=45;if(!spin&&!storm)line('idle','talk',false)}if(spin)idleT=Math.max(idleT,20);
   if((groanT-=dt)<=0){groanT=55+Math.random()*70;sfx.groan();stage.fx('shake',.12)}
-  if((saveT+=dt)>5){saveT=0;save()}if((uiT+=dt)>.5){uiT=0;ui()}
+  if((saveT+=dt)>5){saveT=0;save()}if((uiT+=dt)>.5){uiT=0;doTasks();ui()}
   for(const b of s.boons)if(b.secs&&(b.secs-=dt)<=0){s.boons=s.boons.filter(x=>x!==b);toast(`${b.name} has worn off`);ui();break}
  }
  if((tutT-=dt)<=0){tutT=.12;if(on)tut()}
@@ -579,14 +608,14 @@ function tick(dt){
  const h=s.haul;if(shownHaul!==h){shownHaul=Math.abs(h-shownHaul)<Math.max(.01,Math.abs(h)*.0008)?h:shownHaul+(h-shownHaul)*Math.min(1,dt*12);$('haulv').textContent=haulTxt(shownHaul)}
  if(s.L.ring&&on){const x=D.ringX(s,ringIdx()),t='×'+(+x.toFixed(1));if(t!==ringShow){ringShow=t;const e=$('ringx');e.lastChild.textContent=t;e.classList.toggle('hot',x>1);e.classList.toggle('max',x>=2.5)}}
  const v=spin?spin.v:storm?storm.v:0,near=spin&&Math.abs(v)<3.2&&(spin.t>spin.T*.45||spin.mode=='stop');
- G.storm=!!storm;G.duel=!!duel;G.speed=v;G.zoom=duel?.62+(near?.38:0):near?.55:storm?.4:0;G.slow=!!(duel&&near);G.danger=duel?.25:s.haul>0&&!s.safe?clamp((s.chain-6)/16,0,.6):0;
- stage.update(modal&&on&&!/^(deal|draft|hex|trade|hard)scr$/.test(modal)?0:dt,G);
+ G.storm=!!storm;G.duel=!!duel;G.speed=v;G.zoom=duel?.62+(near?.38:0):near?.55:storm?.4:0;G.slow=!!(duel&&near||storm&&storm.slow);G.danger=duel?.25:s.haul>0&&!s.safe?clamp((s.chain-6)/16,0,.6):0;
+ stage.update(modal&&on&&!/^(deal|draft|hex|trade|hard|guide)scr$/.test(modal)?0:dt,G);
 }
 function frame(){requestAnimationFrame(frame);const now=performance.now(),dt=clamp((now-prev)/1000,0,.1);prev=now;try{tick(dt)}catch(e){if(errs++<3)console.error(e)}}
 stage.setQuality(opt.qual=='auto'?(innerWidth<760?'medium':'auto'):opt.qual);
 stage.setWheel(s.wheel);stage.setRise(s.won?0:s.bells/7,true);stage.title(true);resize();$('money').textContent=fmt(s.money);
 titleInfo();setTheme();
 if(!has3D)$('saveinfo').textContent='This browser cannot draw 3D, so the wheel is hidden. Rules and money still work.';
-if(/[?&]dev\b/.test(location.search))window.__haw={D,get s(){return s},set(f){f(s);syncStage();ui()},stage,step(n=60,d=1/60){for(let i=0;i<n;i++)tick(d)},get st(){return{on,cine,modal,spin,storm,duel,placing,auto,wait,ang,scene,top:topIdx()}},startSpin,dropAnchor,act,book,openLog,startPlacing,showDraft,doBank,ringBell,openDredge,openBottle,dev,tut,popup,openHex,openTrade,openHard,buyBack,startStorm,strike,finale,showEnd,placeAt,duelEnd,get sfx(){return sfx},get music(){return music},get bus(){return bus},get P(){return P},gainPearls,openKrak,teach,get lesson(){return lesson}};
+if(/[?&]dev\b/.test(location.search))window.__haw={D,get s(){return s},set(f){f(s);syncStage();ui()},stage,step(n=60,d=1/60){for(let i=0;i<n;i++)tick(d)},get st(){return{on,cine,modal,spin,storm,duel,placing,auto,wait,ang,scene,top:topIdx()}},startSpin,dropAnchor,act,book,openLog,startPlacing,showDraft,doBank,ringBell,openDredge,openBottle,dev,tut,popup,openHex,openTrade,openGuide,doTasks,openHard,buyBack,startStorm,strike,finale,showEnd,placeAt,duelEnd,get sfx(){return sfx},get music(){return music},get bus(){return bus},get P(){return P},gainPearls,openKrak,teach,get lesson(){return lesson}};
 frame();
 })();

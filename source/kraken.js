@@ -1,7 +1,7 @@
 // ---------- the Kraken’s Favour: a living skill tree, one arm to a branch ----------
 // Skin is sculpted once as height fields lit per pixel; every frame only bends and places those pictures.
 function createKraken({D,ART,get,buy,sfx,close,calm,lost,buyBack}){
- const HOW='Ring bells, sink with a long chain, earn deeds and sweep Maelstroms to find pearls. Her gifts are yours for every voyage.';
+ const HOW='Ring bells, sink with a long chain, earn deeds, finish tasks and sweep Maelstroms to find pearls. Her gifts are yours for every voyage.';
  const TAU=Math.PI*2,{sin,cos,abs,min,max,sqrt,hypot,atan2,exp,round,floor}=Math,cl=(v,a=0,b=1)=>v<a?a:v>b?b:v,mix=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},rnd=(a=1,b=0)=>b+Math.random()*(a-b);
  const mq=matchMedia('(prefers-reduced-motion:reduce)'),still=()=>calm?!!calm():mq.matches;
  const snd=(k,...a)=>{try{sfx&&sfx[k]&&sfx[k](...a)}catch(e){}};
@@ -17,9 +17,9 @@ function createKraken({D,ART,get,buy,sfx,close,calm,lost,buyBack}){
  <header class="khead"><h2 class="gt">The Kraken’s Favour</h2><p>${HOW}</p></header>
  <div class="kpurse"><span class="kp" role="status"><i>${PEARL}</i><b>0</b><small>pearls</small></span><span class="kprog"><b></b><i><u></u></i></span></div>
  <div class="klost" role="group" aria-label="Wedges she will sell back" hidden></div>
- <div class="ksea" role="group" aria-label="Her eight arms">${D.GIFTS.map(g=>`<button class="kn" data-id="${g.id}" tabindex="-1"><span class="kin"><span class="cup"></span><span class="med">${pick(...(ICON[g.id]||[]),'pearl')}</span><span class="tag"></span></span></button>`).join('')}</div>
- <aside class="kpanel" aria-live="polite"><div class="kart"><span></span></div><div class="ktxt"><div class="karm"><b></b><i></i></div><h3></h3><p class="kwhat"></p><p class="ksay"></p></div><div class="kbuy"><div class="kcost"></div><button class="platered ktake"></button></div></aside>
- <button class="plate kclose"><i>${pick('wheel')}</i>Leave her be</button><button class="kx" aria-label="Close" title="Close"></button>`;
+ <div class="ksea" role="group" aria-label="Her eight arms">${D.GIFTS.map(g=>`<button class="kn" data-id="${g.id}" tabindex="-1"><span class="kin"><span class="cup"></span><span class="med">${pick(...(ICON[g.id]||[]),'pearl')}</span><span class="fog"></span><span class="tag"></span></span></button>`).join('')}</div>
+ <aside class="kpanel" aria-live="polite"><div class="kart"><span></span></div><div class="ktxt"><div class="karm"><b></b><i></i></div><h3></h3><p class="kwhat"></p><p class="ksay"></p></div><div class="kbuy"><div class="kcost"></div><button class="ktake"></button></div></aside>
+ <button class="kclose">Leave her be</button><button class="kx" aria-label="Close" title="Close"></button>`;
  document.body.appendChild(el);
  const q=s=>el.querySelector(s),bg=q('.kbg'),fx=q('.kfx'),hal=q('.khalo'),X=fx.getContext('2d'),sea=q('.ksea'),nodes=D.GIFTS.map(g=>sea.querySelector(`[data-id="${g.id}"]`)),take=q('.ktake'),purse=q('.kp');
 
@@ -257,25 +257,26 @@ function createKraken({D,ART,get,buy,sfx,close,calm,lost,buyBack}){
  const G=()=>{const g=get()||{};return{pearls:g.pearls|0,got:g.got||[],total:g.total||0}};
  const prev=g=>{const a=D.ARMS.find(a=>a.id==g.arm).n;return a[a.indexOf(g)-1]};
  const state=(g,s)=>s.got.includes(g.id)?'own':!D.giftOpen(s.got,g.id)?'shut':s.pearls>=g.cost?'can':'poor';
+ const seen=g=>{const p=prev(g);return p&&waking.has(p.id)?'shut':state(g,G())},scrib=t=>t.replace(/[a-z0-9]/gi,(c,i)=>'nuoeramsi'[(i*7+c.charCodeAt(0))%9]);
  const SAY={own:'yours',shut:'locked',can:'you can take this',poor:'not enough pearls'};
  function draw(){const s=G();
-  D.GIFTS.forEach((g,i)=>{const n=nodes[i],st=waking.has(g.id)?'wake':state(g,s);const c=`kn ${st}${i==sel?' sel':''}`;if(n.className!=c)n.className=c;n.tabIndex=i==sel?0:-1;n.setAttribute('aria-pressed',i==sel);
-   n.setAttribute('aria-label',`${g.name}, ${D.ARMS[i/3|0].name}, gift ${i%3+1} of 3, ${st=='own'||st=='wake'?SAY.own:num(g.cost)+', '+SAY[st]}`);
+  D.GIFTS.forEach((g,i)=>{const n=nodes[i],st=waking.has(g.id)?'wake':seen(g);const c=`kn ${st}${i==sel?' sel':''}`;if(n.className!=c)n.className=c;n.tabIndex=i==sel?0:-1;n.setAttribute('aria-pressed',i==sel);
+   n.setAttribute('aria-label',`${st=='shut'?'A gift in the fog':g.name}, ${D.ARMS[i/3|0].name}, gift ${i%3+1} of 3, ${st=='shut'?SAY.shut:st=='own'||st=='wake'?SAY.own:num(g.cost)+', '+SAY[st]}`);
    const t=st=='own'?'<svg viewBox="0 0 20 20"><path d="M4 10.500L8.500 15L16.500 5.500"/></svg>':st=='shut'?pick('lock'):st=='wake'?'':`${g.cost}<i>${PEARL}</i>`,l=n.querySelector('.tag');if(l._t!==t)l.innerHTML=l._t=t});
   arms.forEach((m,i)=>{const k=D.ARMS[i].n.filter(g=>s.got.includes(g.id)&&!waking.has(g.id)).length,to=k==3?4:k;if(to!=m.to){m.to=to;m.fast=1.6}if(!on)m.lit=to});
   purse.querySelector('b').textContent=s.pearls;purse.querySelector('small').textContent=s.pearls==1?'pearl':'pearls';purse.title=`${num(s.total)} found in all`;
   const c=s.got.filter(id=>D.GIFTS.some(g=>g.id==id)).length;q('.kprog b').textContent=c==N?'All her gifts are yours':`${c} of ${N} gifts`;q('.kprog u').style.transform=`scaleX(${c/N})`;panel(s)}
  let shown='';
- function panel(s=G()){const g=D.GIFTS[sel],i=sel/3|0,a=D.ARMS[i],st=state(g,s),p=prev(g),key=[sel,st,s.pearls,s.got.length].join();if(key==shown)return;const fresh=shown.split(',')[0]!=sel;shown=key;
+ function panel(s=G()){const g=D.GIFTS[sel],i=sel/3|0,a=D.ARMS[i],st=seen(g),p=prev(g),fg=st=='shut',key=[sel,st,s.pearls,s.got.length].join();if(key==shown)return;const fresh=shown.split(',')[0]!=sel;shown=key;
   const P=q('.kpanel');P.dataset.st=st;q('.kart span').innerHTML=pick(...(ICON[g.id]||[]),'pearl');q('.karm b').textContent=a.name;q('.karm i').innerHTML=a.n.map((x,j)=>`<u class="${s.got.includes(x.id)?'on':''}${j==sel%3?' me':''}"></u>`).join('');
-  q('.kpanel h3').textContent=g.name;q('.kwhat').textContent=g.text;q('.ksay').textContent=a.say;q('.kcost').innerHTML=st=='own'?'<small>Yours for every voyage</small>':`<b>${g.cost}</b><i>${PEARL}</i><small>${g.cost==1?'pearl':'pearls'}</small>`;
-  const need=g.cost-s.pearls;take.textContent=st=='own'?'Yours':st=='shut'?`Take ${p.name} first`:st=='can'?'Take the gift':`${need} more pearl${need==1?'':'s'}`;take.classList.toggle('long',st=='shut');take.setAttribute('aria-disabled',st!='can');take.classList.toggle('off',st!='can');
+  q('.kpanel h3').textContent=fg?scrib(g.name):g.name;q('.kwhat').textContent=fg?scrib(g.text):g.text;q('.ksay').textContent=fg?'Something is there. It is waiting for the one before it.':a.say;for(const e of[q('.kpanel h3'),q('.kwhat')])e.toggleAttribute('aria-hidden',fg);q('.kcost').innerHTML=fg?`<b class="kq">?</b><i>${PEARL}</i>`:st=='own'?'<small>Yours for every voyage</small>':`<b>${g.cost}</b><i>${PEARL}</i><small>${g.cost==1?'pearl':'pearls'}</small>`;
+  const need=g.cost-s.pearls;take.textContent=st=='own'?'Yours':fg?(seen(p)=='shut'?'Lost in the fog':`Take ${p.name} first`):st=='can'?'Take the gift':`${need} more pearl${need==1?'':'s'}`;take.classList.toggle('long',st=='shut');take.setAttribute('aria-disabled',st!='can');take.classList.toggle('off',st!='can');
   if(fresh&&!still())q('.ktxt').animate([{opacity:0,translate:'0 6px'},{opacity:1,translate:'0'}],{duration:220,easing:'ease-out'})}
  function choose(i,focus){if(i!=sel){sel=i;snd('hover');draw();eye.idle=0}if(focus)nodes[i].focus({preventScroll:true})}
  function no(){snd('denied');eye.cross=1;eye.joy=0;const n=nodes[sel].firstChild;if(!still())for(const e of[n,take])e.animate([{translate:'0'},{translate:'-6px'},{translate:'6px'},{translate:'-3px'},{translate:'0'}],{duration:280})}
  function offer(){const g=D.GIFTS[sel],i=sel,s=G();if(state(g,s)!='can'||!buy(g.id))return no();
   const m=arms[i/3|0],calmly=still(),r=purse.querySelector('i').getBoundingClientRect(),born=visit;waking.add(g.id);snd('buy');draw();
-  const pop=()=>{if(born!=visit)return;const n=nodes[i],p=n.p||[0,0];waking.delete(g.id);draw();n.classList.add('pop');setTimeout(()=>n.classList.remove('pop'),900);if(!calmly){spark(cx+p[0],cy+p[1],34);rings.push({x:cx+p[0],y:cy+p[1],r:nd*1.7,t:0,d:.7,w:5,f:1,c:'#8ff0dc'})}
+  const pop=()=>{if(born!=visit)return;const n=nodes[i],p=n.p||[0,0];waking.delete(g.id);draw();n.classList.add('pop');setTimeout(()=>n.classList.remove('pop'),900);const nx=nodes[i+1];if(nx&&(i+1)%3){nx.classList.add('clear');setTimeout(()=>nx.classList.remove('clear'),1700)}if(!calmly){spark(cx+p[0],cy+p[1],34);rings.push({x:cx+p[0],y:cy+p[1],r:nd*1.7,t:0,d:.7,w:5,f:1,c:'#8ff0dc'})}
    const s=G(),all=D.GIFTS.every(x=>s.got.includes(x.id)),arm=D.ARMS[i/3|0].n.every(x=>s.got.includes(x.id)&&!waking.has(x.id));if(all&&!waking.size){snd('jackpot');eye.joy=1;if(!calmly)for(const n of nodes)spark(cx+n.p[0],cy+n.p[1],9,1,1)}else if(arm){snd('achievement');m.boost=1.4}else snd('sold')};
   const gulp=()=>{if(born!=visit)return;eye.joy=1;eye.cross=0;eye.bl=0;kick=calmly?0:1;if(!calmly){for(let k=0;k<9;k++)inks.push({a:k/9*TAU+rnd(.4),t:0,d:rnd(2.4,1.5),r:rnd(1.05,.6),o:rnd(.95,.5),v:rnd(1,-1),k:k%3});rings.push({x:cx,y:cy,r:B*1.5,t:0,d:1.1,w:9,f:.86,c:'#ffc65a'},{x:cx,y:cy,r:B*1.15,t:-.12,d:1.2,w:5,f:.86,c:'#b98ae0'});spark(cx,cy,26,1.2,1)}
    m.boost=max(m.boost,.9);const at=i%3+1;m.to=max(m.to,at==3?4:at);m.fast=1.35;if(calmly)pop();else m.wait.push({at,done:pop})};

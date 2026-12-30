@@ -22,6 +22,7 @@ const UPGRADES=[
 ['horn','The Fog Horn',2,480,1.7,6,l=>l?`every 5th link pays ×${1+.5*l}`:'every link pays the same'],
 ['salvage','Salvage Rights',1,90,1.7,5,l=>l?`after a bite, next landing pays ×${1+l}`:'a bite is a bite'],
 ['baro','The Barometer',2,420,1,1,flag('Maelstroms unlocked','no Maelstroms')],
+['tasks','The Task Board',2,460,1,1,flag('three tasks at a time, paid in pearls','no tasks')],
 ['glow','Hungry Glow',2,500,1.75,6,l=>`glowing wedge pays ×${3+l}`],
 ['hand2','Second Hand',3,3500,1,1,flag('a second pointer pays 60%','one pointer')],
 ['crew','Ghost Crew',3,4200,1,1,flag('they spin and bank for you [A]','you turn the wheel')],
@@ -171,8 +172,8 @@ const boon=(s,name,e,left,more)=>s.boons.push({name,e,left,max:left,...more});
 // what an effect does, in words
 const less=(v,a,b)=>v<1?`${pc(1-v)}% ${a}`:`${pc(v-1)}% ${b}`;
 const FX={gain:v=>v<1?`Winnings −${pc(1-v)}%`:v===2?'Winnings doubled':`Winnings +${pc(v-1)}%`,time:v=>v<1?`Spins ${pc(1-v)}% faster`:`Spins take ${pc(v-1)}% longer`,price:v=>`Everything costs ${less(v,'less','more')}`,bite:v=>`Sharks bite ${less(v,'less','harder')}`,slip:v=>`The anchor slips ${less(v,'less','more')}`,
- glow:v=>v===2?'Glowing wedges pay double':`Glowing wedges pay ${pc(v-1)}% more`,need:v=>`Maelstroms come ${less(v,'sooner','later')}`,dredge:v=>`Casting the net costs ${less(v,'less','more')}`,twin:v=>`+${pc(v)}% chance to pay double`,start:v=>`Every chain starts with ${v} links`,leave:v=>`The kraken leaves ${pc(v)}% more`,
- cap:v=>`Only ${v} links of your chain count`,leak:v=>`${pc(v)}% of your haul drips away on every spin`,fee:v=>`Banking costs you ${pc(v)}% of the haul`,dark:()=>'No wedge glows',deaf:()=>'Nothing can scare the teeth away',jam:()=>'The anchor will not drop',still:()=>'The Milestone stops filling'};
+ glow:v=>v===2?'Glowing wedges pay double':v===.5?'Glowing wedges pay only half':`Glowing wedges pay ${pc(v-1)}% more`,need:v=>`Maelstroms come ${less(v,'sooner','later')}`,dredge:v=>`Casting the net costs ${less(v,'less','more')}`,twin:v=>`+${pc(v)}% chance to pay double`,start:v=>`Every chain starts with ${v} links`,leave:v=>`The kraken leaves ${pc(v)}% more`,
+ cap:v=>`Your chain pays no more after ${v} links`,leak:v=>`${pc(v)}% of your haul drips away on every spin`,fee:v=>`Banking costs you ${pc(v)}% of the haul`,dark:()=>'No wedge glows',deaf:()=>'Nothing can scare the teeth away',jam:()=>'The anchor will not drop',still:()=>'Spins no longer feed the Maelstrom'};
 const fxText=e=>Object.entries(e||{}).map(([k,v])=>FX[k]?FX[k](v):'').filter(Boolean).join('. ');
 // msg functions return text; {m} is replaced with money
 const BOTTLES=[
@@ -210,6 +211,34 @@ const cursed=s=>s.boons.find(b=>b.curse),hexOpen=s=>s.storms>0,hexDue=s=>hexOpen
 const few=(l,n,rng)=>{const p=[...l],o=[];while(o.length<n&&p.length)o.push(p.splice(rng()*p.length|0,1)[0]);return o};
 const drawHexes=(s,rng=Math.random)=>{let p=HEXES.filter(h=>!s.hexDone.includes(h.id));if(p.length<3){s.hexDone=[];p=HEXES}return few(p,3,rng)};
 function takeHex(s,h){s.hex=0;s.hexDone.push(h.id);boon(s,h.name,h.e,h.n,{curse:h.id})}
+// a turned curse can go back in the water for pearls. Every time costs one pearl more, until the voyage ends
+const hexCost=s=>1+s.hexRolls;
+function rerollHex(s){s.boons=s.boons.filter(b=>!b.curse);s.hex=HEXEVERY;s.hexRolls++}
+/* Tasks. The Task Board opens them after bell 2: three at a time, and a finished one makes room for the next.
+ of(s) is a counter that only goes up, so a task just remembers where it started. big: one at a time, after three others. */
+const JOBS=[
+['glow',n=>`Land ${n} glowing wedges`,[6,8,11],s=>s.glows,'glow'],
+['spins',n=>`Spin the wheel ${n} times`,[50,70,95],s=>s.spins,'wheel'],
+['six',n=>`Bank ${n} chains of 6 or more`,[3,5,7],s=>s.six,'chain'],
+['anchor',n=>`Drop the anchor ${n} times`,[30,45,60],s=>s.anchors,'anchor'],
+['bottles',n=>`Open ${n} bottles`,[2,2,3],s=>s.bottles,'msg'],
+['casts',n=>`Cast the net ${n} times`,[2,3,4],s=>s.casts,'castnet'],
+['buy',n=>`Buy ${n} upgrades`,[6,9,13],s=>Object.values(s.L).reduce((a,b)=>a+b,0),'pouch',s=>LEVELS-Object.values(s.L).reduce((a,b)=>a+b,0)>40],
+['stars',n=>`Land ${n} wedges with two stars or more`,[8,12,17],s=>s.stars,'starfish',s=>s.wheel.filter(w=>w.l>1).length>1],
+['rare',n=>`Land ${n} rare or legendary wedges`,[5,8,11],s=>s.rares,'crown',s=>s.wheel.filter(w=>WD[w.t].r>2).length>1],
+['storms',n=>`Ride out ${n} Maelstroms`,[2,3,4],s=>s.storms,'storm',s=>s.L.baro],
+['struck',n=>`Strike ${n} wedges in a Maelstrom`,[12,18,26],s=>s.struck,'bellows',s=>s.L.baro],
+['hexes',n=>`Outlast ${n} curse${n>1?'s':''}`,[1,2,2],s=>s.lifted,'hex',s=>s.storms>0],
+['twelve',n=>`Bank ${n} chains of 12 or more`,[3,4,5],s=>s.twelve,'locker',0,1],
+['moths',n=>`Land ${n} glowing wedges`,[25,32,40],s=>s.glows,'lantern',0,1],
+['gales',n=>`Strike ${n} wedges in a Maelstrom`,[45,60,75],s=>s.struck,'eye',s=>s.L.baro,1]
+].map(([id,t,n,of,ic,ok,big])=>({id,t,n,of,ic,ok:ok||(()=>true),big}));
+const jobOf=j=>byId(JOBS,j.id),jobAt=(s,j)=>clamp(jobOf(j).of(s)-j.from,0,j.n);
+function newJob(s,rng){const k=s.last||[],c=JOBS.filter(x=>x.ok(s)&&!s.jobs.some(j=>{const y=jobOf(j);return y.ic===x.ic||y.big&&x.big||y.t(1)===x.t(1)})&&(!x.big||s.tasks>=3)),p=c.filter(x=>!k.includes(x.id)),l=p.length?p:c,x=l[rng()*l.length|0],i=rng()*3|0;
+ return{id:x.id,n:x.n[i],from:x.of(s),pay:x.big?3+i:i>1?2:1}}
+// takes out what is done, fills the gaps, and returns the finished ones. The caller pays the pearls
+function doJobs(s,rng=Math.random){if(!s.L.tasks)return[];const done=s.jobs.filter(j=>jobAt(s,j)>=j.n);s.jobs=s.jobs.filter(j=>!done.includes(j));for(const j of done){s.tasks++;s.last=[...(s.last||[]).slice(-2),j.id]}while(s.jobs.length<3)s.jobs.push(newJob(s,rng));return done}
+const goodJobs=(s,l)=>(Array.isArray(l)?l:[]).filter(j=>j&&jobOf(j)&&j.n>0&&Number.isFinite(j.from)).slice(0,3).map(j=>({id:j.id,n:+j.n,from:j.from,pay:clamp(j.pay|0,1,5)}));
 /* Davy Jones’ trades. He offers two after every bell. Each gives something and takes something, and all of them end at the next bell. */
 const TRADES=[
 ['chains','The Chained Wedge','Give me one wedge. You will not miss it. Much.',{gain:1.5},0,['lock','One of your wedges is chained shut']],
@@ -221,7 +250,7 @@ const TRADES=[
 ['leash','Leashed Sharks','They only pull when they smell you.',{bite:.3},{price:1.25},['cage']],
 ['links','Four Good Links','Forged for a prisoner. He will not need them.',{start:4},{fee:.12},['chain']],
 ['squall','Borrowed Weather','Bring it back when you are done.',{need:.6},{slip:1.4},['storm']],
-['faces','Two Faces','One of us is smiling.',{twin:.2},{cap:12},['twin']],
+['faces','Two Faces','One of us is smiling.',{twin:.2},{glow:.5},['twin']],
 ['nets','A Dead Man’s Net','Mind the knots. And the fingers.',{dredge:.5},{gain:.88},['castnet']],
 ['cash','Cash in Hand','Take it now. Miss it later.',0,{gain:.8},['gold','60 spins of pay, right now']]
 ].map(([id,name,say,g,b,[ic,x]])=>({id,name,say,e:{...g,...b},ic,good:g?fxText(g):x,bad:b?fxText(b):x}));
@@ -244,7 +273,7 @@ const BASIC=['coin','silver','shark','kraken'];
 const START=['coin','silver','coin','shark','coin','coin','silver','coin','coin','kraken','coin','coin'];
 function newRun(voyage,relics){
  const s={voyage:Math.max(1,voyage|0),relics:[...(relics||[])],money:0,total:0,spins:0,time:0,haul:0,chain:0,bells:0,L:{},wheel:START.map(t=>({t,l:1,g:0})),storm:0,rum:0,safe:0,blaze:0,swift:0,legend:0,dry:0,calm:[],boons:[],sinceBottle:0,dredges:0,freeDredge:0,mercy:0,
-  hex:0,hexDone:[],trades:null,tradeDone:[],beast:0,gulp:0,lost:[],ret:null,
+  hex:0,hexDone:[],hexRolls:0,lifted:0,jobs:[],tasks:0,six:0,twelve:0,casts:0,stars:0,rares:0,struck:0,trades:null,tradeDone:[],beast:0,gulp:0,lost:[],ret:null,
   best:0,bestChain:0,banks:0,storms:0,sweeps:0,eaten:0,anchors:0,bottles:0,glows:0,duelsLost:0,ach:[],recent:[]};
  UPGRADES.forEach(u=>s.L[u.k]=0);
  relics&&relics.forEach(id=>{const r=byId(RELICS,id);for(let i=0;i<(r&&r.gold||0);i++){const j=s.wheel.findIndex(w=>w.t==='coin');if(j>=0)s.wheel[j].t='gold'}});
@@ -342,7 +371,7 @@ function land(s,i,o={}){const rng=o.rng||Math.random,w=at(s,i),r={i,t:w.t,gain:0
   r.gain=v*x;
   for(const h of hands(s)){const g=.6*flat(s,i+h)*x;if(g>0){r.extra.push({i:(i+h)%N,gain:g});r.gain+=g}}
   if(w.t==='eel')for(const h of[-1,1]){const g=(.25+.25*w.l)*flat(s,i+h)*x;if(g>0){r.extra.push({i:((i+h)%N+N)%N,gain:g});r.gain+=g}}
-  s.haul+=r.gain;s.chain++;if(s.L.pouch){const g=.03*s.L.pouch*r.gain;s.money+=g;s.total+=g}
+  s.haul+=r.gain;s.chain++;if(w.l>1)s.stars++;if(WD[w.t].r>2)s.rares++;if(s.L.pouch){const g=.03*s.L.pouch*r.gain;s.money+=g;s.total+=g}
   if(w.t==='chest'){const g=s.haul*(.1+.15*w.l);s.haul+=g;r.gain+=g;r.notes.push(`Haul +${10+15*w.l}%`)}
   if(w.t==='moon'){const g=s.haul*(.5+.5*w.l);s.haul+=g;r.gain+=g;r.notes.push(`Haul ×${1.5+.5*w.l}`)}
   if(w.t==='crab'){const g=s.haul*(.05+.1*w.l);s.haul-=g;s.money+=g;s.total+=g;r.kept=g}
@@ -365,7 +394,7 @@ function land(s,i,o={}){const rng=o.rng||Math.random,w=at(s,i),r={i,t:w.t,gain:0
   if(w.t==='sand'){s.sinceBottle+=2+2*w.l;r.notes.push('Something drifts closer')}
   if(w.t==='map'){w.g++;r.notes.push(w.g%3?`${3-w.g%3} more to the treasure`:'X marks the spot')}
   if(w.t==='cannon'){const j=s.wheel.findIndex((q,n)=>q.t==='kraken'&&!calmed(s,n));if(j>=0){s.calm.push({i:j,n:3+2*w.l});r.calm=j;r.notes.push('The kraken flees')}}
-  if(w.t==='bell'&&s.L.baro){s.storm+=stormNeed(s)*(.1+.1*w.l);r.notes.push('The Milestone fills')}
+  if(w.t==='bell'&&s.L.baro){s.storm+=stormNeed(s)*(.1+.1*w.l);r.notes.push('The Maelstrom draws closer')}
   if(w.t==='keg'){s.chain=0;r.notes.push('Chain destroyed')}
   if(w.t==='hook'){let j=-1;for(let d=1;d<=6&&j<0;d++)for(const q of[i+d,i-d])if(j<0&&sharky(at(s,q).t)&&!calmed(s,q))j=(q%N+N)%N;if(j>=0){s.calm.push({i:j,n:4+3*w.l});r.calm=j;r.notes.push('A shark flees')}}
   if(s.L.baro&&!add(s,'still'))s.storm++;
@@ -373,15 +402,15 @@ function land(s,i,o={}){const rng=o.rng||Math.random,w=at(s,i),r={i,t:w.t,gain:0
  coral.forEach(x=>x.g+=LV[x.l]);if(s.safe>0)s.safe--;if(s.hush>0)s.hush--;if(s.blaze>0)s.blaze--;if(s.swift>0)s.swift--;s.calm=s.calm.filter(c=>--c.n>0);
  s.bestChain=Math.max(s.bestChain,s.chain);
  if(add(s,'leak'))s.haul*=1-add(s,'leak');
- r.ended=[];s.boons=s.boons.filter(b=>{if(b.left<0||--b.left>0)return true;if(b.curse)r.lifted=b;else r.ended.push(b.name);return false});if(r.lifted)r.paidHex=give(s,HEXPAY);
+ r.ended=[];s.boons=s.boons.filter(b=>{if(b.left<0||--b.left>0)return true;if(b.curse)r.lifted=b;else r.ended.push(b.name);return false});if(r.lifted){s.lifted++;r.paidHex=give(s,HEXPAY)}
  if(hard(s)){if(s.gulp>0){if(!--s.gulp){turnTeeth(s,'gulper','shark');r.turned='shark'}}else if(++s.beast>=TURN){s.beast=0;s.gulp=GULP;turnTeeth(s,'shark','gulper');r.turned='gulper'}}
  return r}
-function bank(s){const g=(s.haul*(s.chain>=8?1+.06*s.L.tithe:1)+Math.min(s.haul,.01*s.L.interest*s.money))*(1-Math.min(.9,add(s,'fee')));if(!(g>0))return 0;s.fresh=1;s.money+=g;s.total+=g;s.haul=0;s.best=Math.max(s.best,g);s.banks++;s.lastChain=s.chain;s.chain=Math.max(add(s,'start'),Math.floor(s.chain*.1*s.L.hull));return g}
+function bank(s){const g=(s.haul*(s.chain>=8?1+.06*s.L.tithe:1)+Math.min(s.haul,.01*s.L.interest*s.money))*(1-Math.min(.9,add(s,'fee')));if(!(g>0))return 0;s.fresh=1;s.money+=g;s.total+=g;s.haul=0;s.best=Math.max(s.best,g);s.banks++;if(s.chain>5)s.six++;if(s.chain>11)s.twelve++;s.lastChain=s.chain;s.chain=Math.max(add(s,'start'),Math.floor(s.chain*.1*s.L.hull));return g}
 // Is one more spin worth it, on average?
 function pressOn(s){const n=s.wheel.reduce((a,w)=>{const bad=!hazard(w.t)||shielded(s)||w.t==='gulper'?0:w.t==='shark'?biteShare(s):krakenShare(s);a.loss+=bad*s.haul/N;return a},{loss:0});return avgFlat(s)*coin(s)*chainX(s)>n.loss}
 const stormReady=s=>s.L.baro&&s.storm>=stormNeed(s);
 // during a Maelstrom a struck wedge pays double, into the haul
-function strike(s,i){const g=(has('storm3')?2.5:2)*(1+.2*s.L.bellows)*flat(s,i)*coin(s)*chainX(s);s.haul+=g;return g}
+function strike(s,i){const g=(has('storm3')?2.5:2)*(1+.2*s.L.bellows)*flat(s,i)*coin(s)*chainX(s);s.haul+=g;s.struck++;return g}
 
 // casting the net: draft one of three wedges, then set it into the wheel
 const rarityW=(s,r,rich=0)=>r===1?10:r===2?5+1.5*s.L.net+5*rich:r===4?(.12+.08*s.L.net+.03*s.dry+.5*rich)*(1+.4*s.L.myth):.8+.6*s.L.net+3*rich;
@@ -395,7 +424,7 @@ function draft(s,rng=Math.random,rich=0){const out=[],pool=WEDGES.filter(w=>w.r>
  s.dry=out.some(o=>WD[o.t].r===4)?0:s.dry+1;return out}
 const canPlace=(s,i,w)=>{const c=at(s,i);return !dead(c)&&!(c.t===w.t&&c.l>=3)};
 function place(s,i,w){const c=at(s,i);if(!canPlace(s,i,w))return null;const merged=c.t===w.t;s.wheel[i]=merged?{t:c.t,l:Math.min(3,Math.max(c.l,w.l)+1),g:c.g}:{...w};return merged?'merged':'set'}
-function payDredge(s){const p=dredgePrice(s);if(s.money<p)return false;if(s.freeDredge)s.freeDredge--;else{s.money-=p;s.dredges++}return true}
+function payDredge(s){const p=dredgePrice(s);if(s.money<p)return false;s.casts++;if(s.freeDredge)s.freeDredge--;else{s.money-=p;s.dredges++}return true}
 function addHazard(s){let b=-1,v=1e99;s.wheel.forEach((w,i)=>{if(hazard(w.t)||hazard(at(s,i-1).t)||hazard(at(s,i+1).t))return;const f=flat(s,i)*(w.l>1?9:1);if(f<v){v=f;b=i}});if(b>=0)s.wheel[b]={t:s.gulp>0?'gulper':'shark',l:1,g:0};return b}
 
 // the Captain's duels: land `need` marks in `spins` spins
@@ -452,6 +481,7 @@ const ACH=[
 ['deeper','Second Voyage','Go down again.',s=>s.voyage>=2],
 ['fifth','Long Haul','Bank a chain of 12 or more.',s=>s.lastChain>=12],
 ['deadstop','Perfect Reckoning','Land 10 gold marks in duels.',s=>(s.marksHit||0)>=10],
+['tasks10','Odd Jobs','Finish 10 tasks in one voyage.',s=>s.tasks>=10],
 ['bell7','The Seventh Bell','Ring all seven bells.',s=>s.bells>=7]
 ].map(([id,name,desc,test])=>({id,name,desc,test}));
 
@@ -476,5 +506,5 @@ hex:['You made noise. The deep makes noise back.','Three hands under the water. 
 trade:['Sit. I am in a generous mood. Check your fingers after.','Two papers, one pen. I sign last.','Everything has a price. Mine are only written smaller.'],
 noTrade:['Smart. Boring, but smart.','Your loss. Usually it is.','I will remember that. I remember everything.'],
 broke:['Not with those pockets.','Come back when you are heavier.','I do not take buttons.']};
-return{fxText,HEXES,HEXEVERY,HEXPAY,cursed,hexOpen,hexDue,drawHexes,takeHex,TRADES,takeTrade,TURN,GULP,LOSTREADY,LOSTGONE,LOSTMAX,GULPMIN,lostPrice,hard,dead,shielded,add,bellPearls,HUSH,ARMS,GIFTS,PEARLS,setGifts,has,giftOpen,N,BASIC,BELLS,UPGRADES,LEVELS,WEDGES,WD,hazard,RELICS,BOTTLES,CURSES,DUELS,TOLL,VOYAGES,RARITY,LV,RING,odds,glow2X,newRun,price,open,canBuy,progress,toll,dredgePrice,coin,chainX,biteShare,krakenShare,twinChance,glowX,pegPay,flat,avgFlat,avgLand,ringX,hands,spinTime,slip,stormNeed,stormLen,stormReady,strike,danger,calmed,glowSpot,land,bank,pressOn,draft,canPlace,place,payDredge,addHazard,duelSpec,drawMarks,duelWon,duelLost,bottleDue,drawBottle,offline,drawRelics,voyageName,fathoms,ACH,LINES};
+return{fxText,HEXES,HEXEVERY,HEXPAY,cursed,hexOpen,hexDue,drawHexes,takeHex,hexCost,rerollHex,JOBS,jobOf,jobAt,doJobs,goodJobs,TRADES,takeTrade,TURN,GULP,LOSTREADY,LOSTGONE,LOSTMAX,GULPMIN,lostPrice,hard,dead,shielded,add,bellPearls,HUSH,ARMS,GIFTS,PEARLS,setGifts,has,giftOpen,N,BASIC,BELLS,UPGRADES,LEVELS,WEDGES,WD,hazard,RELICS,BOTTLES,CURSES,DUELS,TOLL,VOYAGES,RARITY,LV,RING,odds,glow2X,newRun,price,open,canBuy,progress,toll,dredgePrice,coin,chainX,biteShare,krakenShare,twinChance,glowX,pegPay,flat,avgFlat,avgLand,ringX,hands,spinTime,slip,stormNeed,stormLen,stormReady,strike,danger,calmed,glowSpot,land,bank,pressOn,draft,canPlace,place,payDredge,addHazard,duelSpec,drawMarks,duelWon,duelLost,bottleDue,drawBottle,offline,drawRelics,voyageName,fathoms,ACH,LINES};
 })();

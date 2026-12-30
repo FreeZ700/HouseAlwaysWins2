@@ -7,6 +7,7 @@
   <div id="stormbar" data-tip><em></em><div><i id="sfill"></i><span id="stext"></span><b id="plock"></b></div></div>
   <div id="gulpbar" class="gauge" data-tip hidden><em></em><div><i></i><span></span></div></div>
   <div id="hexbar" class="gauge" data-tip hidden><em></em><div><i></i><span></span></div></div>
+  <div id="jobs" hidden><button id="jobhead" title="Show or hide the tasks [T]"><i></i><b>Tasks</b><u></u></button><div id="joblist"></div></div>
   <div id="stats"></div><div id="relicrow"></div><div id="boons"></div>
  </div>
  <div id="duelbar" hidden><div><span id="dface"></span><h3 id="dname"></h3><small id="ddesc"></small><div class="dots"><span>Marks<i id="dhits"></i></span><span>Spins<i id="dspins"></i></span></div></div></div>
@@ -36,9 +37,9 @@
 <section class="screen show" id="title">
  <div class="fan"><i></i><i></i><i></i><i></i></div>
  <div><h1 class="logo"><span>HOUSE</span><span class="l2">ALWAYS WINS II</span></h1><div class="tagline">Spin his wheel. Ring seven bells. Raise the ship.</div></div>
- <div class="menu"><div id="saveinfo"></div><button id="enter"><span>Come aboard</span></button><div class="objs"><button id="tkrak" class="ob"><i></i><span class="purse cnt"></span>The Kraken</button><button id="tlog" class="ob"><i></i>The log</button><button id="how" class="ob"><i></i>How to play</button><button id="tset" class="ob"><i></i>Settings</button></div><div class="fine">Game made by: FreeZ / Matīss Jasnovs. Version 3.2</div></div>
+ <div class="menu"><div id="saveinfo"></div><button id="enter"><span>Come aboard</span></button><div class="objs"><button id="tkrak" class="ob"><i></i><span class="purse cnt"></span>The Kraken</button><button id="tlog" class="ob"><i></i>The log</button><button id="how" class="ob"><i></i>How to play</button><button id="tset" class="ob"><i></i>Settings</button></div><div class="fine">Game made by: FreeZ / Matīss Jasnovs. Version 3.3</div></div>
 </section>
-<section class="screen" id="dealscr"><div class="ev"><div class="scene"><div class="rays"></div><div id="bottleart"></div></div><h2 id="dealtitle"></h2><div class="say" id="dealtext"></div></div><div class="cards" id="dealcards"></div></section>
+<section class="screen" id="dealscr"><div class="ev"><div id="bottleart"></div><h2 id="dealtitle"></h2><div class="say" id="dealtext"></div></div><div class="cards" id="dealcards"></div></section>
 <section class="screen" id="draftscr"><h2 id="drafttitle">The net comes up</h2><div class="cards" id="draftcards"></div><div class="fine">Set a wedge on its twin to raise its stars, up to three.</div><button id="draftskip" class="plate">Throw them all back</button><button id="peek" class="ob" aria-label="See your wheel"><i></i>Your wheel</button><div id="peekbox"><canvas width="900" height="900"></canvas><div id="peeklist"></div></div></section>
 <section class="screen veil" id="howscr"><div class="panel framed" id="howbox"></div></section>
 <section class="screen veil" id="ledscr"><div id="book"><div class="cover"></div><div class="page l" id="pgL"></div><div class="page r" id="pgR"></div><div id="tabs" role="tablist" aria-label="Log sections"></div><div id="subs" aria-label="Parts of this section"></div><button id="bx" aria-label="Close the log" title="Close"></button></div><div id="bnav"><button id="bprev" aria-label="Previous page"></button><button id="bclose">Close the log</button><button id="bnext" aria-label="Next page"></button></div><div id="deednote" role="dialog" aria-modal="true" aria-labelledby="dnh" hidden></div></section>
@@ -49,8 +50,9 @@
  <label class="set"><i data-ic="flash"></i><span>Reduce flashing</span><input type="checkbox" id="calm" role="switch"></label>
  <div class="tiles"><button id="full"><i data-ic="screen"></i>Fullscreen</button><button id="how2"><i data-ic="info"></i>How to play</button><button id="tutor"><i data-ic="wheel"></i>Lessons</button><button id="tomenu"><i data-ic="home"></i>Main menu</button></div>
  </div><div class="pfoot"><button data-close class="platered">Resume</button><button id="reset"><i data-ic="skull"></i><span>Wipe save</span></button></div></div></section>
-<section class="screen" id="hexscr"><h2 id="hextitle"></h2><div class="say" id="hextext"></div><div id="hexcards"></div><div class="hexfoot"><span>Turn one over. You cannot say no.</span><button id="hexok" class="platered" hidden>Bear it</button></div></section>
-<section class="screen" id="tradescr"><div class="tdesk"><div class="thead"><span id="tradeface"></span><div><h2>Davy Jones makes you an offer</h2><div class="say" id="tradetext"></div></div></div><div id="tradecards"></div><div class="tfoot"><div id="tradewhen"></div><button id="tradeno" class="plate">No deal</button></div></div></section>
+<section class="screen" id="hexscr"><h2 id="hextitle"></h2><div class="say" id="hextext"></div><div id="hexcards"></div><div class="hexfoot"><span class="hexsay">Turn one over. You cannot say no.</span><button id="hexok" hidden><i class="iris"></i><b>Let it in</b></button><button id="hexre" hidden><b>Throw it back</b><small></small></button></div></section>
+<section class="screen" id="tradescr"><div class="tdesk"><div class="thead"><span id="tradeface"></span><div><h2>Davy Jones makes you an offer</h2><div class="say" id="tradetext"></div></div></div><div id="tradecards"></div><button id="tradeno">No deal</button></div></section>
+<section class="screen" id="guidescr"><div id="guide" role="dialog" aria-labelledby="gh"><span class="gtag"></span><h2 id="gh"></h2><div class="gpic"></div><ol></ol><button id="guideok"></button></div></section>
 <section class="screen" id="hardscr"><div class="hrib">Welcome to</div><h2 id="hardname"></h2><div class="say">Nobody comes down here by accident. This time the sea plays too.</div><div id="hardlist"></div><button id="hardok" class="platered">I can take it</button></section>
 <section class="screen" id="end"><div class="maw" aria-hidden="true"><i class="mlight"></i><i class="mt"></i><i class="mb"></i></div>
  <h1 class="logo"><span id="endtitle">THAT WAS NOT THE SUN</span></h1><div class="say" id="endsay"></div><div id="endstats"></div><div id="endown"></div><h3 id="marktitle">Keep one relic when you wake</h3><div class="cards" id="marks"></div>

@@ -349,6 +349,10 @@ function createSfx(bus) {
       modal(G, hz(86), [1, 2.01, 2.76], .7, .075, 1, .09); modal(G, hz(81), [1, 2.01], .5, .05, 1, .09); // till bell
       const H = group(1, .4, .25, .14); for (let i = 0; i < 3; i++) clink(H, .04, i * .05);
     },
+    scratch() { // a quill on old paper
+      const G = group(1, .1, .15);
+      for (let i = 0, t = 0; t < 1.25; i++) { const d = R(.05, .13); nz(G, { f: R(2600, 5200), to: R(1800, 4200), q: 2.2, a: .012, d, v: R(.07, .16), at: t }); t += d + R(.01, .05); }
+    },
     denied() {
       const G = group(1, .1, .12);
       [0, .11].forEach((t, i) => { osc(G, 98 - i * 10, { type: 'sawtooth', d: .09, v: .15, at: t, lp: 480 }); modal(G, 140, WOOD, .05, .12, .3, t); });
