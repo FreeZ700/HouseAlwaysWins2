@@ -1,7 +1,7 @@
 // ---------- the Kraken’s Favour: a living skill tree, one arm to a branch ----------
 // Skin is sculpted once as height fields lit per pixel; every frame only bends and places those pictures.
-function createKraken({D,ART,get,buy,sfx,close,calm,lost,buyBack}){
- const HOW='Ring bells, sink with a long chain, earn deeds, finish tasks and sweep Maelstroms to find pearls. Her gifts are yours for every voyage.';
+function createKraken({D,ART,get,buy,sfx,close,calm,lost,buyBack,pearls}){
+ const HOW='Give her pearls. Her gifts work on every voyage, for good.';
  const TAU=Math.PI*2,{sin,cos,abs,min,max,sqrt,hypot,atan2,exp,round,floor}=Math,cl=(v,a=0,b=1)=>v<a?a:v>b?b:v,mix=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},rnd=(a=1,b=0)=>b+Math.random()*(a-b);
  const mq=matchMedia('(prefers-reduced-motion:reduce)'),still=()=>calm?!!calm():mq.matches;
  const snd=(k,...a)=>{try{sfx&&sfx[k]&&sfx[k](...a)}catch(e){}};
@@ -15,7 +15,8 @@ function createKraken({D,ART,get,buy,sfx,close,calm,lost,buyBack}){
  const el=document.createElement('section');el.className='screen';el.id='krakscr';el.setAttribute('aria-label','The Kraken’s Favour');
  el.innerHTML=`<canvas class="kbg" aria-hidden="true"></canvas><canvas class="khalo" aria-hidden="true"></canvas><canvas class="kfx" aria-hidden="true"></canvas>
  <header class="khead"><h2 class="gt">The Kraken’s Favour</h2><p>${HOW}</p></header>
- <div class="kpurse"><span class="kp" role="status"><i>${PEARL}</i><b>0</b><small>pearls</small></span><span class="kprog"><b></b><i><u></u></i></span></div>
+ <div class="kpurse"><span class="kp" role="status"><i>${PEARL}</i><b>0</b><small>pearls</small></span><span class="kprog"><b></b><i><u></u></i></span><button class="kmore" aria-label="How to find pearls"><i>${PEARL}</i><b>Find pearls</b></button></div>
+ <ul class="kleg" aria-hidden="true"><li class="can">You can take it</li><li class="shut">Take the one before it</li><li class="own">Yours</li></ul>
  <div class="klost" role="group" aria-label="Wedges she will sell back" hidden></div>
  <div class="ksea" role="group" aria-label="Her eight arms">${D.GIFTS.map(g=>`<button class="kn" data-id="${g.id}" tabindex="-1"><span class="kin"><span class="cup"></span><span class="med">${pick(...(ICON[g.id]||[]),'pearl')}</span><span class="fog"></span><span class="tag"></span></span></button>`).join('')}</div>
  <aside class="kpanel" aria-live="polite"><div class="kart"><span></span></div><div class="ktxt"><div class="karm"><b></b><i></i></div><h3></h3><p class="kwhat"></p><p class="ksay"></p></div><div class="kbuy"><div class="kcost"></div><button class="ktake"></button></div></aside>
@@ -112,11 +113,16 @@ function createKraken({D,ART,get,buy,sfx,close,calm,lost,buyBack}){
  function layout(){
   W=innerWidth;H=innerHeight;
   const r=sea.getBoundingClientRect(),A=r.width/2,b=r.height/2,tall=r.width/r.height<.95;cx=r.left+A;cy=r.top+b*(tall?1:1.02);
+  // a phone held upright: she looks down from the top and her eight arms hang in eight straight columns, three gifts on each
+  if(el.classList.contains('kgrid')){const pt=r.width/8,row=cl((r.height-96)/3.35,50,74);nd=round(cl(min(pt-7,row-14),34,58));el.style.setProperty('--nd',nd+'px');const top=r.height-row*3+(row-nd)/2-6;B=cl(top/1.62,40,A*.62);cy=r.top+B*1.02;
+   arms=D.ARMS.map((a,i)=>{const[s,k]=SLOT[i%8],l=LOBE[k],x=s*(3.5-k)*pt,y0=top+nd/2-B*1.02,lift=k==0?16:k==1?9:k==2?3:0,n=[0,1,2].map(j=>[x+s*(j%2?1.5:-1.5),y0+j*row-lift*(1-j*.5)]);
+    return{a,s,k,n,root:[s*l[0]*B,l[1]*B],mid:[mix(s*l[2]*B,x,.62),mix(l[3]*B,n[0][1],.42)],curl:-s,tip:.17,w:min(pt*.74,B*.3),ph:i*1.9+.4,lit:0,to:0,boost:0,pts:[],cut:[]}})}
+  else{
   nd=round(cl(min(b*.205,A*.17),44,84));el.style.setProperty('--nd',nd+'px');B=min(b*.98,A*(tall?.72:.62));
   const px=A-nd*.5-3,py=b-nd*.5-(W<620?9:13),head=B*.44+nd*.5;
   arms=D.ARMS.map((a,i)=>{const[s,k]=SLOT[i%8],P=(tall?TALL:WIDE)[k],l=LOBE[k],n=P.map(([x,y],j)=>[s*(!j&&!tall&&k<1?max(x*px,head*.93):x*px),y*py]);
    const root=[s*l[0]*B,l[1]*B],mid=[s*l[2]*B*.9,(l[3]*.9)*B];
-   return{a,s,k,n,root,mid,curl:s*(tall?CURLT:CURLW)[k]*(k==3&&!tall?-1:1),w:B*(tall?.19:.205),ph:i*1.9+.4,lit:0,to:0,boost:0,pts:[],cut:[]}});
+   return{a,s,k,n,root,mid,curl:s*(tall?CURLT:CURLW)[k]*(k==3&&!tall?-1:1),w:B*(tall?.19:.205),ph:i*1.9+.4,lit:0,to:0,boost:0,pts:[],cut:[]}})}
   Q=min(devicePixelRatio||1,W*H>1.6e6?1.25:1.6);fx.width=round(W*Q);fx.height=round(H*Q);
   stars=[...Array(round(cl(W*H/15000,30,90)))].map(()=>({x:rnd(W),y:rnd(H),z:rnd(1,.25),p:rnd(7)}));
   deep()}
@@ -163,7 +169,7 @@ function createKraken({D,ART,get,buy,sfx,close,calm,lost,buyBack}){
  const SEG=[7,12,14,14];
  function bend(m,t,calmly){
   const am=calmly?0:(2.2+1.9*m.lit)*(B/300)*(1+m.boost),wv=(k,l)=>sin(t*(.55+.06*m.lit)+m.ph-k*.9)*am*l,p=[m.root,[m.mid[0]+wv(.5,.5),m.mid[1]+wv(.9,.6)],...m.n];
-  m.at=p.slice(2);const a=p[3],b=p[4];let h=atan2(b[1]-a[1],b[0]-a[0]),st=nd*.50,x=b[0],y=b[1],kk=.18;const c=m.curl*(1+(calmly?0:sin(t*.5+m.ph)*.10));for(let i=0;i<9;i++){h+=c*kk;kk=min(.92,kk+.15);x+=cos(h)*st;y+=sin(h)*st;st*=.87;p.push([x,y])}
+  m.at=p.slice(2);const a=p[3],b=p[4];let h=atan2(b[1]-a[1],b[0]-a[0]),st=nd*(m.tip||.50),x=b[0],y=b[1],kk=.18;const c=m.curl*(1+(calmly?0:sin(t*.5+m.ph)*.10));for(let i=0;i<9;i++){h+=c*kk;kk=min(.92,kk+.15);x+=cos(h)*st;y+=sin(h)*st;st*=.87;p.push([x,y])}
   const o=m.pts;let n=0;m.cut.length=0;const put=(x,y)=>{const e=o[n]||(o[n]=[0,0,0,0]);e[0]=x;e[1]=y;n++};
   const cr=(i,cnt)=>{const p0=p[max(0,i-1)],p1=p[i],p2=p[i+1],p3=p[min(p.length-1,i+2)];for(let k=0;k<cnt;k++){const u=k/cnt,u2=u*u,u3=u2*u;put(.5*(2*p1[0]+(p2[0]-p0[0])*u+(2*p0[0]-5*p1[0]+4*p2[0]-p3[0])*u2+(3*p1[0]-p0[0]-3*p2[0]+p3[0])*u3),.5*(2*p1[1]+(p2[1]-p0[1])*u+(2*p0[1]-5*p1[1]+4*p2[1]-p3[1])*u2+(3*p1[1]-p0[1]-3*p2[1]+p3[1])*u3))}};
   for(let i=0;i<4;i++){cr(i,SEG[i]);m.cut.push(n)}for(let i=4;i<p.length-1;i++)cr(i,4);put(...p[p.length-1]);o.length=n;
@@ -284,7 +290,7 @@ function createKraken({D,ART,get,buy,sfx,close,calm,lost,buyBack}){
  // the next node that way, near the line of travel
  function step(dx,dy){const p=nodes[sel].p||[0,0];let b=-1,bs=1e9;nodes.forEach((n,i)=>{if(i==sel||!n.p)return;const x=n.p[0]-p[0],y=n.p[1]-p[1],f=x*dx+y*dy,o=abs(x*dy)+abs(y*dx);if(f<8||o>f*2.4)return;const s=(f+o*1.7)*((i/3|0)==(sel/3|0)?.55:1);if(s<bs){bs=s;b=i}});if(b>=0)choose(b,true)}
  nodes.forEach((n,i)=>{n.onclick=e=>{const was=n._was;n._was=false;if(e.detail&&was)return offer();if(i!=sel||!e.detail)snd('click');choose(i)};n.onpointerdown=()=>{n._was=sel==i};n.onfocus=()=>choose(i)});
- take.onclick=offer;q('.kclose').onclick=q('.kx').onclick=()=>close();
+ take.onclick=offer;q('.kmore').onclick=()=>{snd('click');pearls&&pearls()};q('.kclose').onclick=q('.kx').onclick=()=>close();
  // ---- the wedges the gulpers swallowed. She sells each back for a while, then keeps it
  function stall(){const l=lost?lost():[],p=G().pearls,b=q('.klost');b.hidden=!l.length;b.innerHTML=l.length?`<b class="klh">Swallowed.<br>She has it now.</b>`+l.map((x,i)=>{const w=D.WD[x.w.t],c=D.lostPrice(x),wait=D.LOSTREADY-x.n,ok=wait<=0,can=ok&&p>=c;
    return `<button data-i="${i}" class="${ok?can?'can':'poor':'wait'}" ${can?'':'aria-disabled="true"'}><i class="klm q${w.r}">${ART.icon(x.w.t)}<em>${'★'.repeat(x.w.l)}</em></i><span><b>${w.name}</b></span><u style="--p:${(ok?(D.LOSTGONE-x.n)/(D.LOSTGONE-D.LOSTREADY):x.n/D.LOSTREADY).toFixed(3)}"></u><small>${ok?`Gone in ${D.LOSTGONE-x.n} spins`:`She sells in ${wait} spin${wait>1?'s':''}`}</small><strong>${c}<i>${PEARL}</i></strong></button>`}).join(''):'';
@@ -293,7 +299,7 @@ function createKraken({D,ART,get,buy,sfx,close,calm,lost,buyBack}){
  el.addEventListener('pointerdown',e=>{mx=e.clientX;my=e.clientY;moved=now();if(hypot((mx-cx)/(.27*B),(my-cy)/(.22*B))<1&&!e.target.closest('button')){eye.bl=1;kick=max(kick,.25)}}); // do not poke her
  // the panel is as tall as its longest gift, so choosing another never shifts anything
  const roomy=()=>{const P=q('.kpanel'),L=['h3','.kwhat','.ksay','.karm b'].map(s=>P.querySelector(s));let m=0;P.style.minHeight='';take.classList.add('long');for(const a of D.ARMS)a.n.forEach((g,i)=>{[g.name,g.text,a.say,a.name].forEach((t,j)=>L[j].textContent=t);take.textContent=i?`Take ${a.n[i-1].name} first`:'Take the gift';q('.kcost').innerHTML=`<b>${g.cost}</b><i>${PEARL}</i>`;m=max(m,P.offsetHeight)});P.style.minHeight=m+'px';shown='';if(on)panel()};
- const place=()=>{el.classList.toggle('kside',innerWidth/innerHeight>1.12&&(innerWidth>=1000||innerHeight<=560));el.classList.toggle('kphone',innerWidth<620);roomy();layout();const r=sea.getBoundingClientRect();ox=r.left;oy=r.top;arms.forEach(m=>m.wait=[])};
+ const place=()=>{el.classList.toggle('kside',innerWidth/innerHeight>1.12&&(innerWidth>=1000||innerHeight<=560));el.classList.toggle('kphone',innerWidth<620);el.classList.toggle('kgrid',innerWidth<620||innerHeight<=480);roomy();layout();const r=sea.getBoundingClientRect();ox=r.left;oy=r.top;arms.forEach(m=>m.wait=[])};
  let visit=0;
  function open(){finish();visit++;waking.clear();fly.length=bits.length=inks.length=rings.length=0;const s=G(),f=k=>D.GIFTS.findIndex(g=>state(g,s)==k);el.classList.toggle('still',still());sel=max(0,f('can')>=0?f('can'):f('poor'));shown='';q('.kx').innerHTML=document.getElementById('bx').innerHTML;stall();place();on=true;draw();if(!still())arms.forEach(m=>{m.lit=0;m.fast=2.2});else arms.forEach(m=>m.lit=m.to);
   eye.open=eye.lid=0;eye.joy=eye.cross=0;eye.blink=3;eye.bl=0;moved=-9;cancelAnimationFrame(raf);last=performance.now();paint(0);raf=requestAnimationFrame(frame);setTimeout(()=>{if(on)nodes[sel].focus({preventScroll:true})},30)}

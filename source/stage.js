@@ -177,6 +177,8 @@ function gildLines(x,S,col){const c=S/2,sc=S/2048;x.strokeStyle=col;for(let i=0;
  [[1006,16],[978,4],[446,14],[474,4]].forEach(([r,w])=>{x.lineWidth=w*sc;x.beginPath();x.arc(c,c,r*sc,0,7);x.stroke()})}
 faceMR.redraw((x,S)=>{x.fillStyle='#000';x.fillRect(0,0,S,S);gildLines(x,S,'#fff')});
 const faceM=std({map:faceC,metalnessMap:faceMR,metalness:.9,roughness:.42,emissiveMap:faceC,emissive:C(0xffffff),emissiveIntensity:.34,envMapIntensity:.8});
+// at speed the face is smeared along its turn, like a photograph of a real wheel. Without it the wedges flicker, and that reads as lag
+const uMB={value:0};faceM.onBeforeCompile=s=>{s.uniforms.uMB=uMB;s.fragmentShader='uniform float uMB;vec4 faceT;vec4 smear(sampler2D t,vec2 u){if(abs(uMB)<.012)return texture2D(t,u);vec4 c=vec4(0.);vec2 d=u-.5;for(int i=0;i<8;i++){float a=uMB*((float(i)+.5)/8.-.5),k=cos(a),n=sin(a);c+=texture2D(t,vec2(d.x*k-d.y*n,d.x*n+d.y*k)+.5);}return c/8.;}\n'+s.fragmentShader.replace('#include <map_fragment>','faceT=smear(map,vUv);diffuseColor*=vec4(pow(faceT.rgb,vec3(2.2)),faceT.a);').replace('#include <emissivemap_fragment>','totalEmissiveRadiance*=pow(faceT.rgb,vec3(2.2));')};
 add(new T3.CircleGeometry(RW,96),faceM,0,0,.02,wheel);
 // per-wedge glow
 const uW=Array.from({length:12},()=>new T3.Vector4()),tW=Array.from({length:12},()=>({r:0,g:0,b:0,a:0,p:0}));
@@ -295,9 +297,6 @@ function mergeG(L){const keep=['position','normal','uv','color','aS'].filter(k=>
 const TR=(x=0,y=0,z=0,rx=0,ry=0,rz=0,sx=1,sy=sx,sz=sx)=>new T3.Matrix4().compose(new V3(x,y,z),new Q4().setFromEuler(new T3.Euler(rx,ry,rz)),new V3(sx,sy,sz)),MIR=new T3.Matrix4().makeScale(-1,1,1);
 const both=(g,m=new T3.Matrix4())=>[[g,m],[g,MIR.clone().multiply(m)]];
 const tint=(g,f)=>{const p=g.attributes.position,c=new T3.Color(),a=[];for(let i=0;i<p.count;i++){f(c,g.attributes.uv?g.attributes.uv.getY(i)/3:0,p.getX(i),p.getY(i),p.getZ(i));a.push(c.r,c.g,c.b)}g.setAttribute('color',new T3.Float32BufferAttribute(a,3));return g};
-// one static group, as few meshes as it has materials
-function fuse(root){root.updateMatrixWorld(true);const inv=new T3.Matrix4().copy(root.matrixWorld).invert(),M=new Map();root.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.userData.keep||o.material.isShaderMaterial||o.material.transparent||o.renderOrder)return;const k=o.material.uuid+(o.castShadow?1:0)+o.layers.mask;if(!M.has(k))M.set(k,[]);M.get(k).push(o)});
- for(const L of M.values()){if(L.length<2)continue;const o=L[0],m=new T3.Mesh(mergeG(L.map(e=>[e.geometry,new T3.Matrix4().multiplyMatrices(inv,e.matrixWorld)])),o.material);m.castShadow=o.castShadow;m.receiveShadow=true;m.layers.mask=o.layers.mask;L.forEach(e=>e.parent.remove(e));root.add(m)}}
 // needle teeth: glassy, irregular, brown at the gum
 const toothM=std({vertexColors:true,roughness:.16,envMapIntensity:1.1,transparent:true,opacity:.95,emissive:C(0x6a5028),emissiveIntensity:.32});
 const needle=(L,r,bend,lean)=>tint(tube([[0,-.05,0],[lean*.35,L*.40,bend*.5],[lean*.8,L*.78,bend*.6],[lean,L,bend*.1]],t=>r*Math.pow(1-t,.72)*(1+.25*Math.exp(-t*9))+.0012,12,8),(c,t)=>c.copy(C(0x6a3c1c)).lerp(C(0xf6e8c2),smooth(.02,.38,t)));
@@ -510,7 +509,9 @@ const mFX=pass(`uniform sampler2D t;uniform vec2 px;float L(vec3 c){return dot(c
  vec3 A=.5*(texture2D(t,v+D*(1./3.-.5)).rgb+texture2D(t,v+D*(2./3.-.5)).rgb),E=A*.5+.25*(texture2D(t,v-D*.5).rgb+texture2D(t,v+D*.5).rgb);float e=L(E);gl_FragColor=vec4(e<mn||e>mx?A:E,1.);}`,{t:tx(rtL.texture),px:px()});
 
 // ---------- state
-const Q={high:{dpr:1.5,ao:1,refl:1,ray:1,sh:1},medium:{dpr:1,ao:1,refl:0,ray:1,sh:1},low:{dpr:.75,ao:0,refl:0,ray:0,sh:0}};
+const Q={high:{dpr:1.5,ao:1,refl:1,ray:1,sh:1},medium:{dpr:1,ao:1,refl:0,ray:1,sh:1},low:{dpr:.75,ao:0,refl:0,ray:0,sh:0},
+ // the steps auto walks down by itself. They never switch shadows off, because that would compile every shader again in the middle of a spin
+ a0:{dpr:1.5,ao:1,refl:1,ray:1,sh:1},a1:{dpr:1.3,ao:0,refl:0,ray:1,sh:1},a2:{dpr:1.05,ao:0,refl:0,ray:1,sh:1},a3:{dpr:.85,ao:0,refl:0,ray:1,sh:1},a4:{dpr:.68,ao:0,refl:0,ray:0,sh:1}};
 let W=1,H=1,q='high',frameMs=16,lastNow=0,slowFor=0,time=0,play=0,wantPlay=0,titleOn=false,phase=0,phT=0,shake=0,punch=0,zoom=0,slowK=0,frz=0,danger=0,riseT=0,riseV=0,caK=0,shT=9,shP=0,moodN='idle',moodT=0,blinkT=3,blink=0,lean=0,headX=0,headZ=0,headY=0,openJ=.12,dive=0,duelK=0,eyeT=0,eyeV=0,flapA=0,flapV=0,bulbT=0,lureK=1,waveK=0,bubK=0,inkT=0,hoverI=-1,angle=0,rang=0;
 const ptr=new T3.Vector2(),look=new T3.Vector2(),shC=new T3.Vector2(.5,.5),flash=new T3.Vector4();let flashA=0;
 const onPtr=e=>{ptr.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2)};addEventListener('pointermove',onPtr,{passive:true});
@@ -524,7 +525,7 @@ let side1=1;
 function setCam(){const sw=W>1000?340:292,e=play*play*(3-2*play)*side1,usable=W>760?W-sw*e:W,a=usable/H;cam.aspect=W/H;cam.fov=clamp(Math.max(mix(50,56,e),2*Math.atan(Math.tan(mix(.40,.345,e))/a)*180/PI),40,92);
  const ox=W>760?sw*.5*e:0,oy=H*(W>760?.075:.085)*e;cam.setViewOffset(W,H,ox,oy,W,H);cam.updateProjectionMatrix();cu.ctr.value.set(.5-ox/W,.5+oy/H);mAO.uniforms.pr.value=cam.projectionMatrix.elements[5]*.5}
 st.resize=(w,h)=>{W=Math.max(1,w);H=Math.max(1,h);sizeAll()};
-let autoQ=true,fastFor=0,drops=0;st.setQuality=(n,self)=>{if(n=='auto'){autoQ=true;n='high'}else if(!self)autoQ=false;if(!Q[n])return;q=n;key.castShadow=!!Q[n].sh;slowFor=0;sizeAll()};
+let autoQ=true,step=0,ups=0,was=0,dud=0,tick=0,fastFor=0;st.setQuality=(n,self)=>{if(n=='auto'){autoQ=true;step=clamp(self|0,0,4);ups=dud=was=0;n='a'+step}else if(!self)autoQ=false;if(!Q[n])return;q=n;key.castShadow=!!Q[n].sh;slowFor=0;sizeAll()};
 const toScreen=(p,r)=>{va.copy(p).project(cam);const x=(va.x+1)*W/2,y=(1-va.y)*H/2;vb.copy(p).applyMatrix4(cam.matrixWorldInverse);return{x,y,r:r*cam.projectionMatrix.elements[5]*H/2/Math.max(.1,-vb.z)}};
 // ---------- wheel api. Angles are clockwise radians; wedge i sits under the pointer when angle = -i*SEG
 st.SEG=SEG;st.setWheel=w=>{faceState=w.map(x=>({...x}));faceDirty=true};
@@ -580,7 +581,11 @@ st.fidget=(k,h=0,t=0)=>{fid={k,h};fidT=t;fidW=5};
 // ---------- frame
 st.update=(dt,g)=>{
  g=g||{};dt=clamp(dt||0,0,.1);{const want=phase?0:1;if(side1!=want){side1+=(want-side1)*Math.min(1,dt*2.5);if(Math.abs(want-side1)<.002)side1=want}}
- const now=performance.now(),el=now-lastNow;lastNow=now;if(el>3&&el<200&&!document.hidden){frameMs=mix(frameMs,el,.06);if(frameMs>24)slowFor+=el;else slowFor=Math.max(0,slowFor-el*2);if(autoQ&&slowFor>2600&&q!='low'){st.setQuality(q=='high'?'medium':'low',1);frameMs=16;fastFor=0;drops++}fastFor=frameMs<18.5?fastFor+el:0;if(autoQ&&drops<3&&fastFor>15000&&q!='high'){fastFor=0;st.setQuality(q=='low'?'medium':'high',1)}}
+ const now=performance.now(),el=now-lastNow;lastNow=now;if(el>3&&el<200&&!document.hidden){frameMs=mix(frameMs,el,.08);
+  if(autoQ){if(frameMs>20.5)slowFor+=el;else slowFor=Math.max(0,slowFor-el*2);fastFor=frameMs<17.6?fastFor+el:0;
+   if(slowFor>900&&step<4&&dud<2){// if two steps down did not help, the screen itself is slow (a phone saving battery), so the picture gets its detail back
+    dud=was&&frameMs>was*.92?dud+1:0;was=frameMs;if(dud>1)step=Math.max(1,step-2);else step++;fastFor=0;st.setQuality('a'+step,1);if(st.onStep)st.onStep(step)}
+   else if(fastFor>20000&&step>1&&ups<1&&!g.speed){ups++;fastFor=was=dud=0;step--;st.setQuality('a'+step,1)}}}
  time+=dt;uT.value=time;phT+=dt;const sd=dt;
  slowK=damp(slowK,g.slow?1:0,6,dt);frz=damp(frz,g.storm?1:0,4,dt);uFrz.value=frz;danger=damp(danger,g.danger||0,3,dt);riseV=damp(riseV,riseT,.7,dt);uRise.value=riseV;eyeV=damp(eyeV,eyeT*(phase?0:1),1.6,dt);uEye.value=eyeV<.004?0:eyeV;
  play=wantPlay>play?Math.min(1,play+dt/1.7):Math.max(wantPlay,play-dt/1.7);
@@ -628,8 +633,10 @@ st.update=(dt,g)=>{
  if(phase){const z=phase==1?smooth(0,4,phT)*.25:phase==2?.25+.75*smooth(0,5,phT):1;cp.lerp(qv.set(Math.sin(t*.4)*.05,3.95,2.6-(phase==3?smooth(0,6,phT)*2.6:0)),z);cl.lerp(qv.set(0,3.9,-3.6),z)}
  cam.position.set(cp.x+Math.sin(t*61)*k*.5+rnd(k),cp.y+Math.sin(t*53)*k*.5+rnd(k),cp.z+rnd(k*.5));cam.lookAt(cl);cam.rotateZ(Math.sin(t*47)*k*.12+Math.sin(t*.35)*.006);shake*=Math.pow(.02,dt);setCam();if(window.__dc){const d=window.__dc;cam.position.set(...d.p);cam.lookAt(...d.l);cam.clearViewOffset();cam.fov=d.f||40;cam.updateProjectionMatrix();mAO.uniforms.pr.value=cam.projectionMatrix.elements[5]*.5}cam.updateMatrixWorld();window.__R=R;window.__sc=scene;
  // render
- R.shadowMap.needsUpdate=true;const S=Q[q],refl=S.refl&&phase<3;reflK.value=refl?1:0;
- if(refl){mcam.position.set(cam.position.x,-cam.position.y,cam.position.z);mcam.up.set(0,-1,0);mcam.lookAt(cl.x,-cl.y,cl.z);mcam.projectionMatrix.copy(cam.projectionMatrix);mcam.projectionMatrixInverse.copy(cam.projectionMatrixInverse);mcam.updateMatrixWorld();mcam.matrixWorldInverse.copy(mcam.matrixWorld).invert();reflM.value.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(mcam.projectionMatrix).multiply(mcam.matrixWorldInverse);
+ const S=Q[q];uMB.value=clamp((g.speed||0)*.0125,-.3,.3);
+ tick++;R.shadowMap.needsUpdate=!!S.sh&&tick%(S.ao?2:3)==0||tick<3;const refl=S.refl&&phase<3;reflK.value=refl?1:0;
+ // the mirror in the water is drawn on the frames in between
+ if(refl&&(tick%2||tick<3)){mcam.position.set(cam.position.x,-cam.position.y,cam.position.z);mcam.up.set(0,-1,0);mcam.lookAt(cl.x,-cl.y,cl.z);mcam.projectionMatrix.copy(cam.projectionMatrix);mcam.projectionMatrixInverse.copy(cam.projectionMatrixInverse);mcam.updateMatrixWorld();mcam.matrixWorldInverse.copy(mcam.matrixWorld).invert();reflM.value.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(mcam.projectionMatrix).multiply(mcam.matrixWorldInverse);
   floor.visible=false;fogs.forEach(f=>f.visible=false);R.setRenderTarget(rtM);R.render(scene,mcam);floor.visible=true;fogs.forEach(f=>f.visible=true)}
  R.setRenderTarget(rtS);R.render(scene,cam);
  const ao=S.ao&&hasDepth;cu.kA.value=ao?.85:0;if(ao){blit(mAO,rtA2);const d=mAB.uniforms;d.tA.value=rtA2.texture;d.dir.value.set(1.3/rtA.width,0);blit(mAB,rtA);d.tA.value=rtA.texture;d.dir.value.set(0,1.3/rtA.height);blit(mAB,rtA2);cu.tA.value=rtA2.texture}
@@ -639,6 +646,10 @@ st.update=(dt,g)=>{
  shT+=dt;const sA=shT<1.1?shP*(1-shT/1.1):0;cu.sh.value.set(shC.x,shC.y,shT*1.25,sA);caK*=Math.pow(.05,dt);cu.ca.value=.0016+caK*.02+slowK*.003+frz*.004+shake*.05;cu.heat.value=.10+frz*.6+(phase&&phase<4?.35:0);flashA*=Math.pow(.004,dt);cu.fl.value.set(flash.x,flash.y,flash.z,flashA);cu.slow.value=slowK*.6;cu.dan.value=danger*.8;cu.vig.value=1+slowK*.5+duelK*.5;cu.ex.value=mix(1.1,1.25,play)*(phase==4?0:1);
  blit(mCo,rtL);blit(mFX,null);
 };
+// ---- fewer, bigger pieces: still parts that hang on the same group and share a material become one mesh. The scene goes from about 380 draws a frame to about 130
+{const loose=new Set([waveR,ringHi,ringMark,glow,ink,lure,...fins,...lids.map(l=>l.children[0])]),M=new Map();
+ scene.traverse(o=>{const m=o.material;if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o.children.length||loose.has(o)||!o.visible||m.isShaderMaterial||m.transparent||Object.keys(o.userData).length)return;const k=[o.parent.uuid,m.uuid,o.castShadow,o.receiveShadow,o.renderOrder,o.layers.mask,o.frustumCulled,Object.keys(o.geometry.attributes).sort()].join();M.has(k)?M.get(k).push(o):M.set(k,[o])});
+ for(const L of M.values()){if(L.length<2)continue;const o=L[0],m=new T3.Mesh(mergeG(L.map(e=>{e.updateMatrix();return[e.geometry,e.matrix]})),o.material);m.castShadow=o.castShadow;m.receiveShadow=o.receiveShadow;m.renderOrder=o.renderOrder;m.layers.mask=o.layers.mask;m.frustumCulled=o.frustumCulled;const p=o.parent;L.forEach(e=>p.remove(e));p.add(m)}}
 st.resize(canvas.clientWidth||innerWidth,canvas.clientHeight||innerHeight);wantPlay=play=1;
 setVoyage(1);
 return st;
