@@ -387,20 +387,35 @@ add(nets(sdCoat,[-3.05,3.10,-.60],[3.05,5.06,1.15],.045),navy,0,0,0,arms,{cast:1
  const cr=[];for(let i=0;i<5;i++)cr.push([new T3.SphereGeometry(1,18,12),TR(rnd(.04),4.86-i*.12,.40+i*.03,.3,0,(i%2?1:-1)*.12,.19+.02*i,.085,.10)]);add(mergeG(cr),redM,0,0,0,body);
  const Bn=[];clump(Bn,1.62,4.80,-.05,8,.13,0,-.10,.040);clump(Bn,-1.75,4.77,.05,10,.15,.2,.10,.040);clump(Bn,-.95,5.0,-.02,5,.07,.1,.2,.028);add(mergeG(Bn),barnM,0,0,0,arms,{cast:1})}
 // hands: palm behind the rail, four webbed fingers over the front, thumb hooked round from below. One skin
-const hands=[];const handM=hide({roughness:.32});
+const hands=[];
+// every finger lifts from the knuckle and the thumb swings open. aW: how much each vertex belongs to finger 1 to 4, aH: to the thumb.
+// The lift angles are uniforms, so the fingers cost nothing. aW is smooth, so the webbing stretches between two fingers instead of tearing
+const KN=[.235,-.035],TN=[.03,-.155],LIFT=[0,1].map(()=>({uF:{value:new T3.Vector4()},uH:{value:0}}));
+const bends=(m,u,key)=>{const was=m.onBeforeCompile;m.onBeforeCompile=q=>{if(was)was(q);Object.assign(q.uniforms,u);const rot=`mat2 fr(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}`;
+  q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aW;attribute float aH;uniform vec4 uF;uniform float uH;'+rot).replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nobjectNormal.yz=fr(uH*aH)*fr(-dot(aW,uF))*objectNormal.yz;')
+   .replace('#include <project_vertex>',`{vec2 kn=vec2(${KN}),th=vec2(${TN});transformed.yz=fr(-dot(aW,uF))*(transformed.yz-kn)+kn;transformed.yz=fr(uH*aH)*(transformed.yz-th)+th;}\n#include <project_vertex>`)};m.customProgramCacheKey=()=>'bend'+key;return m};
 {const fx=[-.225,-.075,.075,.215],fl=[.93,1.04,1.0,.86],fr2=[.060,.064,.062,.054],RB=.075,caps=[],claws=[],cp2=(a,b,r,s)=>caps.push([...a,...b,r,s]);
  fx.forEach((x,i)=>{const r=fr2[i],o=RB+r*.86,sp=x*.24,k=fl[i],p=[[x*.80,.20,-.20],[x,.245*k,-.035],[x+sp*.35,.165*k,.150],[x+sp*.55,.005,o+.028],[x+sp*.6,-.128*k,.085+r*.35]];// knuckle, first joint, over the front, and curled in under
   for(let j=0;j<4;j++)cp2(p[j],p[j+1],r*[1.16,1.12,1.0,.90][j],r*[1.12,1.0,.90,.70][j]);p.slice(1,4).forEach((q,j)=>cp2(q,[q[0]+.001,q[1],q[2]],r*[1.24,1.17,1.05][j],r*[1.24,1.17,1.05][j]));claws.push([p[4],p[3],r])});
  cp2([-.15,.17,-.20],[.15,.17,-.20],.105,.10);cp2([0,.20,-.20],[.02,.38,-.33],.150,.125);cp2([-.17,.06,-.155],[.17,.06,-.155],.075,.07);
- const th=[[-.17,.15,-.20],[-.315,.03,-.155],[-.345,-.115,-.045],[-.325,-.125,.085]];cp2(th[0],th[1],.092,.076);cp2(th[1],th[2],.072,.062);cp2(th[2],th[3],.062,.044);claws.push([th[3],th[2],.060]);
+ const th=[[-.17,.15,-.20],[-.315,.03,-.155],[-.372,-.110,-.045],[-.392,-.098,.062]];cp2(th[0],th[1],.092,.076);cp2(th[1],th[2],.072,.062);cp2(th[2],th[3],.062,.044);claws.push([th[3],th[2],.060]);
  const sd=(x,y,z)=>{let d=9;for(const c of caps){const e=sCap(x,y,z,c[0],c[1],c[2],c[3],c[4],c[5],c[6],c[7]);if(e<d+.03)d=smin(d,e,.026)}
   // webbing: a thin skin that dips between the fingers
   for(let i=0;i<3;i++){const x0=fx[i],x1=fx[i+1],t=clamp((x-x0)/(x1-x0)),sag=Math.sin(t*PI);if(x<x0-.02||x>x1+.02)continue;const w=Math.max(Math.abs(S2((y*.95)**2+(z*1.05)**2)-(.178-.030*sag))-.012,-(z*.75+y*.66-.02+.0*sag),(z*.62-y*.78)-.045+.075*sag,x0-x,x-x1);d=smin(d,w,.022)}
   return Math.max(d,(RB-.004)-S2(y*y+z*z))};
- const pale=C(0x7aa48c);const g=nets(sd,[-.45,-.24,-.44],[.42,.52,.27],.0165,(c,x,y,z,a,b,e,ao)=>{const n=mot(x*2.6,y*2.6,z*2.6);c.copy(K0).lerp(pale,smooth(-.02,-.16,y)*.5);c.lerp(K1,smooth(.05,.30,y)*.55);if(n>.2)c.lerp(K1,(n-.2)*.8);let k=1;for(const q of caps)if(Math.abs(q[0]-q[3])<.0011&&q[1]==q[4])k=Math.min(k,S2((x-q[0])**2+(y-q[1])**2+(z-q[2])**2)/(q[6]*1.35));c.lerp(K3,(1-smooth(.75,1.05,k))*.28);c.multiplyScalar(.28+.72*smooth(.05,.9,ao))});
+ const pale=C(0x7aa48c);const g=nets(sd,[-.50,-.24,-.44],[.42,.52,.27],.0165,(c,x,y,z,a,b,e,ao)=>{const n=mot(x*2.6,y*2.6,z*2.6);c.copy(K0).lerp(pale,smooth(-.02,-.16,y)*.5);c.lerp(K1,smooth(.05,.30,y)*.55);if(n>.2)c.lerp(K1,(n-.2)*.8);let k=1;for(const q of caps)if(Math.abs(q[0]-q[3])<.0011&&q[1]==q[4])k=Math.min(k,S2((x-q[0])**2+(y-q[1])**2+(z-q[2])**2)/(q[6]*1.35));c.lerp(K3,(1-smooth(.75,1.05,k))*.28);c.multiplyScalar(.28+.72*smooth(.05,.9,ao))});
  const clawG=mergeG(claws.map(([p,q,r])=>{const d=new V3(p[0]-q[0],p[1]-q[1],p[2]-q[2]).normalize(),P=new V3(...p),a=P.clone().addScaledVector(d,-.02),b=P.clone().addScaledVector(d,.060).add(new V3(0,0,-.004)),e=P.clone().addScaledVector(d,.135).add(new V3(0,0,-.035));return[tube([a.toArray(),b.toArray(),e.toArray()],t=>r*.66*Math.pow(1-t,.7)+.001,12,8)]}));
- const clawM=std({color:C(0x120c08),roughness:.18,envMapIntensity:1.4});
- for(const s of[-1,1]){const w=new T3.Group(),h=new T3.Group();w.scale.x=s;arms.add(w);h.applyMatrix4(gripM);h.q0=h.quaternion.clone();w.add(h);add(g,handM,0,0,0,h,{cast:1});add(clawG,clawM,0,0,0,h,{cast:1});hands.push(h)}}
+ {// finger i owns capsules i*7 to i*7+3; the thumb owns three after the palm
+  const seg=(p,c)=>{const a=[c[3]-c[0],c[4]-c[1],c[5]-c[2]],w=[p[0]-c[0],p[1]-c[1],p[2]-c[2]],t=clamp((a[0]*w[0]+a[1]*w[1]+a[2]*w[2])/(a[0]*a[0]+a[1]*a[1]+a[2]*a[2]||1));return[S2((w[0]-a[0]*t)**2+(w[1]-a[1]*t)**2+(w[2]-a[2]*t)**2)-mix(c[6],c[7],t),t]};
+  for(const G of[g,clawG]){const P=G.attributes.position,W=new Float32Array(P.count*4),H=new Float32Array(P.count);
+   for(let i=0;i<P.count;i++){const p=[P.getX(i),P.getY(i),P.getZ(i)];if(G===clawG){const n=i/(P.count/5)|0;n>3?H[i]=1:W[i*4+n]=1;continue}let sum=0,best=9,part=0;const k=[];
+    for(let f=0;f<4;f++){let d=9,on=0;for(let j=0;j<4;j++){const[e,t]=seg(p,caps[f*7+j]);if(e<d){d=e;on=j==0?0:j==1?smooth(0,.7,t):1}}const w=1/(Math.max(0,d)+.006)**3;k.push(w);sum+=w;part+=w*on;best=Math.min(best,d)}
+    let td=9,to=0;for(let j=0;j<3;j++){const[e,t]=seg(p,caps[31+j]);if(e<td){td=e;to=j?1:smooth(.35,1,t)}}
+    const pd=Math.min(seg(p,caps[28])[0],seg(p,caps[29])[0],seg(p,caps[30])[0]);
+    if(td<best&&td<pd+.02)H[i]=to;else for(let f=0;f<4;f++)W[i*4+f]=k[f]/sum*(part/sum)}
+   G.setAttribute('aW',new T3.BufferAttribute(W,4));G.setAttribute('aH',new T3.BufferAttribute(H,1))}}
+ const clawM=()=>std({color:C(0x120c08),roughness:.18,envMapIntensity:1.4});
+ for(const s of[-1,1]){const w=new T3.Group(),h=new T3.Group();w.scale.x=s;arms.add(w);h.applyMatrix4(gripM);h.q0=h.quaternion.clone();w.add(h);const u=LIFT[hands.length];add(g,bends(hide({roughness:.32}),u,'skin'),0,0,0,h,{cast:1});add(clawG,bends(clawM(),u,'claw'),0,0,0,h,{cast:1});h.p0=h.position.clone();hands.push(h)}}
 
 // ---------- particles
 const NS=700,sp=new Float32Array(NS*3),sc=new Float32Array(NS*3),ss=new Float32Array(NS),sv=new Float32Array(NS*4);let si=0;
@@ -500,7 +515,7 @@ let W=1,H=1,q='high',frameMs=16,lastNow=0,slowFor=0,time=0,play=0,wantPlay=0,tit
 const ptr=new T3.Vector2(),look=new T3.Vector2(),shC=new T3.Vector2(.5,.5),flash=new T3.Vector4();let flashA=0;
 const onPtr=e=>{ptr.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2)};addEventListener('pointermove',onPtr,{passive:true});
 const st={get info(){return{fps:Math.round(1000/frameMs),quality:q}}};
-const gripA=[0,0],qa=new Q4(),xA=new V3(1,0,0),va=new V3(),vb=new V3(),qv=new V3(),cp=new V3(),cl=new V3();
+let glance=0;const gripA=[0,0],qa=new Q4(),xA=new V3(1,0,0),va=new V3(),vb=new V3(),qv=new V3(),cp=new V3(),cl=new V3();
 function sizeAll(){const d=Math.min(window.devicePixelRatio||1,Q[q].dpr),w=Math.max(2,Math.round(W*d)),h=Math.max(2,Math.round(H*d));R.setPixelRatio(1);R.setSize(w,h,false);
  rtS.setSize(w,h);rtL.setSize(w,h);const w2=w>>1||1,h2=h>>1||1;rtA.setSize(w2,h2);rtA2.setSize(w2,h2);rtM.setSize(w2,h2);rtRay.setSize(w>>2||1,h>>2||1);B.forEach((b,i)=>b.setSize(Math.max(1,w>>(i+1)),Math.max(1,h>>(i+1))));
  mAO.uniforms.px.value.set(1/w2,1/h2);mPre.uniforms.px.value.set(.75/w,.75/h);mFX.uniforms.px.value.set(1/w,1/h);cu.asp.value=w/h;sparkM.uniforms.uPx.value=bub.material.uniforms.uPx.value=h*1.1;setCam()}
@@ -546,6 +561,22 @@ st.title=b=>{b=!!b;if(titleOn===b&&wantPlay==(b?0:1))return;titleOn=b;wantPlay=b
 st.finale=p=>{phase=p|0;phT=0;const v=phase!==4;[rig,cap,floor,back,left,right].forEach(o=>o.visible=v);jellies.forEach(j=>j.visible=v);shafts.forEach(j=>j.visible=v);props.forEach((g,i)=>g.visible=v&&TH===THEMES[i]);
  if(phase==1){shock(1);shake=.3;st.mood('shock',9);eyeT=0;botOn=false;riseT=1;bubK=2;doFlash(0x9ffff0,.8)}if(phase==2){shake=.12;st.mood('shock',60)}if(phase==3){shake=.2}
  if(phase==0){uFin.value=0;dive=0;eyeT=0;cu.blood.value=0;rig.position.y=WY;st.mood('idle')}};
+// ---------- what his hands do while he waits. f: how far finger i is up at time t (4 is the thumb), palm: how far the hand leans off the rail
+const hump=u=>u>0&&u<1?Math.sin(u*PI)**1.5:0,plate2=(t,d,e=.35)=>smooth(0,e,t)*smooth(d,d-e,t);
+const FID={
+ drum:{d:1.9,f(t,i){if(i>3)return 0;const o=[.27,.18,.09,0][i];let v=0;for(let r=0;r<3;r++)v=Math.max(v,hump((t-o-r*.5)/.30));return v*.62}},
+ tap:{d:1.5,f:(t,i)=>i?i>3?0:hump(t/1.5)*.08:Math.max(hump(t/.28),hump((t-.46)/.28),hump((t-.92)/.28))*.72},
+ ripple:{d:2.8,two:1,f:(t,i)=>i>3?0:Math.max(0,Math.sin(t*5.2-i*.95))*.55*plate2(t,2.8)},
+ stretch:{d:2.8,two:1,palm:t=>hump(t/2.8)*.16,f:(t,i)=>hump((t-[.18,.12,.06,0,.25][i])/2.4)*[.92,.84,.88,1,.8][i]},
+ twiddle:{d:3.2,palm:t=>plate2(t,3.2,.5)*.38,f:(t,i)=>plate2(t,3.2,.45)*(i>3?.65+.25*Math.sin(t*9):.62+.42*Math.sin(t*9-i*1.25))},
+ slap:{d:1.1,palm:t=>Math.max(hump(t/.36),hump((t-.5)/.36))*.24,f:(t,i)=>Math.max(hump(t/.36),hump((t-.5)/.36))*(i>3?.4:.30)}};
+let fid=null,fidT=0,fidW=2.2,fidWas='';const palmK=[0,0],wr=new V3(.02,.40,-.34),wq=new V3(),qb=new Q4();
+function fidget(dt,M){
+ if(fid&&(fidT+=dt)>FID[fid.k].d+.15)fid=null;
+ if(M!=fidWas&&!fid&&!phase){if(M=='angry')fidW=0;if(M=='laugh')fidW=Math.min(fidW,.25)}fidWas=M;
+ if(!fid&&!phase&&(fidW-=dt)<=0){const r=Math.random(),k=M=='angry'?r<.6?'drum':'slap':M=='laugh'?'slap':r<.26?'drum':r<.44?'ripple':r<.60?'tap':r<.84?'twiddle':'stretch';fid={k,h:Math.random()*2|0};fidT=0;fidW=2.2+Math.random()*3.2}
+ for(let h=0;h<2;h++){const a=fid&&(FID[fid.k].two||fid.h==h)?FID[fid.k]:null,v=i=>(a?a.f(fidT,i):0)+(phase?0:i>3?.03:.035*(1+Math.sin(time*.9+i*1.3+h*2)));LIFT[h].uF.value.set(v(0),v(1),v(2),v(3));LIFT[h].uH.value=v(4);palmK[h]=a&&a.palm?a.palm(fidT):0}}
+st.fidget=(k,h=0,t=0)=>{fid={k,h};fidT=t;fidW=5};
 // ---------- frame
 st.update=(dt,g)=>{
  g=g||{};dt=clamp(dt||0,0,.1);{const want=phase?0:1;if(side1!=want){side1+=(want-side1)*Math.min(1,dt*2.5);if(Math.abs(want-side1)<.002)side1=want}}
@@ -574,13 +605,16 @@ st.update=(dt,g)=>{
  // the Captain
  if(moodT>0){moodT-=dt;if(moodT<=0)moodN='idle'}const M=moodN;if((blinkT-=dt)<0)blinkT=2+Math.random()*4;blink=damp(blink,blinkT<.12&&M!='shock'?1:0,40,dt);
  const L=M=='laugh'?[.10,-.12+Math.sin(time*13)*.06,Math.sin(time*6)*.06,.75+Math.sin(time*13)*.25]:M=='angry'?[.24,.12,rnd(.04),.62]:M=='shock'?[-.10,-.14,Math.sin(time*18)*.03,1]:M=='offer'?[.18,.08,.14,.22]:M=='talk'?[.06,.02,0,.35+.4*Math.abs(Math.sin(time*11)*Math.sin(time*5.3))]:[0,0,0,.42+.06*Math.sin(time*1.4)];
+ fidget(dt,M);const gl=M=='idle'&&!phase?1:0;{const n=time*.21,c=n-Math.floor(n);glance=damp(glance,gl*(c>.62&&c<.86?(Math.floor(n)%2?1:-1):0),3.2,dt)}L[2]+=glance*.10;
  lean=damp(lean,L[0],5,dt);headX=damp(headX,L[1],8,dt);headZ=damp(headZ,L[2]+Math.sin(time*.4)*.035,6,dt);openJ=damp(openJ,L[3],14,dt);
  look.x=damp(look.x,ptr.x,7,dt);look.y=damp(look.y,ptr.y-.35,7,dt);eyeU.uLook.value.copy(look);eyeU.uPup.value=damp(eyeU.uPup.value,M=='shock'?.13:M=='angry'?.2:.30,6,dt);const ek=(M=='angry'?1.5:1)*(1+frz*.4+duelK*.3);eyeU.uCol.value.setRGB(2.8*ek,(M=='angry'||duelK?.9:2.0)*ek,(M=='angry'?.15:.45)*ek);
  lids.forEach((l,i)=>l.children[0].rotation.x=mix(M=='shock'?-1.1:M=='angry'?.02:M=='laugh'?.16:M=='offer'?.05:-.14,1.05,blink));
- const br=Math.sin(time*1.3);head.position.set(look.x*.05,HY+br*.022,lean);head.rotation.set(headX+.10-look.y*.08,look.x*.24,headZ-look.x*.05);jawG.rotation.x=openJ*.40;jawG.position.y=JP[1]-openJ*.05;cap.position.y=-dive*4.2;body.position.y=br*.010;body.position.z=lean*.12;mouthM.color.copy(C(0xa01828,.5+openJ*.9));
+ const br=Math.sin(time*1.3);head.position.set(look.x*.05,HY+br*.022,lean);head.rotation.set(headX+.10-look.y*.08,look.x*.24+glance*.20,headZ-look.x*.05);jawG.rotation.x=openJ*.40;jawG.position.y=JP[1]-openJ*.05;cap.position.y=-dive*4.2;body.position.y=br*.016;body.rotation.z=Math.sin(time*.4)*.010+glance*.012;body.position.z=lean*.12;mouthM.color.copy(C(0xa01828,.5+openJ*.9));
  fins.forEach((f,i)=>{const s=i?1:-1;f.rotation.y=s*(.25+Math.sin(time*2.2+i)*.12+(M=='angry'?-.35:0));f.rotation.z=s*Math.sin(time*1.6)*.06});
- // a grip only ever rolls around the rail it holds
- hands.forEach((h,i)=>{gripA[i]=damp(gripA[i],M=='laugh'?Math.sin(time*13+i)*.07:M=='angry'?.10:M=='shock'?-.12:Math.sin(time*.9+i)*.02,10,dt);h.quaternion.copy(h.q0).multiply(qa.setFromAxisAngle(xA,gripA[i]))});
+ // a grip rolls around the rail it holds, and leans off it when the fingers play
+ hands.forEach((h,i)=>{gripA[i]=damp(gripA[i],M=='laugh'?Math.sin(time*13+i)*.07:M=='angry'?.10:M=='shock'?-.12:Math.sin(time*.9+i)*.02,10,dt);const b=palmK[i];qb.setFromAxisAngle(xA,-b);h.quaternion.copy(h.q0).multiply(qb).multiply(qa.setFromAxisAngle(xA,gripA[i]));
+  // a leaning palm turns about the wrist, so the sleeve never comes apart
+  h.position.copy(h.p0);if(b)h.position.add(wq.copy(wr).sub(va.copy(wr).applyQuaternion(qb)).applyQuaternion(h.q0))});
  lureK=damp(lureK,1,1.1,dt);const lk=lureK*(.86+.10*Math.sin(time*5.3)+.06*Math.sin(time*13.7))*(1+punch*.6)*(phase>=2?.1:1);lure.material.color.copy(C(duelK?0xff5030:frz>.5?0x70ffe8:0xffe9a0,.3+3.4*lk));lureH.material.uniforms.k.value=lk*1.0;lureH.material.uniforms.col.value.copy(C(duelK?0xff4020:frz>.5?0x40ffe0:0xffc860));lureH.quaternion.copy(head.quaternion).invert().multiply(cam.quaternion);lureL.intensity=2.0*lk;lureL.color.copy(lureH.material.uniforms.col.value);hideU.uLure.value.copy(lureL.color).multiplyScalar(lk);
  // finale: he sinks away from the light, and the light is not the sun
  if(phase){uFin.value=damp(uFin.value,[0,.45,1.45,3.0,3.5][phase],phase==3?.55:.8,dt);if(phase==1)shake=Math.max(shake,.035);if(phase==2){dive=damp(dive,1,.55,dt);rig.position.y=WY-dive*4.2}if(phase==3)shake=Math.max(shake,.02+uFin.value*.012)}

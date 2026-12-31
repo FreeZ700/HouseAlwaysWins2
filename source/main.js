@@ -22,10 +22,10 @@ const opened=o=>{if(o.bottles>0||o.drunk.length)o.seen.opened=1;return o};
 function load(){
  s=extra(D.newRun(1,[]));
  try{const d=JSON.parse(localStorage.getItem(SAVE));
-  if(d&&d.s&&Array.isArray(d.s.wheel)&&d.s.wheel.length===N&&d.s.wheel.every(w=>w&&D.WD[w.t])){const b=D.newRun(d.s.voyage||1,d.s.relics||[]),L={...b.L};for(const u of D.UPGRADES)L[u.k]=clamp(d.s.L&&d.s.L[u.k]|0,0,u.max);for(const k in b)if(typeof b[k]=='number'&&!Number.isFinite(d.s[k]))delete d.s[k];s=opened(extra({...b,...d.s,L}));s.jobs=D.goodJobs(s,s.jobs);if(!Array.isArray(s.last))s.last=[];fresh=false;return d.at||0}
+  if(d&&d.s&&Array.isArray(d.s.wheel)&&d.s.wheel.length===N&&d.s.wheel.every(w=>w&&D.WD[w.t])){const b=D.newRun(d.s.voyage||1,d.s.relics||[]),L={...b.L};for(const u of D.UPGRADES)L[u.k]=clamp(d.s.L&&d.s.L[u.k]|0,0,u.max);for(const k in b)if(typeof b[k]=='number'&&!Number.isFinite(d.s[k]))delete d.s[k];s=opened(extra({...b,...d.s,L}));s.jobs=D.goodJobs(s,s.jobs);if(!Array.isArray(s.last))s.last=[];if(!s.seen.v34){for(const[k,g]of[['ring','ring'],['crew','crew'],['hand2','hand2'],['glow2','glow2']])if(s.L[k])s.seen['g_'+g]=1;if(s.storms||s.seen.g_storm)s.seen.g_storm=1;if(P.total)s.seen.l_pearl=1}fresh=false;return d.at||0}
  }catch(e){}
  return 0}
-function save(){if(noSave||fresh&&!s.spins)return;try{localStorage.setItem(SAVE,JSON.stringify({s,at:Date.now()}))}catch(e){}}
+function save(){if(noSave||fresh&&!s.spins)return;s.seen.v34=1;try{localStorage.setItem(SAVE,JSON.stringify({s,at:Date.now()}))}catch(e){}}
 const savedAt=load();
 // a save from before the Kraken: she pays for bells and deeds already done
 if(!fresh&&!P.total){P.deeds=[...s.ach];owed=s.ach.length+(s.voyage-1)*17+D.PEARLS.slice(0,s.bells).reduce((a,b)=>a+b,0);P.pearls+=owed;P.total+=owed;if(owed)saveP()}
@@ -64,7 +64,7 @@ const topIdx=()=>mod(Math.round(-ang/SEG),N),ringIdx=()=>mod(Math.round(-rang/(T
 let pri=0,priT=0;
 function banner(t,sub='',p=1,cls=''){const now=performance.now();if(now<priT&&p<pri)return;pri=p;priT=now+(p>1?950:350);document.querySelectorAll('.banner').forEach(b=>b.remove());const d=document.createElement('div');d.className='banner '+cls;const b=document.createElement('b'),m=document.createElement('small');b.textContent=t;m.textContent=sub;d.append(b);if(sub)d.append(m);body.append(d);const ms=p>4&&sub.length>18?2600:1350;d.style.animationDuration=ms+'ms';setTimeout(()=>d.remove(),ms)}
 function flash(c,a=.4){if(opt.calm)return;const f=$('flash');f.style.background=c;f.animate([{opacity:a},{opacity:0}],{duration:420,easing:'ease-out'})}
-const haulTxt=v=>small()&&v>=1e4?short(v):fmt(v);
+const haulTxt=v=>small()&&v>=1e3?short(v):fmt(v);
 function toast(t,sub=''){const box=$('toasts');while(box.children.length>(small()?1:3))box.firstChild.remove();const d=document.createElement('div');d.textContent=t;if(sub){const m=document.createElement('small');m.textContent=sub;d.append(m)}box.append(d);setTimeout(()=>d.remove(),4200)}
 let popN=0;
 function pop(t,c,big=1,p=stage.pointerScreen()){if(document.querySelectorAll('.pop').length>9)return;const d=document.createElement('div');d.className='pop';d.textContent=t;d.style.color=c;body.append(d);const w=d.offsetWidth/2,room=innerWidth-(small()?0:parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--side'))||0);big=Math.min(big,room/2/w*.94);const half=w*Math.max(1,big)+8,x=Math.max(half,Math.min(room-half,p.x+[0,-60,60,-30,30][popN++%5])),y=p.y+20;d.animate([{transform:`translate(${x-w}px,${y}px) scale(.5)`,opacity:0},{transform:`translate(${x-w}px,${y-22}px) scale(${1.18*big})`,opacity:1,offset:.16},{transform:`translate(${x-w}px,${y-40}px) scale(${big})`,opacity:1,offset:.65},{transform:`translate(${x-w}px,${y-96}px) scale(${.9*big})`,opacity:0}],{duration:1250,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>d.remove()}
@@ -82,7 +82,7 @@ const baseScene=()=>setScene(duel?'defy':storm?'frenzy':'play');
 function step(a,b){const x=a.split(' '),y=b.split(' ');if(x[0]==y[0]){let i=0;while(i<x.length&&i<y.length-1&&x[i]==y[i])i++;return[a,y.slice(i).join(' ')]}let j=0;while(x.length-j>1&&y.length-j>1&&x[x.length-1-j]==y[y.length-1-j])j++;return[x.slice(0,x.length-j).join(' '),b]}
 const obj=k=>ART.obj?ART.obj(k):ART.icon({help:'compass',kraken:'kraken'}[k]||k);
 document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=ART.icon(e.dataset.ic));
-$('crest').innerHTML=ART.captain('18 6 176 176');$('coach').querySelector('.face').innerHTML=ART.captain('18 6 176 176');$('stormbar').firstChild.innerHTML=ART.icon('storm');$('gulpbar').firstChild.innerHTML=ART.icon('gulper');$('bottle').children[1].innerHTML=ART.icon('msg');$('plock').innerHTML=ART.icon('lock');
+$('crest').innerHTML=ART.captain('18 6 176 176');$('coach').querySelector('.face').innerHTML=ART.captain('18 6 176 176');$('stormbar').firstChild.innerHTML=ART.icon('storm');$('gulpbar').firstChild.innerHTML=ART.icon('gulper');$('bottle').children[1].innerHTML=ART.icon('msg');
 D.UPGRADES.forEach(u=>{const b=u.el=document.createElement('button');b.onclick=e=>{buy(u,e.shiftKey);b.blur()};b.onpointerenter=()=>{if(!b.disabled)sfx.hover()};$('list').append(b)});
 for(let i=0;i<D.BELLS;i++)$('bells').insertAdjacentHTML('beforeend',`<span>${ART.icon('bell')}</span>`);
 function buy(u,many){
@@ -90,7 +90,7 @@ function buy(u,many){
  do{s.money-=D.price(s,u);s.L[u.k]++}while(many&&D.canBuy(s,u));
  s.money=Math.max(0,s.money);const max=s.L[u.k]>=u.max;max?sfx.sold():sfx.buy();
  u.el.classList.remove('bought');void u.el.offsetWidth;u.el.classList.add('bought');
- if(u.k=='crew')auto=true;
+ if(u.k=='crew')auto=true;if(GUIDES[u.k=='baro'?'storm':u.k]&&s.L[u.k]==1)wait=Math.max(wait,.8);
  line('buy','laugh',false);syncStage();ui();save()}
 let relicKey='',hexIc='';
 const setBtn=(b,h,ready,p,dis)=>{if(b.h!==h)b.innerHTML=b.h=h;b.classList.toggle('ready',ready);b.style.setProperty('--p',clamp(p,0,1).toFixed(3));if(b.disabled!==dis)b.disabled=dis};
@@ -107,7 +107,8 @@ function ui(){
  [...$('bells').children].forEach((e,i)=>{e.classList.toggle('on',i<s.bells);e.classList.toggle('next',i==s.bells)});pearlUi();
  $('belltower').title=`${s.bells} of 7 bells rung. Each one adds 5% to all winnings.`;$('foot').textContent=s.bells?`${7-s.bells} more bell${s.bells<6?'s':''} to raise the ship`:'Ring all 7 bells to raise the ship';
  $('circle').textContent=(s.voyage>1?`Voyage ${s.voyage}: `:'')+D.voyageName(s.voyage);
- {const lk=!s.L.baro,sb=$('stormbar');if(sb.classList.contains('locked')&&!lk&&on){sb.classList.add('unlock');setTimeout(()=>sb.classList.remove('unlock'),1600)}sb.classList.toggle('locked',lk);sb.tip={ic:'storm',name:'The Maelstrom',text:lk?'Locked. The Barometer opens it, in the Locker after bell 2.':'Good spins fill it. When it is full, a Maelstrom starts.'};if(lk){fill($('sfill'),.55);$('stext').textContent='Maelstrom';sb.classList.remove('full')}}
+ // the Maelstrom's gauge is not there at all until the Barometer is bought. Then it rises into place
+ {const sb=$('stormbar'),lk=!s.L.baro;if(sb.hidden!==lk){sb.hidden=lk;if(!lk&&on){sb.classList.add('unlock');setTimeout(()=>sb.classList.remove('unlock'),1800)}}if(!sb.tip)sb.tip={ic:'storm',name:'The Maelstrom',text:'Good spins fill it. When it is full, a Maelstrom starts.'}}
  gauges();jobsUi();
  if(s.L.baro){const v=clamp(s.storm/D.stormNeed(s),0,1);fill($('sfill'),storm?1-Math.max(0,storm.t)/storm.L:v);$('stext').textContent=storm?'Maelstrom!':'Maelstrom';$('stormbar').classList.toggle('full',v>=1)}
  $('auto').hidden=$('bankat').hidden=!s.L.crew;$('auto').textContent='Crew: '+(auto?'on':'off');$('bankat').textContent=opt.bankAt?`Bank at ${opt.bankAt}`:'Bank wisely';
@@ -142,7 +143,7 @@ function gauges(){const g=$('gulpbar'),h=$('hexbar'),set=(e,v,t)=>{fill(e.lastCh
   h.tip=c?{ic,name:c.name,text:q.text+'.',small:`${c.left} spin${c.left>1?'s':''} left, then the sea pays you`}:{ic,name:'Curse of the deep',text:'It fills with every spin. When it is full, you turn over one of three curses. Outlast it and the sea pays you '+D.HEXPAY+' spins of pay.',small:left?`${left} more spin${left>1?'s':''}`:'Any moment now'}}}
 // ---- tasks: three slips under the gauges. Folded, only their medallions show
 let jobKey='';const pl=n=>`${n} pearl${n>1?'s':''}`;
-function jobsUi(){const b=$('jobs'),L=$('joblist'),lk=!s.L.tasks;if(b.hidden!==lk)b.hidden=lk;if(lk)return;const open=opt.jobs==null?innerHeight>880&&innerWidth>1000:opt.jobs;b.classList.toggle('open',open);$('jobhead').setAttribute('aria-expanded',open);
+function jobsUi(){const b=$('jobs'),L=$('joblist'),lk=!s.L.tasks;if(b.hidden!==lk)b.hidden=lk;if(lk)return;const open=innerHeight>620&&(opt.jobs==null?innerHeight>880&&innerWidth>1000:opt.jobs);b.classList.toggle('open',open);$('jobhead').setAttribute('aria-expanded',open);
  const key=s.jobs.map(j=>j.id+j.from).join();if(key!==jobKey){const old=jobKey.split(',');jobKey=key;L.replaceChildren(...s.jobs.map(j=>{const o=D.jobOf(j),e=document.createElement('div');e.className='job'+(o.big?' big':'')+(old.includes(j.id+j.from)?'':' new');e.dataset.tip='';e.tabIndex=0;e.innerHTML=`<i><span>${ART.icon(o.ic)}</span></i><b>${o.t(j.n)}</b><u></u><em>${j.pay}${pearlIc()}</em>`;return e}))}
  s.jobs.forEach((j,i)=>{const e=L.children[i],o=D.jobOf(j),v=D.jobAt(s,j);e.style.setProperty('--p',(v/j.n).toFixed(3));const t=v+' of '+j.n;if(e.t!==t){e.t=t;e.children[2].textContent=t;e.setAttribute('aria-label',`${o.t(j.n)}: ${t}. Pays ${pl(j.pay)}`);e.tip={ic:o.ic,name:o.t(j.n),text:`${t} done.`,small:`Pays ${pl(j.pay)}, then a new task takes its place`}}})}
 function doTasks(){if(!s.L.tasks)return;const n=s.jobs.length,done=D.doJobs(s);for(const j of done){banner('Task done',D.jobOf(j).t(j.n),3,'sea');gainPearls(j.pay,'Task done: '+D.jobOf(j).t(j.n));sfx.achievement()}if(done.length||n!=s.jobs.length){jobsUi();if(done.length){achieve();save()}}}
@@ -160,8 +161,7 @@ function setTheme(){stage.setVoyage(s.voyage);body.dataset.v=Math.min(6,s.voyage
 // ---------- pearls and the Kraken
 let pearlN='';const pearlIc=()=>ART.icon('pearlcoin')||ART.icon('pearl');
 function pearlUi(){const n=P.pearls,can=D.GIFTS.some(g=>!P.got.includes(g.id)&&D.giftOpen(P.got,g.id)&&g.cost<=n);const back=!!s&&!s.won&&s.lost.some(x=>x.n>=D.LOSTREADY&&D.lostPrice(x)<=n),key=[n,can,back].join();if(pearlN===key)return;pearlN=key;$('pearls').innerHTML=pearlIc()+'<b>'+n+'</b>';for(const id of['krakbtn','tkrak','endkrak']){$(id).querySelector('.cnt').innerHTML=n?pearlIc()+n:'';$(id).classList.toggle('new',can||back&&id!='endkrak')}}
-function gainPearls(n,why){if(!(n>0))return;P.pearls+=n;P.total+=n;saveP();pearlUi();const e=$('pearls');e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump');if(why)toast(`+${n} pearl${n>1?'s':''}`,why);sfx.coins(2);
- teach('pearl',PEARLS)}
+function gainPearls(n,why){if(!(n>0))return;P.pearls+=n;P.total+=n;saveP();pearlUi();const e=$('pearls');e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump');if(why)toast(`+${n} pearl${n>1?'s':''}`,why);sfx.coins(2);}
 const PEARLS={head:'Pearls for the Kraken',text:'Something bigger lives below us, and she likes <b>pearls</b>. Every bell you ring pays some. So does every new <b>deed</b>, every <b>task</b>, a <b>clean sweep</b> of a Maelstrom, and a chain of 8 or more lost to the kraken. Trade them to her for gifts you keep on every voyage.',at:()=>$('krakbtn'),stop:1};
 function buyGift(id){const g=D.GIFTS.find(x=>x.id==id);if(!g||P.got.includes(id)||!D.giftOpen(P.got,id)||P.pearls<g.cost)return false;P.pearls-=g.cost;P.got.push(id);D.setGifts(P.got);saveP();if(fresh||!s.spins&&!s.bells&&s.voyage==1){s=extra(Object.assign(D.newRun(1,[]),{seen:s.seen}))}
  pearlUi();syncStage();ui();return true}
@@ -345,6 +345,10 @@ function duelEnd(win){
 const HEX=Object.fromEntries(Object.entries({silver:['#1c4256','#3a7a92'],gold:['#5a3a08','#d89a24'],pearl:['#241c3a','#6a5a9a'],coral:['#4a0c1c','#b84048'],jelly:['#3a1048','#a04aa8'],rum:['#0c3a30','#1f8a66'],hook:['#1c2c34','#54727e'],shell:['#4a1a40','#b8589a'],lantern:['#5a2a04','#c86a14'],chest:['#3a2008','#8a5a24'],compass:['#0c2c44','#2468a0'],siren:['#04403c','#12968a'],mirror:['#1c3a4a','#5a94a8'],bell:['#4a3404','#b08a20'],keg:['#3a1408','#9a441a'],figure:['#2c3a10','#7a9a30'],crab:['#4a1c08','#c8602e'],nautilus:['#3a1c04','#d8963a'],crown:['#4a0c3a','#a02878'],trident:['#032a4a','#2aa0e8'],galleon:['#0a3a30','#4ad8b0'],heart:['#4a0410','#b02a3a'],sun:['#1a0626','#6a2a8a'],egg:['#3a0a2a','#8a4a90'],urchin:['#1c1230','#5a4a86'],starfish:['#4a1c08','#b8642e'],turtle:['#0c3020','#3a7a4a'],sponge:['#4a3a08','#a8862a'],eel:['#04303a','#1a8a9a'],dice:['#3a3020','#8a7a5a'],sand:['#4a300a','#a87a3a'],cannon:['#1c2024','#5a646c'],map:['#3a2410','#94703a'],angler:['#041c30','#1c5a80'],whale:['#1c3448','#6a94ac'],king:['#3a1a04','#b0701a'],wave9:['#04284a','#1c78b8'],serpent:['#043a30','#1c9a78'],moon:['#1a2a5a','#5a78c0'],anemone:['#4a1030','#c04a80'],gull:['#1c3a4a','#6a9ab0'],kelp:['#0c3018','#3a7a34'],puffer:['#4a3404','#b08a2a'],mpurse:['#2a1a0c','#6a4a2a'],seahorse:['#4a2404','#c07a2a'],sword:['#0a2440','#2a6498'],drum:['#4a0c10','#a0302a'],manta:['#0a1c38','#30508a'],light:['#0c2c3c','#2f7f94'],octo:['#4a1a04','#c0582a'],astro:['#0c3438','#2a7a78'],comb:['#04403c','#1a9a88'],roger:['#14101c','#4a3c5c'],hydra:['#0a3010','#3a9a3a'],jones:['#041c2c','#1a6a8a'],blood:['#2a0208','#a01420']}));
 function card(name,id,i,lines,cols){const b=document.createElement('button');b.className='card rich';b.style.setProperty('--i',i);if(cols){b.style.setProperty('--c1',cols[0]);b.style.setProperty('--c2',cols[1])}const inn=document.createElement('div');inn.className='in';const f=document.createElement('div');f.className='f';f.innerHTML=`<span class="art">${ART.icon(id)}</span>`;const h=document.createElement('h3');h.textContent=name;f.append(h);for(const[c,t]of lines)if(t){const p=document.createElement('p');p.className=c;p.textContent=t;f.append(p)}inn.append(f);b.append(inn);
  b.onpointermove=e=>{const r=b.getBoundingClientRect();b.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*22+'deg');b.style.setProperty('--rx',-((e.clientY-r.top)/r.height-.5)*16+'deg')};b.onpointerleave=()=>{b.style.setProperty('--rx','0deg');b.style.setProperty('--ry','0deg')};b.onpointerenter=()=>sfx.hover();return b}
+// an offer from a bottle: a letter on two rods, under a porthole that stands off the page
+function letter(name,id,i,kind,lines,dur,cols){const b=document.createElement('button');b.className='dk';b.dataset.kind=kind||'';b.style.setProperty('--i',i);if(cols){b.style.setProperty('--c1',cols[0]);b.style.setProperty('--c2',cols[1])}
+ b.innerHTML=`<span class="dkin"><span class="dkhole"><span class="dkglass">${ART.icon(id)}</span></span><span class="dkpaper"><h3></h3>${lines.filter(l=>l[1]).map(l=>`<p class="${l[0]}"></p>`).join('')}</span><span class="dkband"></span></span>`;b.querySelector('h3').textContent=name;[...b.querySelectorAll('p')].forEach((p,n)=>p.textContent=lines.filter(l=>l[1])[n][1]);b.querySelector('.dkband').textContent=dur;return tilt(b)}
+const tilt=b=>{b.onpointermove=e=>{if(e.pointerType=='touch')return;const r=b.getBoundingClientRect();b.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*22+'deg');b.style.setProperty('--rx',-((e.clientY-r.top)/r.height-.5)*16+'deg')};b.onpointerleave=()=>{b.style.setProperty('--rx','0deg');b.style.setProperty('--ry','0deg')};b.onpointerenter=()=>sfx.hover();return b};
 function openDredge(){
  if(!live()||spin||storm||duel||placing)return;if(s.net){return showDraft(s.net)}
  if(s.money<D.dredgePrice(s)){sfx.denied();line('broke','laugh',false);return}
@@ -380,30 +384,28 @@ function openModal(id){modal=id;$(id).scrollTop=0;held=false;tipHide();peek(fals
 // screens that open by themselves take no key press or tap for the first half second
 const POPS=/^(hex|trade|hard|guide)scr$/;let popAt=0;const early=()=>performance.now()-popAt<500;
 function closeModal(){if(!modal)return;infoHide();if(modal=='krakscr')krak.stop();$(modal).classList.remove('show');$('deednote').hidden=true;modal=null;if(document.activeElement)document.activeElement.blur();if(on&&!cine)baseScene()}
+let bottleQ=false;
 function openBottle(){
+ // tapped while the wheel still turns (the crew never rests): it opens as soon as the wheel stands still
+ if(spin&&live()&&!storm&&!duel&&!placing&&D.bottleDue(s)){bottleQ=true;$('bottle').classList.add('held');sfx.click();return}bottleQ=false;$('bottle').classList.remove('held');
  if(!live()||spin||storm||duel||placing||!D.bottleDue(s))return;const b=D.drawBottle(s,Math.random);s.bottles++;s.sinceBottle=0;body.classList.remove('shopopen');
  s.seen.opened=1;s.met[b.id]=1;
  $('bottleart').innerHTML=BOTTLEART(b.kind,b.id);$('dealtitle').textContent=b.name;$('dealtext').textContent=b.text;$('dealscr').dataset.kind=b.kind||'';
  const TONE={gold:['#5a3a08','#e0a02c'],sea:['#04343c','#1fa898'],red:['#4a0a18','#c83a40']};
- $('dealcards').replaceChildren(...[b.a,b.b].filter(Boolean).map(([t,d,f,o],i)=>{const pay=f(JSON.parse(JSON.stringify(s)),()=>.4).g,e=card(t,o.i,i,[[b.kind=='curse'?'meh':'good',d],['worth',pay?'Worth '+short(pay):''],['bad',o.bad||''],['dur',o.dur]],TONE[o.c]);
+ $('dealcards').replaceChildren(...[b.a,b.b].filter(Boolean).map(([t,d,f,o],i)=>{const pay=f(JSON.parse(JSON.stringify(s)),()=>.4).g,e=letter(t,o.i,i,b.kind,[[b.kind=='curse'?'meh':'good',d],['worth',pay?'Worth '+short(pay):''],['bad',o.bad||'']],o.dur,TONE[o.c]);
   e.onclick=()=>{if(modal!='dealscr')return;const r=f(s,Math.random),o=typeof r=='string'?{t:r}:r;s.money=Math.max(0,s.money);closeModal();b.kind=='curse'?sfx.dud():b.kind=='grand'?sfx.jackpot():sfx.set(false);if(o.g)sfx.coins(12);if(b.kind=='grand'){stage.fx('big',1);stage.fx('rain',1)}else stage.fx(o.g?'bank':'flash',.4,0x40e0d0);banner(b.name,o.t+(o.g?' +'+fmt(o.g):''),5,b.kind=='curse'?'bad':'sea');s.wheel.forEach(w=>caught(w,true));achieve();syncStage();ui();save()};setTimeout(()=>sfx.draw(i),i*140);return e}));
  b.kind=='curse'?sfx.bite():sfx.bottle();stage.showBottle(false);setScene('deal');openModal('dealscr');ui()}
 
 // ---------- curses, trades and the colder water. They open by themselves when the wheel stands still
 function popup(){if(s.ret){startPlacing(s.ret);return true}if(D.hard(s)&&!s.seen.hard){openHard();return true}
- for(const[k,on]of[['gulper',s.gulp>0],['lost',s.lost.length],['trade',s.trades],['tasks',s.L.tasks],['hex',D.hexOpen(s)]])if(on&&!s.seen['g_'+k]){openGuide(k);return true}
+ for(const[k,on]of[['storm',s.L.baro],['tasks',s.L.tasks],['ring',s.L.ring],['crew',s.L.crew],['hand2',s.L.hand2],['glow2',s.L.glow2],['gulper',s.gulp>0],['lost',s.lost.length],['trade',s.trades],['hex',D.hexOpen(s)],['favour',!tutOn()&&P.total>0&&!s.seen.l_pearl],['bottle',!tutOn()&&!s.seen.opened&&D.bottleDue(s)]])if(on&&!s.seen['g_'+k]){openGuide(k);return true}
  if(s.trades){openTrade();return true}if(D.hexDue(s)){openHex();return true}return false}
-// ---- a page of its own for everything new, once: a moving picture and three short steps
-const GUIDES={
- storm:['gsea','The sea takes the wheel','Maelstrom','strike',[['wheel','It turns by itself','You cannot stop it. Watch the pointer at the top.'],['trident','Strike the lit wedges','KEY as a lit wedge passes the pointer. Each one pays double.'],['shark','Do not miss','Teeth and empty wedges freeze you for a second and a half.']],'Into the storm'],
- hex:['gink','You woke something','Curses','hexes',[['hex','The gauge fills','A little with every spin. You cannot stop that either.'],['h_leak','Turn one over','Three cards, face down. The one you turn holds for a few spins.'],['gold','Outlast it','When it lifts, the sea pays you '+D.HEXPAY+' spins of pay.'],],'I am listening'],
- trade:['gwood','Davy Jones calls','Trades','trade',[['purse','He gives','Every contract has something good in it.'],['danger','He takes','And something bad. You get both, or you walk away.'],['bell','Until the next bell','Ring one more bell and the deal is over.']],'Show me'],
- tasks:['gsea','Nailed to the mast','The Task Board','tasks',[['tasks','Three at a time','They hang on the left, under your gauges.'],['chain','Just play','Spins, banks and catches count by themselves.'],['pearlcoin','Paid in pearls','Finish one, get pearls, and a new task takes its place.']],'To work'],
- gulper:['gmoss','The sharks have changed','Gulpers','gulp',[['gulper','They are hungry','For '+D.GULP+' spins every shark is a gulper.'],['danger','They eat wedges','Land on one and it swallows a wedge off your wheel.'],['shark','Then they turn back','One meal is enough. Or wait them out.']],'I will be careful'],
- lost:['gink','It is not gone yet','Swallowed wedges','lost',[['kraken','The Kraken has it','Whatever a gulper eats ends up with her.'],['pearlcoin','Buy it back','After '+D.LOSTREADY+' spins she sells it for pearls. Open the Kraken to see.'],['hourglass','Do not wait too long','After '+D.LOSTGONE+' spins she keeps it for good.']],'I will be back']};
-function openGuide(k){const[plate,tag,head,pic,steps,go]=GUIDES[k],g=$('guide');body.classList.remove('shopopen');g.style.setProperty('--g','var(--'+plate+')');g.dataset.k=k;g.querySelector('.gtag').textContent=tag;$('gh').textContent=head;g.querySelector('.gpic').innerHTML=HOWART(pic);
- g.querySelector('ol').innerHTML=steps.map(([ic,h,t],i)=>`<li style="--i:${i}"><i>${ART.icon(ic)}</i><b>${h}</b><span>${t.replace('KEY',tap()?'Tap <em>Strike</em>':'Press <kbd>Space</kbd>')}</span></li>`).join('');
- $('guideok').textContent=go;$('guideok').onclick=()=>{if(modal!='guidescr'||performance.now()-popAt<700)return;s.seen['g_'+k]=1;sfx.click();closeModal();save()};sfx.groan();sfx.page(0);setScene('deal');openModal('guidescr')}
+// ---- a page of its own for everything new, once (see guides.js)
+function openGuide(k){const[look,icon,tag,head,steps,go,what]=GUIDES[k],scr=$('guidescr');body.classList.remove('shopopen');scr.dataset.c=look;$('guide').querySelector('.gmed span').innerHTML=ART.icon(icon);$('guide').querySelector('.gtag').textContent=tag;$('gh').textContent=head;
+ const key=(t)=>t.replace('KEYE',tap()?'Tap it':'Press <kbd>E</kbd>').replace('KEY',tap()?'Tap <em>Strike</em>':'Press <kbd>Space</kbd>');
+ $('guide').querySelector('ol').innerHTML=steps.map(([h,t],i)=>`<li style="--i:${i}"><div class="gin"><div class="gwin">${GUIDEART(k,i)}</div><i class="gnum">${i+1}</i><b>${h}</b><p>${key(t)}</p></div></li>`).join('');
+ $('guideok').textContent=go;$('guideok').onclick=()=>{if(modal!='guidescr'||performance.now()-popAt<700)return;s.seen['g_'+k]=1;sfx.click();closeModal();$('guide').querySelector('ol').innerHTML='';ui();save();const e=what&&$(what);if(e){e.classList.add('woke');setTimeout(()=>e.classList.remove('woke'),3300)}};sfx.groan();sfx.bell(2);setScene('deal');openModal('guidescr')}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.bagain');if(b&&modal=='ledscr'&&on){sfx.click();closeModal();openGuide(b.dataset.g)}});
 function openHex(){
  body.classList.remove('shopopen');const hs=D.drawHexes(s),box=$('hexcards'),scr=$('hexscr');let took=null;scr.classList.remove('took');$('hextitle').textContent='The deep wants its due';$('hextext').textContent=pick(D.LINES.hex);$('hexok').hidden=$('hexre').hidden=true;let gone=0;const cost=D.hexCost(s);
  const out=()=>{if(gone||modal!='hexscr'||!took)return;closeModal();banner(took.name,took.text,5,'ink');stage.fx('flash',.3,0x8040d0);showGlow();ui();save()};
@@ -593,6 +595,7 @@ function tick(dt){
   if(!spin&&!storm&&!duel&&!placing&&!drag){
    if(toMael>0&&(toMael-=dt)<=0&&D.stormReady(s)){if(s.seen.g_storm)startStorm();else{toMael=.5;openGuide('storm')}}
    else if(toMael<=0&&wait<=0&&popup());
+   else if(bottleQ&&toMael<=0)openBottle();
    else if(toMael<=0&&wait<=0){
     if(auto&&s.haul>0&&(opt.bankAt?s.chain>=opt.bankAt:!D.pressOn(s))){doBank();wait=.4}
     else if(auto||held&&heldT>.45||queued>0){queued=0;startSpin()}}}
@@ -616,6 +619,6 @@ stage.setQuality(opt.qual=='auto'?(innerWidth<760?'medium':'auto'):opt.qual);
 stage.setWheel(s.wheel);stage.setRise(s.won?0:s.bells/7,true);stage.title(true);resize();$('money').textContent=fmt(s.money);
 titleInfo();setTheme();
 if(!has3D)$('saveinfo').textContent='This browser cannot draw 3D, so the wheel is hidden. Rules and money still work.';
-if(/[?&]dev\b/.test(location.search))window.__haw={D,get s(){return s},set(f){f(s);syncStage();ui()},stage,step(n=60,d=1/60){for(let i=0;i<n;i++)tick(d)},get st(){return{on,cine,modal,spin,storm,duel,placing,auto,wait,ang,scene,top:topIdx()}},startSpin,dropAnchor,act,book,openLog,startPlacing,showDraft,doBank,ringBell,openDredge,openBottle,dev,tut,popup,openHex,openTrade,openGuide,doTasks,openHard,buyBack,startStorm,strike,finale,showEnd,placeAt,duelEnd,get sfx(){return sfx},get music(){return music},get bus(){return bus},get P(){return P},gainPearls,openKrak,teach,get lesson(){return lesson}};
+if(/[?&]dev\b/.test(location.search))window.__haw={D,get s(){return s},set(f){f(s);syncStage();ui()},stage,step(n=60,d=1/60){for(let i=0;i<n;i++)tick(d)},get st(){return{on,cine,modal,spin,storm,duel,placing,auto,wait,ang,scene,top:topIdx()}},startSpin,dropAnchor,act,book,openLog,startPlacing,showDraft,doBank,ringBell,openDredge,openBottle,dev,tut,popup,openHex,openTrade,openGuide,closeModal,GUIDES,doTasks,openHard,buyBack,startStorm,strike,finale,showEnd,placeAt,duelEnd,get sfx(){return sfx},get music(){return music},get bus(){return bus},get P(){return P},gainPearls,openKrak,teach,get lesson(){return lesson}};
 frame();
 })();

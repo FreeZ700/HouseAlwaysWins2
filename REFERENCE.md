@@ -1,4 +1,4 @@
-# House Always Wins II: everything in the game (v3.3)
+# House Always Wins II: everything in the game (v3.4)
 
 Generated from the game's own data. Money values are for voyage 1.
 
@@ -119,7 +119,7 @@ List: `UPGRADES`. "Opens" is how many bells you must have rung. Each level costs
 | **The Fog Horn** | `horn` | Bell 2 | 6 | $1,000 | $14K | ×1.7 | every 5th link pays ×1.5 | every 5th link pays ×4 |
 | **Salvage Rights** | `salvage` | Bell 1 | 5 | $190 | $1,600 | ×1.7 | after a bite, next landing pays ×2 | after a bite, next landing pays ×6 |
 | **The Barometer** | `baro` | Bell 2 | 1 | $880 | – | – | Maelstroms unlocked | – |
-| **The Task Board** | `tasks` | Bell 2 | 1 | $970 | – | – | three tasks at a time, paid in pearls | – |
+| **The Task Board** | `tasks` | Bell 3 | 1 | $6,300 | – | – | three tasks at a time, paid in pearls | – |
 | **Hungry Glow** | `glow` | Bell 2 | 6 | $1,100 | $17K | ×1.75 | glowing wedge pays ×4 | glowing wedge pays ×9 |
 | **Second Hand** | `hand2` | Bell 3 | 1 | $7,400 | – | – | a second pointer pays 60% | – |
 | **Ghost Crew** | `crew` | Bell 3 | 1 | $8,800 | – | – | they spin and bank for you [A] | – |
@@ -360,7 +360,7 @@ From voyage 2. Rules: `hard()`, `TURN`, `GULP`, `LOSTREADY`, `LOSTGONE`, `LOSTMA
 | 7 | 7 | 9 | 3 |
 
 ## 16. Tasks
-List: `JOBS`. Opens with The Task Board, sold after bell 2. Three tasks hang at a time and a finished one is replaced at once. They pay pearls. The big ones only appear after three finished tasks.
+List: `JOBS`. Opens with The Task Board, sold after bell 3. Three tasks hang at a time and a finished one is replaced at once. They pay pearls. The big ones only appear after three finished tasks.
 
 | id | Task | Amounts | Pearls |
 |---|---|---|---|

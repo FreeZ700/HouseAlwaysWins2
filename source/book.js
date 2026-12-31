@@ -54,8 +54,9 @@ function createBook({D,ART,get,fmt,short,clock,paint,sound,close}){
  const W=r=>D.WEDGES.filter(w=>w.r===r||r===1&&w.r===0),wl=(r,s)=>W(r).map(w=>wedge(w,s)),cnt=(l,f)=>`${l.filter(f).length} of ${l.length}`;
  const PRIZE=['Free cast','Free cast','Free cast, one more shark','Free cast with a legend','Free cast, one more shark','Free cast with a legend','The surface'];
  const tile=(i,v,t,f)=>`<div>${md(i,'',f)}<p><b>${v}</b><span>${t}</span></p></div>`;
- // [id, icon, tab, leather, blocks]
- const CATS=[
+ const again=k=>get().seen['g_'+k]?[`<button class="bagain" data-g="${k}">Show me how it works</button>`]:[];
+ // the parts of the log: [id, icon, name, leather, blocks]
+ const PARTS=[
  ['voyage','wheel','Voyage','sea',s=>[head(D.voyageName(s.voyage),`Voyage ${s.voyage}. ${num(D.fathoms(s))} fathoms to the surface.`,'wheel'),
   `<div class="b7" aria-label="${s.bells} of 7 bells rung">${[...Array(7)].map((_,i)=>`<i class="${i<s.bells?'on':''}">${I('bell')}</i>`).join('')}</div>`,
   `<div class="b4">${tile('gold',fmt(s.total),'Total won')}${tile('haul',fmt(s.best),'Best haul','chest')}${tile('chain',s.bestChain,'Longest chain','fools')}${tile('glass',clock(s.time),'Time aboard')}</div>`,
@@ -67,7 +68,7 @@ function createBook({D,ART,get,fmt,short,clock,paint,sound,close}){
  ['waters','tide','Waters','rust',s=>{const c=v=>'×'+(+v.toFixed(2)),odds=D.odds(s);return[head('The Waters','What your next landing is worth. These all multiply.','tide'),
   row('A coin is worth',fmt(D.coin(s)),'coin'),row(`Your chain of ${s.chain}`,c(D.chainX(s)),'fools'),row('Each chain link',`+${15+5*s.L.fools}%`,'fools'),row('Glowing wedge',c(D.glowX(s)),'glow'),row('Second glow',s.L.glow2?c(D.glow2X(s)):'From bell 5','glow2'),row('Inner ring',s.L.ring?`${c(D.ringX(s,1))}, ${c(D.ringX(s,3))} or ${c(D.ringX(s,7))}`:'From bell 4','ring'),row('Chance to pay double',s.L.twin||D.twinChance(s)?`${Math.round(D.twinChance(s)*100)}%`:'From bell 5','twin'),row('Extra pointers',s.L.hand2?`${D.hands(s).length}, at 60%`:'From bell 3','hand2'),row('Bells rung',`+${5*s.bells}%`,'bell'),row('Deeds',`+${4*s.ach.length}%`,'trophy'),
   sec('What bites'),row('A shark takes',Math.round(D.biteShare(s)*100)+'%','shark'),row('The kraken takes',Math.round(D.krakenShare(s)*100)+'%','kraken'),
-  {...sec('The Maelstrom'),brk:1},'<p class="bp">Hit each lit wedge as it passes the pointer. A miss costs a second and a half. Hit them all for half as much again.</p>',row('Good spins to wake it',s.L.baro?D.stormNeed(s):'From bell 2','baro'),row('How long it lasts',D.stormLen(s).toFixed(1)+' s','glass'),
+  {...sec('The Maelstrom'),brk:1},'<p class="bp">Hit each lit wedge as it passes the pointer. A miss costs a second and a half. Hit them all for half as much again.</p>',row('Good spins to wake it',s.L.baro?D.stormNeed(s):'From bell 2','baro'),row('How long it lasts',D.stormLen(s).toFixed(1)+' s','glass'),...again('storm'),
   sec('Casting the net'),`<p class="bp">You choose one of ${D.has('nets3')?'four':'three'} wedges. Today the net brings up:</p>`,[1,2,3,4].map(r=>`<div class="bo o${r}"><span>${D.RARITY[r]}</span><u style="--w:${(odds[r]*100).toFixed(1)}%"></u><b>${(odds[r]*100).toFixed(odds[r]&&odds[r]<.1?1:0)}%</b></div>`).join(''),row('Next cast',s.freeDredge?'Free':fmt(D.dredgePrice(s)),'net')]}],
  ['bells','bell','Bells','sea',s=>[head('Seven Bells','Each one adds 5% to all winnings.','bell',`${s.bells} of 7`),...D.DUELS.map(([k],i)=>{const q=D.duelSpec({...s,bells:i,mercy:0}),n=D.bellPearls({...s,bells:i+1});return ent('sm bell'+(s.bells>=i?'':' un'),'c_'+k,`${i+1}. ${D.CURSES[k][0]}`,`<em>${s.bells>i?'Rung':fmt(D.toll({...s,bells:i}))}</em>`,`<p>${D.CURSES[k][1]}${i===6?' Halfway through he loses his temper.':''}</p><small>${q.marks} gold wedges. Hit ${q.need} in ${q.spins} spins.</small><small class="rw">${PRIZE[i]}${`, ${n} pearl${n>1?'s':''}`}</small>`,'bell')})]],
  ['bottles','msg','Bottles','rust',s=>[head('Bottles','One drifts past every 30 spins.','msg',cnt(D.BOTTLES,b=>s.met[b.id])),...D.BOTTLES.map(b=>bottle(b,s))]],
@@ -75,25 +76,35 @@ function createBook({D,ART,get,fmt,short,clock,paint,sound,close}){
  ['curses','hex','Curses','ink',s=>{const open=s.seen.hex||Object.keys(s.hexed).length,q=(x,got,ic,body)=>open||got?ent('sm'+(got?'':' lock blur'),got?ic:'hex',got?x.name:fog(x.name),'',body(got?t=>t:fog)):ent('sm lock mystery','hex','?','','<p class="nf">Something is down there.</p>');
   return[head('Curses and trades',open?'Curses come after a Maelstrom, trades after a bell.':'What the deep does to people who make noise.','hex',`${cnt(D.HEXES,h=>s.hexed[h.id])}`,'ink'),
   sec('Curses','Curses',open?'':'After the first Maelstrom','red'),...(open?[`<p class="bp">The gauge fills in ${D.HEXEVERY} spins. Then you turn over one of three. Outlast a curse and the sea pays ${D.HEXPAY} spins of pay. Throw one back for pearls and draw again. Each time costs one pearl more.</p>`]:[]),...D.HEXES.map(h=>q(h,s.hexed[h.id],'h_'+h.id,f=>`<p>${f(h.text+'.')}</p><small>${f('For '+h.n+' spins')}</small>`)),
-  sec('Davy Jones’ trades','Trades',`${cnt(D.TRADES,x=>s.dealt[x.id])}`),'<p class="bp">After a bell he offers two. Take one or none. A trade ends when you ring the next bell.</p>',...D.TRADES.map(t=>{const got=s.dealt[t.id];return ent('sm'+(got?'':' lock blur'),got?t.ic:'contract',got?t.name:fog(t.name),'',`<p><u class="tgood">+</u>${got?t.good+".":fog(t.good)}</p><p><u class="tbad">−</u>${got?t.bad+".":fog(t.bad)}</p>`)})]}],
- ['favour','kraken','Favour','ink',s=>{const have=D.GIFTS.filter(g=>D.has(g.id)).length;return[head('The Kraken’s Favour','Bought with pearls. Yours for good.','kraken',`${have} of ${D.GIFTS.length}`,'ink'),...(have?[]:['<p class="bp">Nothing here yet. Bring her pearls, and every gift she gives you is written down on this page.</p>']),...D.ARMS.map(a=>{const own=a.n.filter(g=>D.has(g.id));return own.length?`<div class="ba"><h4><span>${a.name}</span><em class="pips pearl" aria-label="${own.length} of ${a.n.length}">${a.n.map((g,i)=>`<s${i<own.length?' class="on"':''}></s>`).join('')}</em></h4>${own.map(g=>`<p class="on"><b>${g.name}</b><span>${g.text}</span></p>`).join('')}</div>`:''}).filter(Boolean)]}],
- ['tasks','tasks','Tasks','rust',s=>[head('The Task Board',s.L.tasks?'Three hang at a time. Each one pays pearls.':'The Locker sells the board after bell 2.','tasks',`${s.tasks} done`),...(s.L.tasks?s.jobs.map(j=>{const x=D.jobOf(j);return ent('sm',x.ic,x.t(j.n),'',`<p>${num(D.jobAt(s,j))} of ${num(j.n)}</p><small class="rw">${j.pay} pearl${j.pay>1?'s':''}</small>`)}):['<p class="nf">Nothing is nailed up yet.</p>'])]],
+  ...again('hex'),sec('Davy Jones’ trades','Trades',`${cnt(D.TRADES,x=>s.dealt[x.id])}`),'<p class="bp">After a bell he offers two. Take one or none. A trade ends when you ring the next bell.</p>',...D.TRADES.map(t=>{const got=s.dealt[t.id];return ent('sm'+(got?'':' lock blur'),got?t.ic:'contract',got?t.name:fog(t.name),'',`<p><u class="tgood">+</u>${got?t.good+".":fog(t.good)}</p><p><u class="tbad">−</u>${got?t.bad+".":fog(t.bad)}</p>`)}),...again('trade')]}],
+ ['favour','kraken','Favour','ink',s=>{const have=D.GIFTS.filter(g=>D.has(g.id)).length;return[head('The Kraken’s Favour','Bought with pearls. Yours for good.','kraken',`${have} of ${D.GIFTS.length}`,'ink'),...(have?[]:['<p class="bp">Nothing here yet. Bring her pearls, and every gift she gives you is written down on this page.</p>']),...D.ARMS.map(a=>{const own=a.n.filter(g=>D.has(g.id));return own.length?`<div class="ba"><h4><span>${a.name}</span><em class="pips pearl" aria-label="${own.length} of ${a.n.length}">${a.n.map((g,i)=>`<s${i<own.length?' class="on"':''}></s>`).join('')}</em></h4>${own.map(g=>`<p class="on"><b>${g.name}</b><span>${g.text}</span></p>`).join('')}</div>`:''}).filter(Boolean),...again('favour')]}],
+ ['tasks','tasks','Tasks','rust',s=>[head('The Task Board',s.L.tasks?'Three hang at a time. Each one pays pearls.':'The Locker sells the board after bell 3.','tasks',`${s.tasks} done`),...(s.L.tasks?s.jobs.map(j=>{const x=D.jobOf(j);return ent('sm',x.ic,x.t(j.n),'',`<p>${num(D.jobAt(s,j))} of ${num(j.n)}</p><small class="rw">${j.pay} pearl${j.pay>1?'s':''}</small>`)}):['<p class="nf">Nothing is nailed up yet.</p>']),...again('tasks')]],
  ['deeds','trophy','Deeds','wine',s=>[head('Deeds','Each one adds 4% to all winnings.','trophy',cnt(D.ACH,a=>s.ach.includes(a.id))),...D.ACH.map(a=>`<div class="bd${s.ach.includes(a.id)?' on':''}"><i></i><p><b>${a.name}</b><span>${a.desc}</span></p></div>`)]]];
+ // six bookmarks. Each chapter binds a few parts, and every part gets a flag of its own along the edge: [id, icon, tab, leather, [part, flag]...]
+ // a part without a flag brings its own
+ const part=k=>PARTS.find(p=>p[0]===k),bind=(k,flag)=>s=>part(k)[4](s).map((b,i)=>i?b:{...(typeof b==='string'?{h:b}:b),keep:1,brk:1,t:flag||part(k)[2],mark:flag});
+ const CATS=[
+  ['voyage','wheel','Voyage','sea',[['voyage','Voyage'],['bells','Bells'],['waters','Waters']]],
+  ['wedges','silver','Wedges','rust',[['wedges'],['legends','Legends']]],
+  ['stores','chest','Locker','sea',[['stores']]],
+  ['finds','msg','Finds','rust',[['bottles','Bottles'],['relics','Relics'],['favour','Gifts']]],
+  ['curses','hex','Perils','ink',[['curses']]],
+  ['deeds','trophy','Deeds','wine',[['deeds','Deeds'],['tasks','Tasks']]]].map(([k,i,n,c,p])=>[k,i,n,c,s=>p.flatMap(([a,f])=>{const o=bind(a,f)(s);o[0].part=a;return o}),p]);
  // ---- pouring blocks into pages
- let pages=[],start={},marks={},at=0,busy=0,narrow=false,size='';const per=()=>narrow?1:2;
+ let from={},pages=[],start={},marks={},at=0,busy=0,narrow=false,size='';const per=()=>narrow?1:2;
  const M=document.createElement('div');M.className='page r meas';M.setAttribute('aria-hidden','true');book.append(M);
  function pour(c,s){const p=fill(c,s,''),n=p[0].length;if(n>1&&p[0][n-1].left>p[2]*.55){const q=fill(c,s,' tight');if(q[0].length<n)return q}return p}
  function fill(c,s,tt){const bl=c[4](s).map(b=>typeof b==='string'?{h:b}:b);M.innerHTML=`<div class="in${tt}">${bl.map(b=>b.h).join('')}</div>`;
   const box=M.firstChild,H=box.clientHeight,el=[...box.children].slice(0),out=[],mk=[];
   // a block may hold several elements side by side in the flow, so remember which block each one came from
   const own=[];bl.forEach((b,i)=>{const t=document.createElement('template');t.innerHTML=b.h;for(let n=t.content.childElementCount;n--;)own.push(i)});
-  const top=[],end=[];el.forEach((e,j)=>{const i=own[j];if(top[i]===undefined)top[i]=e.offsetTop;end[i]=e.offsetTop+e.offsetHeight});
+  from={};const top=[],end=[];el.forEach((e,j)=>{const i=own[j];if(top[i]===undefined)top[i]=e.offsetTop;end[i]=e.offsetTop+e.offsetHeight});
   let a=0,sect='',run='';const cut=b=>{const left=H-(end[b-1]-top[a]),last=b>=bl.length;out.push({h:bl.slice(a,b).map(x=>x.h).join(''),run:a?`${c[2]}${run?'<i></i>'+run:''}`:'',cls:tt+' '+(!last&&left<H*.17&&b-a>2?'even':''),left,tail:left>132?engrave(out.length+c[2].length):''});a=b;run=b<bl.length&&!bl[b].t?sect:''};
   bl.forEach((b,i)=>{if(i>a){let e=i;while(bl[e]&&bl[e].keep&&e+1<bl.length)e++;if(b.brk||end[i]-top[a]>H||b.keep&&end[e]-top[a]>H)cut(i)}
-   if(b.mark)mk.push([b.mark,out.length]);if(b.t)sect=b.t});
+   if(b.mark)mk.push([b.mark,out.length]);if(b.part)from[b.part]=out.length;if(b.t)sect=b.t});
   cut(bl.length);M.innerHTML='';return[out,mk,H]}
  function build(){const s=get();narrow=innerWidth<980;book.classList.toggle('one',narrow);$('ledscr').classList.toggle('slim',narrow);size=innerWidth+'x'+innerHeight;pages=[];start={};marks={};
-  for(const c of CATS){if(!narrow&&pages.length%2)pages.push(null);start[c[0]]=pages.length;const[p,m]=pour(c,s);marks[c[0]]=m;pages.push(...p)}if(!narrow&&pages.length%2)pages.push(null)}
+  for(const c of CATS){if(!narrow&&pages.length%2)pages.push(null);start[c[0]]=pages.length;const[p,m]=pour(c,s);marks[c[0]]=m;for(const[a]of c[5])if(a!==c[0])start[a]=pages.length+(from[a]||0);pages.push(...p)}if(!narrow&&pages.length%2)pages.push(null)}
  const put=(el,i)=>{const p=pages[i];el.innerHTML=p?`${p.run?`<div class="run">${p.run}</div>`:''}<div class="in ${p.cls}">${p.h}${p.tail}</div><span class="no">${i+1}</span>`:p===null?engrave(i>>1,'blank')+`<span class="no">${i+1}</span>`:'';const c=el.querySelector('canvas');if(c)paint(c)};
  const catAt=i=>CATS.reduce((a,c)=>start[c[0]]<=i?c[0]:a,CATS[0][0]);
  function tabs(){const cur=catAt(at);[...$('tabs').children].forEach((b,j)=>{const k=CATS[j][0];b.classList.toggle('sel',k===cur);b.setAttribute('aria-selected',k===cur)});subs(cur);$('bprev').disabled=at<=0;$('bnext').disabled=at+per()>=pages.length}
@@ -129,6 +140,6 @@ function createBook({D,ART,get,fmt,short,clock,paint,sound,close}){
   note.hidden=false;const off=()=>{note.hidden=true;sound(0)};$('dnok').onclick=off;$('dngo').onclick=()=>{off();go(start.deeds)};setTimeout(()=>$('dngo').focus({preventScroll:true}),60)}
  let sx=null;book.addEventListener('pointerdown',e=>sx=e.clientX);book.addEventListener('pointerup',e=>{if(sx!==null&&Math.abs(e.clientX-sx)>60)go(at+(e.clientX<sx?per():-per()));sx=null});
  // pour again at another size, and stay in the same chapter
- function relay(k){const c=k||(pages.length?catAt(at):'voyage'),was=!k&&pages.length?at-start[c]:0,n=narrow;build();const next=CATS[CATS.findIndex(x=>x[0]===c)+1],lim=(next?start[next[0]]:pages.length)-1;at=n===narrow?Math.min(start[c]+was,lim):start[c];at-=at%per();show()}
+ function relay(k){const c=k||(pages.length?catAt(at):'voyage'),was=!k&&pages.length?at-start[c]:0,n=narrow;build();const next=k?null:CATS[CATS.findIndex(x=>x[0]===c)+1],lim=(next?start[next[0]]:pages.length)-1;at=n===narrow&&!k?Math.min(start[c]+was,lim):start[c];at-=at%per();show()}
  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(pages.length&&!busy)relay()});
  return{open(k){note.hidden=true;relay(k);deeds()},refresh(){if(pages.length)relay()},key(c){if(!note.hidden)return false;if(c==='ArrowRight'||c==='PageDown')go(at+per());else if(c==='ArrowLeft'||c==='PageUp')go(at-per());else return false;return true},resize(){if($('ledscr').classList.contains('show')&&size!==innerWidth+'x'+innerHeight)relay()},go:k=>go(start[k]),get at(){return at},get n(){return pages.length}}}

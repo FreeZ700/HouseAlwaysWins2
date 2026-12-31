@@ -22,7 +22,7 @@ const UPGRADES=[
 ['horn','The Fog Horn',2,480,1.7,6,l=>l?`every 5th link pays ×${1+.5*l}`:'every link pays the same'],
 ['salvage','Salvage Rights',1,90,1.7,5,l=>l?`after a bite, next landing pays ×${1+l}`:'a bite is a bite'],
 ['baro','The Barometer',2,420,1,1,flag('Maelstroms unlocked','no Maelstroms')],
-['tasks','The Task Board',2,460,1,1,flag('three tasks at a time, paid in pearls','no tasks')],
+['tasks','The Task Board',3,3e3,1,1,flag('three tasks at a time, paid in pearls','no tasks')],
 ['glow','Hungry Glow',2,500,1.75,6,l=>`glowing wedge pays ×${3+l}`],
 ['hand2','Second Hand',3,3500,1,1,flag('a second pointer pays 60%','one pointer')],
 ['crew','Ghost Crew',3,4200,1,1,flag('they spin and bank for you [A]','you turn the wheel')],
@@ -214,7 +214,7 @@ function takeHex(s,h){s.hex=0;s.hexDone.push(h.id);boon(s,h.name,h.e,h.n,{curse:
 // a turned curse can go back in the water for pearls. Every time costs one pearl more, until the voyage ends
 const hexCost=s=>1+s.hexRolls;
 function rerollHex(s){s.boons=s.boons.filter(b=>!b.curse);s.hex=HEXEVERY;s.hexRolls++}
-/* Tasks. The Task Board opens them after bell 2: three at a time, and a finished one makes room for the next.
+/* Tasks. The Task Board opens them after bell 3: three at a time, and a finished one makes room for the next.
  of(s) is a counter that only goes up, so a task just remembers where it started. big: one at a time, after three others. */
 const JOBS=[
 ['glow',n=>`Land ${n} glowing wedges`,[6,8,11],s=>s.glows,'glow'],

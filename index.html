@@ -1117,28 +1117,16 @@ body:has(#draftscr.show) #corner,body:has(#dealscr.show) #corner,body.duel #k3{o
 .job.new{animation:slipin .6s cubic-bezier(.2,1.4,.4,1)}@keyframes slipin{0%{opacity:0;transform:translateX(-60px) rotate(-14deg)}}
 @media(max-width:1000px){#jobs{width:210px}#jobs.open .job>b{font-size:15.500px}}
 @media(max-width:760px){#jobs{margin-top:7px;width:176px}#jobhead b{display:none}#jobs{display:flex;align-items:center;gap:6px}#jobs.open{display:block}#jobhead,#jobhead:hover:not(:disabled){padding:0 6px 0 0}#jobhead i{width:25px;height:25px}.job>i{width:27px;height:27px}.job>i span{inset:3px;padding:2px}#joblist{gap:7px;margin:0}#jobs.open .job{grid-template-columns:27px 1fr auto;padding:6px 8px 10px 7px;gap:0 6px}#jobs.open .job>b{font-size:14px}#jobs.open .job>u{font-size:12.500px}#jobs.open .job>em{font-size:16px}.job em svg{width:17px;height:17px}}
-@media(max-height:620px){#jobs{display:none!important}}
+@media(max-height:620px){#jobs[hidden]{display:none!important}#jobhead{pointer-events:none}}
 /* ---------- what is still under the hatch ---------- */
 #list button.tease,#list button.tease:hover{border-image:none;border:0;padding:12px 14px 12px 10px;grid-template:auto auto auto/64px 1fr;grid-template-areas:"i n" "i s" "i l";min-height:104px;color:#d8e2e2;opacity:1;filter:none;background:linear-gradient(#0000 0 10px,#0000 0),repeating-linear-gradient(90deg,#0000 0 46px,#02090bcc 46px 49px),var(--planks),linear-gradient(#3a4448,#161d20);box-shadow:inset 0 0 0 3px #02090b,inset 0 0 0 6px #7f939a,inset 0 0 0 8px #02090b,inset 0 0 34px #000;border-radius:6px;overflow:hidden}
 #list button.tease .ic{width:62px;height:62px;background:none;box-shadow:none;border:0;padding:0;filter:drop-shadow(0 3px 4px #000)}#list button.tease .ic svg{width:100%;height:100%}
 #list button.tease b{color:#eef6f4;font:400 18px/1.05 'Limelight',serif;text-shadow:0 2px 0 #02090b}#list button.tease small{color:#ffcf8a}#list button.tease::before{display:none}
 .below{grid-area:l;display:flex;gap:7px;margin-top:3px}.below i{width:23px;height:23px;filter:brightness(0) drop-shadow(0 0 1px #9fd8d0) drop-shadow(0 0 1px #9fd8d0);opacity:.75}.below svg{display:block;width:100%;height:100%}
 /* ---------- a guide for everything new ---------- */
-#guidescr{justify-content:safe center;z-index:11;background:radial-gradient(ellipse at 50% 40%,#0a2c35c4,#010608f2 76%)}
-#guide{--g:var(--gsea);position:relative;display:grid;justify-items:center;width:min(880px,100%);padding:52px 102px 30px 46px;color:var(--cream);background:var(--g) 0 0/100% 100%;filter:drop-shadow(0 22px 40px #000);animation:gopen .6s cubic-bezier(.2,1.25,.4,1)}@keyframes gopen{0%{opacity:0;transform:translateY(60px) rotate(-3deg) scale(.9)}}
-.gtag{position:absolute;top:-28px;left:calc(50% - 20px);translate:-50%;min-width:290px;padding:23px 58px 25px;font:400 22px/1 'Limelight',serif;color:#fff3d0;text-shadow:0 2px 0 #3a0408;white-space:nowrap;background:var(--ribbon) 0 0/100% 100%}
-#guide h2{margin:2px 0 18px;font:400 clamp(32px,4.4vw,52px)/1 'Limelight',serif;color:#ffe3a0;text-shadow:0 4px 0 #02090b}
-.gpic{position:relative;width:min(100%,calc((100vh - 420px)*2.24));min-width:min(100%,400px);aspect-ratio:560/250;overflow:hidden;border-radius:120px 120px 12px 12px/70px 70px 12px 12px;box-shadow:0 0 0 3px #02090b,0 0 0 8px #dcae52,0 0 0 11px #02090b,0 0 0 13px #8a5a1c,0 14px 26px #000}.gpic>svg{display:block;width:100%;height:100%}.gpic::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 34px #000c;pointer-events:none}
-#guide ol{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;width:100%;margin:30px 0 14px;padding:0;list-style:none;counter-reset:g}
-#guide li{counter-increment:g;position:relative;display:grid;justify-items:center;align-content:start;gap:4px;padding:0 4px;text-align:center;animation:hxin .5s calc(.35s + var(--i)*.14s) cubic-bezier(.2,1.3,.4,1) backwards}
-#guide li>i{position:relative;width:68px;height:68px;padding:9px;border-radius:50%;background:radial-gradient(circle at 45% 30%,#fff3,#0000 60%),#050f14;box-shadow:0 0 0 3px #ecc868,0 0 0 6px #02090b}#guide li>i::before{content:counter(g);position:absolute;left:-13px;top:-7px;width:28px;height:28px;border-radius:50%;font:400 18px/28px 'Limelight',serif;font-style:normal;color:#2c1804;background:linear-gradient(#fff0b8,#d39a38);box-shadow:0 0 0 2px #02090b}#guide li svg{display:block;width:100%;height:100%;overflow:visible}
-#guide li b{margin-top:4px;font:400 21px/1.04 'Limelight',serif;color:#ffe9b8}#guide li>span{font:700 18.500px/1.12 'Cormorant',serif;font-variant-numeric:lining-nums;color:#f7ecd0;text-wrap:balance}#guide li em{font-style:normal;color:#ffd86b}#guide kbd{display:inline-block;padding:2px 8px 4px;font:700 15px/1 'Cormorant',serif}
 #guideok,#guideok:hover:not(:disabled){min-width:310px;min-height:88px;padding:14px 36px 6px 108px;border:0;font:400 25px/1 'Limelight',serif;color:#fff8e0;text-shadow:0 2px 0 #02090b;background:var(--wavebtn) 0 0/100% 100%;box-shadow:none;filter:none;transition:scale .2s cubic-bezier(.3,1.6,.5,1)}#guideok:hover:not(:disabled),#guideok:focus-visible{background-image:var(--wavelit);scale:1.05}#guideok:active{scale:.97}
 .hfill{animation:hwFill 4.5s ease-in-out infinite}@keyframes hwFill{0%{transform:translate(0,110px)}30%{transform:translate(46px,76px)}60%{transform:translate(0,34px)}78%,88%{transform:translate(46px,-32px)}to{transform:translate(0,110px)}}
 .hsign{stroke-dasharray:100;animation:hwSign 3.4s infinite}@keyframes hwSign{0%,10%{stroke-dashoffset:100}58%,90%{stroke-dashoffset:0}to{stroke-dashoffset:100}}
-@media(max-height:820px) and (min-width:761px){#guide{padding:40px 98px 16px 40px}#guide h2{font-size:34px;margin:0 0 15px}.gpic{width:min(100%,calc((100vh - 372px)*2.24));min-width:min(100%,300px)}#guide ol{margin:22px 0 6px}#guide li>i{width:52px;height:52px;padding:7px}#guide li b{font-size:18px}#guide li>span{font-size:16.500px}#guideok,#guideok:hover:not(:disabled){min-height:68px;font-size:21px}.gtag{top:-24px;padding:17px 50px 19px;font-size:18px}}
-@media(max-width:760px){#guide{padding:42px 40px 14px 18px}.gtag{min-width:0;padding:16px 42px 18px;font-size:17px;left:calc(50% - 8px)}#guide h2{font-size:29px}.gpic{min-width:0;width:100%;border-radius:60px 60px 8px 8px/34px 34px 8px 8px;box-shadow:0 0 0 2px #02090b,0 0 0 5px #dcae52,0 0 0 7px #02090b}#guide ol{grid-template-columns:1fr;gap:9px;margin:18px 0 4px}#guide li{grid-template-columns:54px 1fr;justify-items:start;text-align:left;gap:0 12px}#guide li>i{grid-area:1/1/3/2;width:48px;height:48px;padding:6px;box-shadow:0 0 0 2px #ecc868,0 0 0 4px #02090b}#guide li b{align-self:end;margin:0;font-size:18px}#guide li>span{font-size:16.500px;line-height:1.05}#guideok,#guideok:hover:not(:disabled){min-height:70px;font-size:21px;min-width:240px}}
-@media(max-height:560px){.gpic{display:none}#guide{padding:34px 64px 12px 34px}#guide h2{font-size:27px;margin:0 0 8px}#guide ol{grid-template-columns:repeat(3,1fr);gap:8px;margin:0}#guide li{grid-template-columns:1fr;justify-items:center;text-align:center;gap:2px}#guide li>i{grid-area:auto}}
 /* ---------- curses ---------- */
 #hexscr{gap:12px}#hexscr .say{font:700 21px/1.2 'Cormorant',serif;min-height:26px;color:#e6d2f6}#hexscr h2{text-wrap:balance}
 .hx,.hx:hover:not(:disabled){width:258px;height:410px}
@@ -1223,9 +1211,124 @@ body:has(#draftscr.show) #corner,body:has(#dealscr.show) #corner,body.duel #k3{o
 @media(max-width:1000px) and (max-height:900px) and (min-width:761px){body:has(#jobs.open:not([hidden])) #say{visibility:hidden}}
 @media(max-height:760px) and (min-width:761px){#jobs.open{margin-top:5px}#jobs.open~#boons{margin-top:3px}#jobs.open .job{padding:3px 12px 6px 9px}}
 @media(max-width:760px){#tradecards .tc>b{font-size:20px}}
-#guide li>i::before{text-align:center}
 @media(max-width:760px){#dealscr .card{padding-block:17px 14px}#dealscr .card .good,#dealscr .card p{font-size:16px}#dealscr .card>b,#dealscr .card h3{margin-top:3px}#guideok,#guideok:hover:not(:disabled){font-size:20px;white-space:nowrap}}
 @media(max-width:620px){#ledscr.slim #tabs{gap:1px}#ledscr.slim #tabs button{min-width:0;padding-inline:0}}
+
+/* ---------- a new feature wakes up: three brass windows onto a living sea (see guides.js) ---------- */
+#guidescr{--a:#2fa8ac;--b:#0c4452;--c:#02151c;--l:#a8fff0;padding:max(14px,env(safe-area-inset-top)) 16px 14px;justify-content:safe center;z-index:11;overflow-x:hidden;background:radial-gradient(ellipse 80% 70% at 50% 30%,color-mix(in srgb,var(--b) 88%,#0000),color-mix(in srgb,var(--c) 95%,#0000) 82%)}
+#guidescr[data-c=ink]{--a:#8a4ac8;--b:#34185c;--c:#0a0318;--l:#ecc8ff}#guidescr[data-c=wood]{--a:#c87c3c;--b:#5a2e12;--c:#140702;--l:#ffdcae}#guidescr[data-c=gold]{--a:#d89c34;--b:#5e3c10;--c:#150b02;--l:#fff0b8}#guidescr[data-c=moss]{--a:#84b83c;--b:#2c4e16;--c:#071002;--l:#e0ffa0}#guidescr[data-c=rose]{--a:#d8487c;--b:#5c143c;--c:#16020e;--l:#ffd0e2}
+/* slow rays behind everything, turning out of the medal */
+#guidescr::before{content:'';position:fixed;left:50%;top:150px;width:200vmax;height:200vmax;margin:-100vmax;pointer-events:none;background:repeating-conic-gradient(color-mix(in srgb,var(--l) 13%,#0000) 0 6deg,#0000 6deg 18deg);-webkit-mask:radial-gradient(#000,#0000 48%);mask:radial-gradient(#000,#0000 48%);animation:spin 120s linear infinite}
+#guide{--g:none;position:relative;display:grid;justify-items:center;width:min(1060px,100%);padding:14px 0 0;isolation:isolate;color:#f7ecd0;background:none;filter:none;animation:none}
+.gtop{position:relative;display:grid;justify-items:center;width:100%}
+.gmed{position:relative;width:104px;height:104px;margin-bottom:-6px;animation:gmed .7s cubic-bezier(.2,1.5,.4,1) backwards}@keyframes gmed{0%{transform:scale(.2) rotate(-160deg);opacity:0}}
+.gmed::before{content:'';position:absolute;inset:-15px;background:repeating-conic-gradient(#fff0b8 0 5deg,#a8742a 5deg 11deg,#0000 11deg 18deg);mask:radial-gradient(closest-side,#0000 80%,#000 81% 98%,#0000);animation:spin 40s linear infinite}
+.gmed>span{position:absolute;inset:0;padding:20px;border-radius:50%;background:radial-gradient(circle at 38% 26%,#fff6,#0000 42%),radial-gradient(circle at 50% 40%,var(--a),var(--c) 74%);box-shadow:inset 0 0 0 3px #02090b,inset 0 0 0 8px #dcae52,inset 0 3px 0 8px #fff0b8,inset 0 0 0 11px #02090b,0 0 0 3px #02090b,0 10px 24px #000c,0 0 44px var(--a)}.gmed svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 4px 4px #000a)}
+.gtag{position:static;translate:none;min-width:0;padding:0;margin:28px 0 0;font:700 19px/1 'Cormorant SC',serif;color:var(--l);text-shadow:0 2px 4px #000;white-space:nowrap;background:none}
+#guide h2{display:flex;align-items:center;justify-content:center;gap:20px;margin:4px 0 26px;font:400 clamp(36px,5.4vw,64px)/1 'Limelight',serif;text-align:center;color:#ffe7ac;text-shadow:0 1px 0 #fff6d8,0 4px 0 #6b4413,0 6px 0 #02090b,0 0 34px var(--a);animation:gup1 .6s .12s cubic-bezier(.2,1.2,.4,1) backwards}@keyframes gup1{0%{transform:translateY(26px);opacity:0}}
+#guide h2::before,#guide h2::after{content:'';width:clamp(0px,9vw,120px);height:15px;background:linear-gradient(#e9c36a,#e9c36a) 0 2px/100% 2px no-repeat,linear-gradient(#e9c36a,#e9c36a) 100% 50%/74% 2px no-repeat,linear-gradient(#e9c36a,#e9c36a) 100% 12px/46% 2px no-repeat}#guide h2::after{transform:scaleX(-1)}
+#guide h2::before{background-position:100% 2px,100% 50%,100% 12px}#guide h2::after{background-position:100% 2px,100% 50%,100% 12px}
+/* the three windows. The middle one stands taller, and brass hinges hold them together */
+#guide ol{display:grid;grid-template-columns:1fr 1.1fr 1fr;align-items:end;gap:30px;width:100%;margin:0 0 22px;padding:0;list-style:none;counter-reset:none}
+#guide li{position:relative;display:block;padding:0;text-align:center;border-radius:150px 150px 20px 20px/118px 118px 20px 20px;background:conic-gradient(from 210deg at 50% 40%,#8a5a1c,#fff0b8 12%,#dcae52 22%,#7d5418 36%,#e9c36a 50%,#fff6cf 60%,#a8742a 74%,#e9c36a 88%,#8a5a1c);padding:8px;box-shadow:0 0 0 3px #02090b,0 22px 34px #000b,0 0 40px color-mix(in srgb,var(--a) 40%,#0000);animation:gwin .7s calc(.25s + var(--i)*.16s) cubic-bezier(.2,1.25,.4,1) backwards}@keyframes gwin{0%{opacity:0;transform:translateY(70px) scale(.9)}}
+#guide li+li::before{content:'';position:absolute;z-index:-1;left:-41px;top:58%;width:52px;height:46px;border-radius:7px;background:radial-gradient(circle at 9px 11px,#fff6cf 0 2px,#5e3a0e 2.5px 4px,#0000 4.5px),radial-gradient(circle at 43px 11px,#fff6cf 0 2px,#5e3a0e 2.5px 4px,#0000 4.5px),radial-gradient(circle at 9px 35px,#fff6cf 0 2px,#5e3a0e 2.5px 4px,#0000 4.5px),radial-gradient(circle at 43px 35px,#fff6cf 0 2px,#5e3a0e 2.5px 4px,#0000 4.5px),linear-gradient(90deg,#7d5418,#e9c36a 22%,#8a5a1c 40%,#fff0b8 50%,#8a5a1c 60%,#e9c36a 78%,#7d5418);box-shadow:0 0 0 3px #02090b,0 6px 10px #000a}
+.gin{display:flex;flex-direction:column;align-items:center;height:100%;box-sizing:border-box;min-height:306px;border-radius:142px 142px 13px 13px/111px 111px 13px 13px;overflow:hidden;box-shadow:0 0 0 3px #02090b;background:radial-gradient(ellipse 90% 40% at 50% 62%,color-mix(in srgb,var(--a) 34%,#0000),#0000),var(--scales),linear-gradient(var(--b),var(--c))}
+#guide li:nth-child(2) .gin{min-height:346px}
+.gwin{position:relative;flex:none;overflow:hidden;width:100%;height:178px;border-bottom:3px solid #02090b;box-shadow:0 5px 0 #dcae52,0 7px 0 #7d5418,0 10px 0 #02090b,0 16px 20px #0009}#guide li:nth-child(2) .gwin{height:212px}
+.gwin svg{display:block;width:100%;height:100%}.gwin svg svg{width:auto;height:auto}
+/* thick glass: a dark rim, one bright streak, a soft light on top */
+.gwin::after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:142px 142px 0 0/111px 111px 0 0;background:linear-gradient(118deg,#0000 22%,#fff3 23% 31%,#0000 32% 35%,#fff2 36% 38%,#0000 39%),radial-gradient(ellipse 70% 34% at 50% 0,#fff4,#0000);box-shadow:inset 0 0 0 3px #0006,inset 0 10px 26px #000a,inset 0 -8px 20px #0008}
+.gnum{position:relative;z-index:1;flex:none;width:46px;height:46px;margin-top:-13px;display:grid;place-items:center;border-radius:50%;font:400 24px/1 'Limelight',serif;font-style:normal;color:#3a1c04;text-shadow:0 1px 0 #fff6cf;background:radial-gradient(circle at 38% 28%,#fffbe0,#ecc868 45%,#a8742a);box-shadow:0 0 0 3px #02090b,0 5px 8px #000a,inset 0 -3px 4px #7d541888}
+#guide li b{margin:8px 14px 4px;font:400 23px/1.05 'Limelight',serif;color:#ffe9b8;text-shadow:0 2px 0 #02090b}#guide li p{margin:0;padding:0 20px 20px;font:700 18.5px/1.14 'Cormorant',serif;font-variant-numeric:lining-nums;color:#fbf2da;text-wrap:balance}
+#guide li em{font-style:normal;color:#ffd86b}#guide kbd{display:inline-block;padding:2px 8px 4px;font:700 15px/1 'Cormorant',serif}
+#guideok,#guideok:hover:not(:disabled){min-width:310px;min-height:84px;padding:12px 36px 6px 100px;animation:gup1 .5s .85s backwards}
+.gliq{animation:gliq 4.6s ease-in-out infinite}@keyframes gliq{0%{transform:translateX(10px)}70%,88%{transform:translateX(142px)}to{transform:translateX(10px)}}
+.gup{animation:gup 2.7s ease-in infinite both}@keyframes gup{0%{opacity:0;transform:translateY(20px)}25%,65%{opacity:1}to{opacity:0;transform:translateY(-62px)}}.gdown{animation:gdown 2.1s ease-in infinite both}@keyframes gdown{0%{opacity:0;transform:translateY(-30px)}20%,80%{opacity:1}to{opacity:0;transform:translateY(46px)}}
+.gbub{animation:gbub 7s linear infinite}@keyframes gbub{to{transform:translate(8px,-190px)}}.gswA,.gswB{animation:gsw 4.4s infinite}.gswB{animation-direction:reverse;animation-name:gsw2}@keyframes gsw{0%,42%{opacity:1}50%,92%{opacity:0}to{opacity:1}}@keyframes gsw2{0%,8%{opacity:0}8.1%,50%{opacity:1}58%,to{opacity:0}}
+.gshk{animation:gshk 2.4s infinite}@keyframes gshk{0%,60%,to{transform:none}66%,78%{transform:translateX(-5px)}72%,84%{transform:translateX(6px)}}.gchomp{animation:gchomp 3s infinite}@keyframes gchomp{0%,to{transform:translateX(-14px)}28%,42%{transform:translateX(26px)}50%{transform:translate(26px,4px)}66%{transform:translateX(6px)}}
+.gback{animation:spin 7s linear infinite reverse}.gring{animation:gring 5s infinite}@keyframes gring{0%{transform:rotate(-315deg);animation-timing-function:cubic-bezier(.2,.65,.35,1)}55%,90%{transform:rotate(45deg)}to{transform:rotate(45deg);opacity:1}}
+.gdrift{transform-origin:120px 90px;animation:gdrift 4s ease-in-out infinite alternate}@keyframes gdrift{0%{transform:translate(-22px,4px) rotate(-14deg)}to{transform:translate(20px,-5px) rotate(12deg)}}.gpick{animation:gpick 3.2s ease-in-out infinite}@keyframes gpick{0%,50%,to{transform:none}20%,32%{transform:translateY(-12px)}}
+/* what the page was about glows for a moment once it closes */
+.woke{animation:woke .8s 4 ease-in-out!important}@keyframes woke{50%{filter:brightness(1.7) drop-shadow(0 0 14px #ffd86b);scale:1.05}}
+@media(max-height:820px) and (min-width:761px){.gmed{width:74px;height:74px}.gmed>span{padding:16px}.gtag{margin-top:24px;font-size:17px}#guide h2{font-size:42px;margin:2px 0 16px}.gin{min-height:270px}#guide li:nth-child(2) .gin{min-height:292px}.gwin{height:146px}#guide li:nth-child(2) .gwin{height:168px}#guide li b{font-size:20px;margin-top:6px}#guide li p{font-size:17px;padding:0 16px 14px}#guide ol{margin-bottom:12px;gap:26px}#guide li+li::before{left:-39px}#guideok,#guideok:hover:not(:disabled){min-height:66px;font-size:21px}}
+@media(max-width:900px) and (min-width:761px){#guide li p{font-size:16px;padding-inline:12px}#guide li b{font-size:18px}}
+/* phones: three portholes on one chain */
+@media(max-width:760px){#guidescr{padding:max(12px,env(safe-area-inset-top)) 12px 12px}#guidescr::before{top:90px}.gmed{width:72px;height:72px}.gmed::before{inset:-10px}.gmed>span{padding:16px}.gtag{margin-top:22px;font-size:16px}#guide h2{gap:10px;margin:2px 0 16px;font-size:min(9.2vw,38px)}#guide h2::before,#guide h2::after{width:26px;flex:none}
+ #guide ol{grid-template-columns:1fr;gap:20px;margin-bottom:14px;width:min(430px,100%)}#guide li{border-radius:66px 20px 20px 66px;padding:5px}#guide li+li::before{left:54px;top:-25px;width:24px;height:30px;border-radius:12px;background:none;border:6px solid #dcae52;box-shadow:0 0 0 3px #02090b,inset 0 0 0 3px #02090b}
+ .gin,#guide li:nth-child(2) .gin{display:grid;grid-template:auto 1fr/116px 1fr;min-height:122px;align-content:center;align-items:center;gap:0 12px;border-radius:61px 15px 15px 61px;overflow:visible;text-align:left}.gwin,#guide li:nth-child(2) .gwin{grid-area:1/1/3/2;width:112px;height:112px;margin:0 0 0 5px;border:0;border-radius:50%;box-shadow:0 0 0 3px #02090b,0 0 0 7px #dcae52,0 0 0 10px #02090b,0 6px 14px 8px #0007}.gwin>svg{width:176px;height:124px;margin:-6px 0 0 -32px}.gwin::after{border-radius:50%}
+ .gnum{position:absolute;left:92px;top:-5px;width:34px;height:34px;margin:0;font-size:18px}#guide li b{align-self:end;margin:10px 12px 2px 8px;font-size:19px}#guide li p{align-self:start;padding:0 12px 11px 8px;font-size:16.5px;line-height:1.08;text-wrap:pretty}#guideok,#guideok:hover:not(:disabled){min-width:250px;min-height:68px;padding:8px 26px 4px 78px;font-size:20px;white-space:nowrap}}
+@media(max-width:760px) and (max-height:720px){.gmed{display:none}#guide h2{margin-bottom:12px}#guide ol{gap:15px;margin-bottom:8px}.gin,#guide li:nth-child(2) .gin{min-height:104px;grid-template-columns:98px 1fr}.gwin,#guide li:nth-child(2) .gwin{width:94px;height:94px}.gwin>svg{width:150px;height:106px;margin:-6px 0 0 -28px}.gnum{left:76px}#guide li+li::before{top:-20px;left:46px;height:24px}#guide li p{font-size:15.5px}}
+@media(max-height:560px) and (min-width:561px){.gmed,.gtag{display:none}#guide h2{font-size:30px;margin:0 0 8px}#guide ol{grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:8px;width:100%}#guide li,#guide li:nth-child(2){border-radius:18px;padding:5px}#guide li+li::before{display:none}.gin,#guide li:nth-child(2) .gin{display:flex;min-height:0;border-radius:13px;text-align:center;overflow:hidden}.gwin,#guide li:nth-child(2) .gwin{width:100%;height:92px;margin:0;border-radius:0;box-shadow:0 4px 0 #dcae52,0 6px 0 #02090b}.gwin>svg{width:100%;height:100%;margin:0}.gwin::after{border-radius:0}.gnum{position:relative;left:auto;top:auto;margin-top:-10px;width:30px;height:30px;font-size:17px}#guide li b{align-self:center;font-size:17px;margin:4px 8px 1px}#guide li p{align-self:center;font-size:15px;padding:0 10px 8px;text-wrap:balance}#guideok,#guideok:hover:not(:disabled){min-height:52px;font-size:18px}}
+@media(prefers-reduced-motion:reduce){#guidescr::before,#guide *,#guide *::before,.woke{animation:none!important}}
+
+/* ---------- a bottle is opened: real glass, and two letters under brass portholes ---------- */
+#dealscr .ev{position:relative}@media(min-width:761px){#bottleart{height:clamp(190px,37vh,370px)}}
+#bottleart svg svg{filter:drop-shadow(0 7px 5px #0009)}
+#dealcards{gap:clamp(18px,3vw,38px);perspective:1100px;padding-top:58px;align-items:stretch}
+.dk{--c1:#04343c;--c2:#1fa898;position:relative;width:min(290px,calc((100vw - var(--side,0px) - 70px)/2));padding:0;border:0;background:none;color:#3a2208;text-align:center;transform-style:preserve-3d;animation:dkin .75s calc(.15s + var(--i)*.16s) cubic-bezier(.2,1.2,.4,1) backwards}@keyframes dkin{0%{opacity:0;transform:translateY(120px) rotateX(-50deg)}}
+.dk,.dk:hover:not(:disabled){filter:none;box-shadow:none}.dkin{position:relative;display:flex;flex-direction:column;align-items:center;height:100%;min-height:232px;transform-style:preserve-3d;transition:transform .3s;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--ty,0))}.dk:is(:hover,:focus-visible) .dkin{--ty:-12px}.dk:focus-visible{outline:none}
+/* the letter: a scroll on two wooden rods */
+.dkpaper{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;width:calc(100% - 22px);margin:8px 0 9px;padding:74px 20px 40px;background:radial-gradient(ellipse at 18% 24%,#fff4,#0000 40%),radial-gradient(ellipse at 84% 78%,#8a5a2433,#0000 46%),linear-gradient(90deg,#7a4a1a88,#0000 9% 91%,#7a4a1a99),linear-gradient(#5a3410aa,#0000 26px calc(100% - 30px),#5a3410bb),linear-gradient(#f3e0b0,#e2c485);box-shadow:0 0 0 2px #2a1606,0 24px 30px #000b,inset 0 0 26px #7a4a1a66}
+.dkpaper::before,.dkpaper::after{content:'';position:absolute;left:-13px;right:-13px;height:18px;border-radius:9px;background:radial-gradient(circle at 8px 50%,#ffe9a4 0 4px,#8a5a1c 5px 8px,#0000 8.5px),radial-gradient(circle at calc(100% - 8px) 50%,#ffe9a4 0 4px,#8a5a1c 5px 8px,#0000 8.5px),linear-gradient(#e0a060,#8a4a1c 45%,#3a1a08);box-shadow:0 0 0 2.5px #02090b,0 6px 9px #0009}.dkpaper::before{top:-9px}.dkpaper::after{bottom:-9px}
+/* the porthole stands proud of the page */
+.dkhole{position:absolute;z-index:2;top:-52px;left:50%;width:124px;height:124px;margin-left:-62px;border-radius:50%;transform:translateZ(46px);background:conic-gradient(from 200deg,#8a5a1c,#fff6cf 10%,#dcae52 20%,#7d5418 38%,#e9c36a 52%,#fffbe0 60%,#a8742a 76%,#e9c36a 90%,#8a5a1c);box-shadow:0 0 0 3px #02090b,0 16px 20px #000a,inset 0 2px 1px #fff8}
+.dkhole::before{content:'';position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(from -4deg,#fff6cf 0 2deg,#5e3a0e 2deg 8deg,#0000 8deg 45deg);-webkit-mask:radial-gradient(closest-side,#0000 86%,#000 87% 94%,#0000 95%);mask:radial-gradient(closest-side,#0000 86%,#000 87% 94%,#0000 95%)}
+.dkglass{position:absolute;inset:11px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 3px #02090b,inset 0 10px 18px #000c;background:repeating-conic-gradient(from 0deg at 50% 0,#fff2 0 7deg,#0000 7deg 20deg),radial-gradient(circle at 50% 24%,var(--c2),var(--c1) 82%)}
+.dkglass::before{content:'';position:absolute;left:-60%;right:-60%;top:62%;height:80%;background:radial-gradient(ellipse 15px 7px at 15px 0,#0000 96%,color-mix(in srgb,var(--c2) 70%,#fff) 98%) 0 0/30px 100%;opacity:.45;animation:dkwave 3s linear infinite}@keyframes dkwave{to{transform:translateX(30px)}}
+.dkglass svg{position:absolute;inset:14px;width:calc(100% - 28px);height:calc(100% - 28px);overflow:visible;filter:drop-shadow(0 8px 5px #000b);animation:dkbob 3.2s ease-in-out infinite alternate}@keyframes dkbob{0%{transform:translateY(3px) rotate(-5deg)}to{transform:translateY(-4px) rotate(5deg)}}
+.dkglass::after{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse 46% 26% at 36% 17%,#fffc,#fff3 55%,#0000 72%),radial-gradient(ellipse 60% 20% at 62% 95%,#fff6,#0000);box-shadow:inset 0 0 0 2px #fff4,inset 0 -6px 14px #0008}
+.dk h3{margin:0 0 5px;font:400 24px/1.02 'Limelight',serif;color:#6a1c10;text-shadow:0 1px 0 #fff8}.dk p{margin:0;font:700 20px/1.1 'Cormorant',serif;font-variant-numeric:lining-nums;color:#3a2208;text-wrap:balance}.dk .meh{color:#5a4020}
+.dk .worth{margin-top:4px;color:#0b5a3c}.dk .bad{position:relative;margin-top:9px;padding-top:9px;color:#a81a10}.dk .bad::before{content:'';position:absolute;left:50%;top:0;width:110px;margin-left:-55px;height:2px;background:linear-gradient(90deg,#0000,#a81a10,#0000)}
+.dkband{position:absolute;z-index:2;bottom:-10px;left:50%;min-width:148px;padding:9px 30px 11px;transform:translateX(-50%) translateZ(34px);font:700 17px/1 'Cormorant SC',serif;color:#fff0d0;text-shadow:0 1px 2px #3a0408;white-space:nowrap;background:linear-gradient(90deg,#0005,#0000 20% 80%,#0005),linear-gradient(#e2503a,#a81a1c 55%,#6a0a12);clip-path:polygon(0 0,100% 0,calc(100% - 13px) 50%,100% 100%,0 100%,13px 50%)}
+.dk:is(:hover,:focus-visible) .dkhole{box-shadow:0 0 0 3px #02090b,0 16px 20px #000a,0 0 34px 6px #ffd86b99}.dk:is(:hover,:focus-visible) .dkpaper{background-color:#fff;box-shadow:0 0 0 2px #2a1606,0 0 0 5px #ffd86b,0 30px 36px #000b,inset 0 0 26px #7a4a1a44}
+.dk[data-kind=curse] .dkpaper{background:radial-gradient(ellipse at 84% 20%,#1a060488,#0000 40%),radial-gradient(ellipse at 10% 90%,#1a060488,#0000 44%),linear-gradient(90deg,#3a1a0a99,#0000 9% 91%,#3a1a0a99),linear-gradient(#d8bc88,#b8905a)}
+@media(max-height:820px) and (min-width:761px){#bottleart{height:clamp(150px,31vh,260px)}#dealcards{padding-top:44px}.dkhole{width:100px;height:100px;margin-left:-50px;top:-42px}.dkpaper{padding:60px 18px 34px}.dkin{min-height:204px}.dk h3{font-size:21px}.dk p{font-size:18px}}
+@media(max-width:760px){#dealcards{flex-direction:column;align-items:center;gap:26px;padding:14px 0 12px;width:100%}.dk{width:min(94vw,390px);text-align:left}.dkin{min-height:0}.dkpaper{width:calc(100% - 26px);align-items:flex-start;justify-content:center;min-height:104px;padding:17px 16px 24px 106px;margin:9px 0}.dkhole{top:50%;left:-1px;width:104px;height:104px;margin:-55px 0 0}.dk h3{font-size:21px;margin-bottom:2px}.dk p{font-size:17.5px;line-height:1.06}.dk .bad{margin-top:4px;padding-top:5px}.dk .bad::before{left:0;margin:0;width:100%;background:linear-gradient(90deg,#a81a10,#0000)}.dkband{left:auto;right:12px;bottom:-7px;min-width:0;padding:7px 24px 8px;font-size:15px;transform:translateZ(34px)}}
+@media(max-height:560px) and (min-width:561px){#bottleart{height:110px}}
+@media(prefers-reduced-motion:reduce){.dk,.dkglass::before,.dkglass svg{animation:none!important}}
+
+/* ---------- the log: six bookmarks, big enough for a thumb ---------- */
+#ledscr #tabs button{max-height:92px}#ledscr #tabs svg,#ledscr #tabs .ink svg{height:min(42px,56%);margin:0}#ledscr #tabs button{font-size:16px}
+#ledscr.slim #tabs{gap:5px}#ledscr.slim #tabs button{font-size:15px}
+@media(max-width:620px){#ledscr.slim #tabs{inset:auto 46px calc(100% + 8px) 2px;height:60px;gap:3px}#ledscr.slim #tabs button{height:53px;padding:5px 1px 6px;flex:1 1 0;font-size:12.5px;gap:1px;box-shadow:inset 0 0 0 1px #02090b,inset 0 0 0 2px #c9983f,2px 0 5px #0008}#ledscr.slim #tabs button span{display:block}#ledscr.slim #tabs .sel{height:60px;flex:1.18 1 0;padding-bottom:8px;box-shadow:inset 0 0 0 1px #02090b,inset 0 0 0 3px #f3d484,inset 0 0 18px #ffc65a66}#ledscr.slim #tabs .sel span{font-size:13px}#ledscr.slim #tabs svg,#ledscr.slim #tabs .ink svg{height:27px;margin:0}#ledscr.slim #tabs .sel svg{height:30px}
+ #ledscr.slim #bx,#ledscr.slim #bx:hover{right:-10px;top:-62px}#ledscr.slim #book.one{margin-top:74px;height:calc(100dvh - 200px)}#ledscr.slim #subs button,#ledscr.slim #subs button.sel{height:36px;padding:9px 12px 5px;font-size:15px}#ledscr.slim #subs button.sel{height:40px}#ledscr.slim #subs.many button,#ledscr.slim #subs.many button.sel{padding:9px 6px 5px;font-size:13px}#ledscr.slim #bnav{margin-top:58px}}
+.bagain{display:block;margin:12px auto 4px;padding:9px 24px 11px;border:0;border-radius:20px;font:700 17px/1 'Cormorant SC',serif;color:#fff3d2;background:linear-gradient(#1f7480,#0a3642);box-shadow:inset 0 0 0 2px #c9983f,0 0 0 2px #02090b55,0 3px 6px #0006;text-transform:none}.bagain:hover{filter:brightness(1.2)}
+
+/* ---------- small repairs ---------- */
+#stormbar[hidden]{display:none}#stormbar.unlock{animation:gaugein 1.1s cubic-bezier(.2,1.3,.4,1)}@keyframes gaugein{0%{opacity:0;transform:translateX(-120%)}55%{filter:brightness(2.2)}}
+@media(max-width:760px){#setscr .set:has(#qual){grid-template-columns:32px 1fr}#qual{grid-column:1/3;margin:2px 0 6px}#qual button{min-width:0;min-height:44px;padding:4px 2px 6px;font-size:clamp(13px,4vw,16px)}}
+.bliq{animation:bliq 5s linear infinite}@keyframes bliq{to{transform:translateX(-56px)}}@media(prefers-reduced-motion:reduce){.bliq{animation:none}}
+body:has(#dealscr.show) #say,body:has(#guidescr.show) #say{opacity:0!important;visibility:hidden}
+
+/* ---------- nothing on top of anything else ---------- */
+#guide li+li::before{z-index:1}
+.gwin>svg{max-width:none}
+/* labels sit on a small dark plate, clear of the teeth and the shine */
+.gauge span,#stext{inset:0 0 0 14px;padding:0;display:grid;place-items:center;z-index:2;line-height:1}#gulpbar span,#hexbar span,#stormbar #stext{background:radial-gradient(ellipse 52px 15px,#02090be8 55%,#02090b99 76%,#0000)}
+/* the count of a charm sits inside a round brass tag */
+.boon b{background:linear-gradient(#fff0b8,#d9a548)!important;color:#2c1804!important;text-shadow:none!important;border-radius:9px;padding:1px 5px 2px!important;box-shadow:0 0 0 2px #02090b;min-width:17px;text-align:center}
+#circle{white-space:nowrap}
+#crewbox button,#shopbtn{border:0;border-image:none;border-radius:9px;background:linear-gradient(#fff2,#0000 45%),linear-gradient(#17525c,#06222a);box-shadow:inset 0 0 0 1.5px #02090b,inset 0 0 0 3px #c9983f,0 0 0 2.5px #02090b,0 5px 9px #000a}
+#crewbox button{min-height:30px;padding:3px 12px 5px}#crewbox{gap:8px}#list{-webkit-mask:linear-gradient(#000 calc(100% - 26px),#0000);mask:linear-gradient(#000 calc(100% - 26px),#0000);padding-bottom:26px}
+@media(max-width:760px){#haul #hullbox{padding:13px 24px 8px 22px}#hullbox .k{font-size:12px}#hullbox #purse1{min-width:0;flex:1.75!important}#haulv{font-size:clamp(14px,4.2vw,17px)!important}#hullbox>div{padding:0 3px}#bank{padding:0 14px 2px 20px;font-size:15px!important;min-width:94px;white-space:nowrap}
+ #crewbox button{min-height:28px;padding:2px 4px 4px;font-size:13px}#crewbox{gap:7px}#shopbtn{min-height:52px;padding:0 6px 3px}.side #bottle{margin-top:12px;margin-right:6px}}
+@media(max-width:400px){#guide h2{white-space:nowrap;font-size:min(8.8vw,36px)}#guide h2::before,#guide h2::after{display:none}}
+#bottle.held{animation:pulse .5s infinite!important}
+@media(max-width:1000px) and (min-width:761px) and (min-height:821px){.side #bottle{margin-bottom:236px!important}}
+/* phones held sideways: gauges in a second column, one row of buttons */
+@media(max-height:560px){#hud{display:flex!important;flex-flow:column wrap;align-content:flex-start;gap:0 16px;width:auto!important;height:calc(100dvh - 150px)}#hud>#money,#hud>#where,#hud>#belltower,#hud>#stormbar,#hud>.gauge{flex:none;width:188px}#hud>#stormbar,#hud>.gauge{box-sizing:border-box}#hud>#jobs{width:188px}#hud>#stats{display:none}#hud>#boons{position:static;width:188px;margin-top:9px}#circle{font-size:13px}#where{flex-wrap:wrap}#say{font-size:15px}
+ #krakscr.kside{grid-template-columns:minmax(0,1fr) 300px!important;padding:8px 12px 10px!important}}
+@media(max-height:560px) and (min-width:761px){#corner{flex-direction:row;gap:2px;left:8px;bottom:8px}#corner .ob,.side .ob{width:46px;font-size:0}#corner .ob>i,.side .ob>i{width:42px;height:42px}.side{bottom:8px!important;right:calc(var(--side) + 6px)}.side #bottle{margin-bottom:72px!important}
+ #dock{bottom:8px!important}#bar{display:flex!important;flex-direction:row;flex-wrap:nowrap;justify-content:center;gap:10px;padding:0 56px 0 100px;box-sizing:border-box}#bar #roll{order:0;min-width:0!important;width:190px;height:58px;font-size:22px;padding:0 20px 3px}#bar #crewbox{order:1;flex-direction:column;gap:6px;justify-self:auto}#crewbox button{min-width:0;min-height:24px;padding:1px 9px 3px;font-size:13px}
+ #haul #hullbox{height:62px!important;padding:11px 30px 8px 26px!important}#haulv{font-size:20px!important}#bank{height:60px!important;font-size:18px!important}#peek{left:8px;top:8px;bottom:auto;font-size:0}#peek i,#peek svg{width:38px!important;height:38px!important}}
+@media(max-height:560px) and (min-width:761px){#hud>#money,#hud>#where,#hud>#belltower,#hud>#stormbar,#hud>.gauge{width:226px}#hud>.gauge,#hud>#boons{width:180px}#peek{width:42px;overflow:hidden}#draftscr h2{font-size:28px;margin-left:40px}}
+@media(max-height:560px){#krakscr.kside .kclose{display:none}}
+@media(max-width:1000px) and (min-width:761px) and (min-height:821px){.side #bottle{margin-bottom:262px!important}}
+#guide li svg{overflow:visible}#guideok,#guideok:hover:not(:disabled){padding-left:112px}@media(max-width:760px){#guideok,#guideok:hover:not(:disabled){padding:8px 24px 4px 88px}}
+@media(max-height:560px){.kside .kpanel{align-self:stretch!important;gap:4px!important;padding:14px 12px 10px!important;}.kside .kart{display:none!important}.kside .ksay{display:none}.kside .ktake,.kside .ktake:hover:not(:disabled){min-height:56px!important}#krakscr.kside .khead p{font-size:13px}#krakscr.kside .khead h2{font-size:26px}#krakscr.kside .kpurse{margin-right:56px}}
+@media(max-height:560px){.kside .kn .kin{scale:.82}}
+@media(max-width:345px){#setscr .set{grid-template-columns:28px minmax(0,1fr) 82px 40px;gap:6px;font-size:16px}#setscr .set:has(#qual){grid-template-columns:28px 1fr}#setscr .set input[type=range]{min-width:0;width:100%}#calm{grid-column:3/5;justify-self:end}#ledscr.slim #tabs button{font-size:10.5px}#ledscr.slim #tabs .sel span{font-size:11.5px}}
+@media(max-width:345px){#bar #roll{width:138px;padding:0 8px 3px;font-size:21px}#bar{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important}#crewbox button{font-size:11.5px}#shopbtn{font-size:14px!important}}
 </style>
 </head>
 <body>
@@ -1235,7 +1338,7 @@ body:has(#draftscr.show) #corner,body:has(#dealscr.show) #corner,body.duel #k3{o
  <div id="hud">
   <div id="money">$0.00</div><div id="where"><span id="pearls" class="purse" title="Pearls"></span><span id="circle"></span></div>
   <div id="belltower"><div id="bells"></div></div>
-  <div id="stormbar" data-tip><em></em><div><i id="sfill"></i><span id="stext"></span><b id="plock"></b></div></div>
+  <div id="stormbar" data-tip hidden><em></em><div><i id="sfill"></i><span id="stext"></span></div></div>
   <div id="gulpbar" class="gauge" data-tip hidden><em></em><div><i></i><span></span></div></div>
   <div id="hexbar" class="gauge" data-tip hidden><em></em><div><i></i><span></span></div></div>
   <div id="jobs" hidden><button id="jobhead" title="Show or hide the tasks [T]"><i></i><b>Tasks</b><u></u></button><div id="joblist"></div></div>
@@ -1268,7 +1371,7 @@ body:has(#draftscr.show) #corner,body:has(#dealscr.show) #corner,body.duel #k3{o
 <section class="screen show" id="title">
  <div class="fan"><i></i><i></i><i></i><i></i></div>
  <div><h1 class="logo"><span>HOUSE</span><span class="l2">ALWAYS WINS II</span></h1><div class="tagline">Spin his wheel. Ring seven bells. Raise the ship.</div></div>
- <div class="menu"><div id="saveinfo"></div><button id="enter"><span>Come aboard</span></button><div class="objs"><button id="tkrak" class="ob"><i></i><span class="purse cnt"></span>The Kraken</button><button id="tlog" class="ob"><i></i>The log</button><button id="how" class="ob"><i></i>How to play</button><button id="tset" class="ob"><i></i>Settings</button></div><div class="fine">Game made by: FreeZ / Matīss Jasnovs. Version 3.3</div></div>
+ <div class="menu"><div id="saveinfo"></div><button id="enter"><span>Come aboard</span></button><div class="objs"><button id="tkrak" class="ob"><i></i><span class="purse cnt"></span>The Kraken</button><button id="tlog" class="ob"><i></i>The log</button><button id="how" class="ob"><i></i>How to play</button><button id="tset" class="ob"><i></i>Settings</button></div><div class="fine">Game made by: FreeZ / Matīss Jasnovs. Version 3.4</div></div>
 </section>
 <section class="screen" id="dealscr"><div class="ev"><div id="bottleart"></div><h2 id="dealtitle"></h2><div class="say" id="dealtext"></div></div><div class="cards" id="dealcards"></div></section>
 <section class="screen" id="draftscr"><h2 id="drafttitle">The net comes up</h2><div class="cards" id="draftcards"></div><div class="fine">Set a wedge on its twin to raise its stars, up to three.</div><button id="draftskip" class="plate">Throw them all back</button><button id="peek" class="ob" aria-label="See your wheel"><i></i>Your wheel</button><div id="peekbox"><canvas width="900" height="900"></canvas><div id="peeklist"></div></div></section>
@@ -1283,7 +1386,7 @@ body:has(#draftscr.show) #corner,body:has(#dealscr.show) #corner,body.duel #k3{o
  </div><div class="pfoot"><button data-close class="platered">Resume</button><button id="reset"><i data-ic="skull"></i><span>Wipe save</span></button></div></div></section>
 <section class="screen" id="hexscr"><h2 id="hextitle"></h2><div class="say" id="hextext"></div><div id="hexcards"></div><div class="hexfoot"><span class="hexsay">Turn one over. You cannot say no.</span><button id="hexok" hidden><i class="iris"></i><b>Let it in</b></button><button id="hexre" hidden><b>Throw it back</b><small></small></button></div></section>
 <section class="screen" id="tradescr"><div class="tdesk"><div class="thead"><span id="tradeface"></span><div><h2>Davy Jones makes you an offer</h2><div class="say" id="tradetext"></div></div></div><div id="tradecards"></div><button id="tradeno">No deal</button></div></section>
-<section class="screen" id="guidescr"><div id="guide" role="dialog" aria-labelledby="gh"><span class="gtag"></span><h2 id="gh"></h2><div class="gpic"></div><ol></ol><button id="guideok"></button></div></section>
+<section class="screen" id="guidescr"><div id="guide" role="dialog" aria-modal="true" aria-labelledby="gh"><header class="gtop"><div class="gmed"><span></span></div><span class="gtag"></span><h2 id="gh"></h2></header><ol></ol><button id="guideok"></button></div></section>
 <section class="screen" id="hardscr"><div class="hrib">Welcome to</div><h2 id="hardname"></h2><div class="say">Nobody comes down here by accident. This time the sea plays too.</div><div id="hardlist"></div><button id="hardok" class="platered">I can take it</button></section>
 <section class="screen" id="end"><div class="maw" aria-hidden="true"><i class="mlight"></i><i class="mt"></i><i class="mb"></i></div>
  <h1 class="logo"><span id="endtitle">THAT WAS NOT THE SUN</span></h1><div class="say" id="endsay"></div><div id="endstats"></div><div id="endown"></div><h3 id="marktitle">Keep one relic when you wake</h3><div class="cards" id="marks"></div>
@@ -1320,7 +1423,7 @@ const UPGRADES=[
 ['horn','The Fog Horn',2,480,1.7,6,l=>l?`every 5th link pays ×${1+.5*l}`:'every link pays the same'],
 ['salvage','Salvage Rights',1,90,1.7,5,l=>l?`after a bite, next landing pays ×${1+l}`:'a bite is a bite'],
 ['baro','The Barometer',2,420,1,1,flag('Maelstroms unlocked','no Maelstroms')],
-['tasks','The Task Board',2,460,1,1,flag('three tasks at a time, paid in pearls','no tasks')],
+['tasks','The Task Board',3,3e3,1,1,flag('three tasks at a time, paid in pearls','no tasks')],
 ['glow','Hungry Glow',2,500,1.75,6,l=>`glowing wedge pays ×${3+l}`],
 ['hand2','Second Hand',3,3500,1,1,flag('a second pointer pays 60%','one pointer')],
 ['crew','Ghost Crew',3,4200,1,1,flag('they spin and bank for you [A]','you turn the wheel')],
@@ -1512,7 +1615,7 @@ function takeHex(s,h){s.hex=0;s.hexDone.push(h.id);boon(s,h.name,h.e,h.n,{curse:
 // a turned curse can go back in the water for pearls. Every time costs one pearl more, until the voyage ends
 const hexCost=s=>1+s.hexRolls;
 function rerollHex(s){s.boons=s.boons.filter(b=>!b.curse);s.hex=HEXEVERY;s.hexRolls++}
-/* Tasks. The Task Board opens them after bell 2: three at a time, and a finished one makes room for the next.
+/* Tasks. The Task Board opens them after bell 3: three at a time, and a finished one makes room for the next.
  of(s) is a counter that only goes up, so a task just remembers where it started. big: one at a time, after three others. */
 const JOBS=[
 ['glow',n=>`Land ${n} glowing wedges`,[6,8,11],s=>s.glows,'glow'],
@@ -2777,20 +2880,35 @@ add(nets(sdCoat,[-3.05,3.10,-.60],[3.05,5.06,1.15],.045),navy,0,0,0,arms,{cast:1
  const cr=[];for(let i=0;i<5;i++)cr.push([new T3.SphereGeometry(1,18,12),TR(rnd(.04),4.86-i*.12,.40+i*.03,.3,0,(i%2?1:-1)*.12,.19+.02*i,.085,.10)]);add(mergeG(cr),redM,0,0,0,body);
  const Bn=[];clump(Bn,1.62,4.80,-.05,8,.13,0,-.10,.040);clump(Bn,-1.75,4.77,.05,10,.15,.2,.10,.040);clump(Bn,-.95,5.0,-.02,5,.07,.1,.2,.028);add(mergeG(Bn),barnM,0,0,0,arms,{cast:1})}
 // hands: palm behind the rail, four webbed fingers over the front, thumb hooked round from below. One skin
-const hands=[];const handM=hide({roughness:.32});
+const hands=[];
+// every finger lifts from the knuckle and the thumb swings open. aW: how much each vertex belongs to finger 1 to 4, aH: to the thumb.
+// The lift angles are uniforms, so the fingers cost nothing. aW is smooth, so the webbing stretches between two fingers instead of tearing
+const KN=[.235,-.035],TN=[.03,-.155],LIFT=[0,1].map(()=>({uF:{value:new T3.Vector4()},uH:{value:0}}));
+const bends=(m,u,key)=>{const was=m.onBeforeCompile;m.onBeforeCompile=q=>{if(was)was(q);Object.assign(q.uniforms,u);const rot=`mat2 fr(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}`;
+  q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aW;attribute float aH;uniform vec4 uF;uniform float uH;'+rot).replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nobjectNormal.yz=fr(uH*aH)*fr(-dot(aW,uF))*objectNormal.yz;')
+   .replace('#include <project_vertex>',`{vec2 kn=vec2(${KN}),th=vec2(${TN});transformed.yz=fr(-dot(aW,uF))*(transformed.yz-kn)+kn;transformed.yz=fr(uH*aH)*(transformed.yz-th)+th;}\n#include <project_vertex>`)};m.customProgramCacheKey=()=>'bend'+key;return m};
 {const fx=[-.225,-.075,.075,.215],fl=[.93,1.04,1.0,.86],fr2=[.060,.064,.062,.054],RB=.075,caps=[],claws=[],cp2=(a,b,r,s)=>caps.push([...a,...b,r,s]);
  fx.forEach((x,i)=>{const r=fr2[i],o=RB+r*.86,sp=x*.24,k=fl[i],p=[[x*.80,.20,-.20],[x,.245*k,-.035],[x+sp*.35,.165*k,.150],[x+sp*.55,.005,o+.028],[x+sp*.6,-.128*k,.085+r*.35]];// knuckle, first joint, over the front, and curled in under
   for(let j=0;j<4;j++)cp2(p[j],p[j+1],r*[1.16,1.12,1.0,.90][j],r*[1.12,1.0,.90,.70][j]);p.slice(1,4).forEach((q,j)=>cp2(q,[q[0]+.001,q[1],q[2]],r*[1.24,1.17,1.05][j],r*[1.24,1.17,1.05][j]));claws.push([p[4],p[3],r])});
  cp2([-.15,.17,-.20],[.15,.17,-.20],.105,.10);cp2([0,.20,-.20],[.02,.38,-.33],.150,.125);cp2([-.17,.06,-.155],[.17,.06,-.155],.075,.07);
- const th=[[-.17,.15,-.20],[-.315,.03,-.155],[-.345,-.115,-.045],[-.325,-.125,.085]];cp2(th[0],th[1],.092,.076);cp2(th[1],th[2],.072,.062);cp2(th[2],th[3],.062,.044);claws.push([th[3],th[2],.060]);
+ const th=[[-.17,.15,-.20],[-.315,.03,-.155],[-.372,-.110,-.045],[-.392,-.098,.062]];cp2(th[0],th[1],.092,.076);cp2(th[1],th[2],.072,.062);cp2(th[2],th[3],.062,.044);claws.push([th[3],th[2],.060]);
  const sd=(x,y,z)=>{let d=9;for(const c of caps){const e=sCap(x,y,z,c[0],c[1],c[2],c[3],c[4],c[5],c[6],c[7]);if(e<d+.03)d=smin(d,e,.026)}
   // webbing: a thin skin that dips between the fingers
   for(let i=0;i<3;i++){const x0=fx[i],x1=fx[i+1],t=clamp((x-x0)/(x1-x0)),sag=Math.sin(t*PI);if(x<x0-.02||x>x1+.02)continue;const w=Math.max(Math.abs(S2((y*.95)**2+(z*1.05)**2)-(.178-.030*sag))-.012,-(z*.75+y*.66-.02+.0*sag),(z*.62-y*.78)-.045+.075*sag,x0-x,x-x1);d=smin(d,w,.022)}
   return Math.max(d,(RB-.004)-S2(y*y+z*z))};
- const pale=C(0x7aa48c);const g=nets(sd,[-.45,-.24,-.44],[.42,.52,.27],.0165,(c,x,y,z,a,b,e,ao)=>{const n=mot(x*2.6,y*2.6,z*2.6);c.copy(K0).lerp(pale,smooth(-.02,-.16,y)*.5);c.lerp(K1,smooth(.05,.30,y)*.55);if(n>.2)c.lerp(K1,(n-.2)*.8);let k=1;for(const q of caps)if(Math.abs(q[0]-q[3])<.0011&&q[1]==q[4])k=Math.min(k,S2((x-q[0])**2+(y-q[1])**2+(z-q[2])**2)/(q[6]*1.35));c.lerp(K3,(1-smooth(.75,1.05,k))*.28);c.multiplyScalar(.28+.72*smooth(.05,.9,ao))});
+ const pale=C(0x7aa48c);const g=nets(sd,[-.50,-.24,-.44],[.42,.52,.27],.0165,(c,x,y,z,a,b,e,ao)=>{const n=mot(x*2.6,y*2.6,z*2.6);c.copy(K0).lerp(pale,smooth(-.02,-.16,y)*.5);c.lerp(K1,smooth(.05,.30,y)*.55);if(n>.2)c.lerp(K1,(n-.2)*.8);let k=1;for(const q of caps)if(Math.abs(q[0]-q[3])<.0011&&q[1]==q[4])k=Math.min(k,S2((x-q[0])**2+(y-q[1])**2+(z-q[2])**2)/(q[6]*1.35));c.lerp(K3,(1-smooth(.75,1.05,k))*.28);c.multiplyScalar(.28+.72*smooth(.05,.9,ao))});
  const clawG=mergeG(claws.map(([p,q,r])=>{const d=new V3(p[0]-q[0],p[1]-q[1],p[2]-q[2]).normalize(),P=new V3(...p),a=P.clone().addScaledVector(d,-.02),b=P.clone().addScaledVector(d,.060).add(new V3(0,0,-.004)),e=P.clone().addScaledVector(d,.135).add(new V3(0,0,-.035));return[tube([a.toArray(),b.toArray(),e.toArray()],t=>r*.66*Math.pow(1-t,.7)+.001,12,8)]}));
- const clawM=std({color:C(0x120c08),roughness:.18,envMapIntensity:1.4});
- for(const s of[-1,1]){const w=new T3.Group(),h=new T3.Group();w.scale.x=s;arms.add(w);h.applyMatrix4(gripM);h.q0=h.quaternion.clone();w.add(h);add(g,handM,0,0,0,h,{cast:1});add(clawG,clawM,0,0,0,h,{cast:1});hands.push(h)}}
+ {// finger i owns capsules i*7 to i*7+3; the thumb owns three after the palm
+  const seg=(p,c)=>{const a=[c[3]-c[0],c[4]-c[1],c[5]-c[2]],w=[p[0]-c[0],p[1]-c[1],p[2]-c[2]],t=clamp((a[0]*w[0]+a[1]*w[1]+a[2]*w[2])/(a[0]*a[0]+a[1]*a[1]+a[2]*a[2]||1));return[S2((w[0]-a[0]*t)**2+(w[1]-a[1]*t)**2+(w[2]-a[2]*t)**2)-mix(c[6],c[7],t),t]};
+  for(const G of[g,clawG]){const P=G.attributes.position,W=new Float32Array(P.count*4),H=new Float32Array(P.count);
+   for(let i=0;i<P.count;i++){const p=[P.getX(i),P.getY(i),P.getZ(i)];if(G===clawG){const n=i/(P.count/5)|0;n>3?H[i]=1:W[i*4+n]=1;continue}let sum=0,best=9,part=0;const k=[];
+    for(let f=0;f<4;f++){let d=9,on=0;for(let j=0;j<4;j++){const[e,t]=seg(p,caps[f*7+j]);if(e<d){d=e;on=j==0?0:j==1?smooth(0,.7,t):1}}const w=1/(Math.max(0,d)+.006)**3;k.push(w);sum+=w;part+=w*on;best=Math.min(best,d)}
+    let td=9,to=0;for(let j=0;j<3;j++){const[e,t]=seg(p,caps[31+j]);if(e<td){td=e;to=j?1:smooth(.35,1,t)}}
+    const pd=Math.min(seg(p,caps[28])[0],seg(p,caps[29])[0],seg(p,caps[30])[0]);
+    if(td<best&&td<pd+.02)H[i]=to;else for(let f=0;f<4;f++)W[i*4+f]=k[f]/sum*(part/sum)}
+   G.setAttribute('aW',new T3.BufferAttribute(W,4));G.setAttribute('aH',new T3.BufferAttribute(H,1))}}
+ const clawM=()=>std({color:C(0x120c08),roughness:.18,envMapIntensity:1.4});
+ for(const s of[-1,1]){const w=new T3.Group(),h=new T3.Group();w.scale.x=s;arms.add(w);h.applyMatrix4(gripM);h.q0=h.quaternion.clone();w.add(h);const u=LIFT[hands.length];add(g,bends(hide({roughness:.32}),u,'skin'),0,0,0,h,{cast:1});add(clawG,bends(clawM(),u,'claw'),0,0,0,h,{cast:1});h.p0=h.position.clone();hands.push(h)}}
 
 // ---------- particles
 const NS=700,sp=new Float32Array(NS*3),sc=new Float32Array(NS*3),ss=new Float32Array(NS),sv=new Float32Array(NS*4);let si=0;
@@ -2890,7 +3008,7 @@ let W=1,H=1,q='high',frameMs=16,lastNow=0,slowFor=0,time=0,play=0,wantPlay=0,tit
 const ptr=new T3.Vector2(),look=new T3.Vector2(),shC=new T3.Vector2(.5,.5),flash=new T3.Vector4();let flashA=0;
 const onPtr=e=>{ptr.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2)};addEventListener('pointermove',onPtr,{passive:true});
 const st={get info(){return{fps:Math.round(1000/frameMs),quality:q}}};
-const gripA=[0,0],qa=new Q4(),xA=new V3(1,0,0),va=new V3(),vb=new V3(),qv=new V3(),cp=new V3(),cl=new V3();
+let glance=0;const gripA=[0,0],qa=new Q4(),xA=new V3(1,0,0),va=new V3(),vb=new V3(),qv=new V3(),cp=new V3(),cl=new V3();
 function sizeAll(){const d=Math.min(window.devicePixelRatio||1,Q[q].dpr),w=Math.max(2,Math.round(W*d)),h=Math.max(2,Math.round(H*d));R.setPixelRatio(1);R.setSize(w,h,false);
  rtS.setSize(w,h);rtL.setSize(w,h);const w2=w>>1||1,h2=h>>1||1;rtA.setSize(w2,h2);rtA2.setSize(w2,h2);rtM.setSize(w2,h2);rtRay.setSize(w>>2||1,h>>2||1);B.forEach((b,i)=>b.setSize(Math.max(1,w>>(i+1)),Math.max(1,h>>(i+1))));
  mAO.uniforms.px.value.set(1/w2,1/h2);mPre.uniforms.px.value.set(.75/w,.75/h);mFX.uniforms.px.value.set(1/w,1/h);cu.asp.value=w/h;sparkM.uniforms.uPx.value=bub.material.uniforms.uPx.value=h*1.1;setCam()}
@@ -2936,6 +3054,22 @@ st.title=b=>{b=!!b;if(titleOn===b&&wantPlay==(b?0:1))return;titleOn=b;wantPlay=b
 st.finale=p=>{phase=p|0;phT=0;const v=phase!==4;[rig,cap,floor,back,left,right].forEach(o=>o.visible=v);jellies.forEach(j=>j.visible=v);shafts.forEach(j=>j.visible=v);props.forEach((g,i)=>g.visible=v&&TH===THEMES[i]);
  if(phase==1){shock(1);shake=.3;st.mood('shock',9);eyeT=0;botOn=false;riseT=1;bubK=2;doFlash(0x9ffff0,.8)}if(phase==2){shake=.12;st.mood('shock',60)}if(phase==3){shake=.2}
  if(phase==0){uFin.value=0;dive=0;eyeT=0;cu.blood.value=0;rig.position.y=WY;st.mood('idle')}};
+// ---------- what his hands do while he waits. f: how far finger i is up at time t (4 is the thumb), palm: how far the hand leans off the rail
+const hump=u=>u>0&&u<1?Math.sin(u*PI)**1.5:0,plate2=(t,d,e=.35)=>smooth(0,e,t)*smooth(d,d-e,t);
+const FID={
+ drum:{d:1.9,f(t,i){if(i>3)return 0;const o=[.27,.18,.09,0][i];let v=0;for(let r=0;r<3;r++)v=Math.max(v,hump((t-o-r*.5)/.30));return v*.62}},
+ tap:{d:1.5,f:(t,i)=>i?i>3?0:hump(t/1.5)*.08:Math.max(hump(t/.28),hump((t-.46)/.28),hump((t-.92)/.28))*.72},
+ ripple:{d:2.8,two:1,f:(t,i)=>i>3?0:Math.max(0,Math.sin(t*5.2-i*.95))*.55*plate2(t,2.8)},
+ stretch:{d:2.8,two:1,palm:t=>hump(t/2.8)*.16,f:(t,i)=>hump((t-[.18,.12,.06,0,.25][i])/2.4)*[.92,.84,.88,1,.8][i]},
+ twiddle:{d:3.2,palm:t=>plate2(t,3.2,.5)*.38,f:(t,i)=>plate2(t,3.2,.45)*(i>3?.65+.25*Math.sin(t*9):.62+.42*Math.sin(t*9-i*1.25))},
+ slap:{d:1.1,palm:t=>Math.max(hump(t/.36),hump((t-.5)/.36))*.24,f:(t,i)=>Math.max(hump(t/.36),hump((t-.5)/.36))*(i>3?.4:.30)}};
+let fid=null,fidT=0,fidW=2.2,fidWas='';const palmK=[0,0],wr=new V3(.02,.40,-.34),wq=new V3(),qb=new Q4();
+function fidget(dt,M){
+ if(fid&&(fidT+=dt)>FID[fid.k].d+.15)fid=null;
+ if(M!=fidWas&&!fid&&!phase){if(M=='angry')fidW=0;if(M=='laugh')fidW=Math.min(fidW,.25)}fidWas=M;
+ if(!fid&&!phase&&(fidW-=dt)<=0){const r=Math.random(),k=M=='angry'?r<.6?'drum':'slap':M=='laugh'?'slap':r<.26?'drum':r<.44?'ripple':r<.60?'tap':r<.84?'twiddle':'stretch';fid={k,h:Math.random()*2|0};fidT=0;fidW=2.2+Math.random()*3.2}
+ for(let h=0;h<2;h++){const a=fid&&(FID[fid.k].two||fid.h==h)?FID[fid.k]:null,v=i=>(a?a.f(fidT,i):0)+(phase?0:i>3?.03:.035*(1+Math.sin(time*.9+i*1.3+h*2)));LIFT[h].uF.value.set(v(0),v(1),v(2),v(3));LIFT[h].uH.value=v(4);palmK[h]=a&&a.palm?a.palm(fidT):0}}
+st.fidget=(k,h=0,t=0)=>{fid={k,h};fidT=t;fidW=5};
 // ---------- frame
 st.update=(dt,g)=>{
  g=g||{};dt=clamp(dt||0,0,.1);{const want=phase?0:1;if(side1!=want){side1+=(want-side1)*Math.min(1,dt*2.5);if(Math.abs(want-side1)<.002)side1=want}}
@@ -2964,13 +3098,16 @@ st.update=(dt,g)=>{
  // the Captain
  if(moodT>0){moodT-=dt;if(moodT<=0)moodN='idle'}const M=moodN;if((blinkT-=dt)<0)blinkT=2+Math.random()*4;blink=damp(blink,blinkT<.12&&M!='shock'?1:0,40,dt);
  const L=M=='laugh'?[.10,-.12+Math.sin(time*13)*.06,Math.sin(time*6)*.06,.75+Math.sin(time*13)*.25]:M=='angry'?[.24,.12,rnd(.04),.62]:M=='shock'?[-.10,-.14,Math.sin(time*18)*.03,1]:M=='offer'?[.18,.08,.14,.22]:M=='talk'?[.06,.02,0,.35+.4*Math.abs(Math.sin(time*11)*Math.sin(time*5.3))]:[0,0,0,.42+.06*Math.sin(time*1.4)];
+ fidget(dt,M);const gl=M=='idle'&&!phase?1:0;{const n=time*.21,c=n-Math.floor(n);glance=damp(glance,gl*(c>.62&&c<.86?(Math.floor(n)%2?1:-1):0),3.2,dt)}L[2]+=glance*.10;
  lean=damp(lean,L[0],5,dt);headX=damp(headX,L[1],8,dt);headZ=damp(headZ,L[2]+Math.sin(time*.4)*.035,6,dt);openJ=damp(openJ,L[3],14,dt);
  look.x=damp(look.x,ptr.x,7,dt);look.y=damp(look.y,ptr.y-.35,7,dt);eyeU.uLook.value.copy(look);eyeU.uPup.value=damp(eyeU.uPup.value,M=='shock'?.13:M=='angry'?.2:.30,6,dt);const ek=(M=='angry'?1.5:1)*(1+frz*.4+duelK*.3);eyeU.uCol.value.setRGB(2.8*ek,(M=='angry'||duelK?.9:2.0)*ek,(M=='angry'?.15:.45)*ek);
  lids.forEach((l,i)=>l.children[0].rotation.x=mix(M=='shock'?-1.1:M=='angry'?.02:M=='laugh'?.16:M=='offer'?.05:-.14,1.05,blink));
- const br=Math.sin(time*1.3);head.position.set(look.x*.05,HY+br*.022,lean);head.rotation.set(headX+.10-look.y*.08,look.x*.24,headZ-look.x*.05);jawG.rotation.x=openJ*.40;jawG.position.y=JP[1]-openJ*.05;cap.position.y=-dive*4.2;body.position.y=br*.010;body.position.z=lean*.12;mouthM.color.copy(C(0xa01828,.5+openJ*.9));
+ const br=Math.sin(time*1.3);head.position.set(look.x*.05,HY+br*.022,lean);head.rotation.set(headX+.10-look.y*.08,look.x*.24+glance*.20,headZ-look.x*.05);jawG.rotation.x=openJ*.40;jawG.position.y=JP[1]-openJ*.05;cap.position.y=-dive*4.2;body.position.y=br*.016;body.rotation.z=Math.sin(time*.4)*.010+glance*.012;body.position.z=lean*.12;mouthM.color.copy(C(0xa01828,.5+openJ*.9));
  fins.forEach((f,i)=>{const s=i?1:-1;f.rotation.y=s*(.25+Math.sin(time*2.2+i)*.12+(M=='angry'?-.35:0));f.rotation.z=s*Math.sin(time*1.6)*.06});
- // a grip only ever rolls around the rail it holds
- hands.forEach((h,i)=>{gripA[i]=damp(gripA[i],M=='laugh'?Math.sin(time*13+i)*.07:M=='angry'?.10:M=='shock'?-.12:Math.sin(time*.9+i)*.02,10,dt);h.quaternion.copy(h.q0).multiply(qa.setFromAxisAngle(xA,gripA[i]))});
+ // a grip rolls around the rail it holds, and leans off it when the fingers play
+ hands.forEach((h,i)=>{gripA[i]=damp(gripA[i],M=='laugh'?Math.sin(time*13+i)*.07:M=='angry'?.10:M=='shock'?-.12:Math.sin(time*.9+i)*.02,10,dt);const b=palmK[i];qb.setFromAxisAngle(xA,-b);h.quaternion.copy(h.q0).multiply(qb).multiply(qa.setFromAxisAngle(xA,gripA[i]));
+  // a leaning palm turns about the wrist, so the sleeve never comes apart
+  h.position.copy(h.p0);if(b)h.position.add(wq.copy(wr).sub(va.copy(wr).applyQuaternion(qb)).applyQuaternion(h.q0))});
  lureK=damp(lureK,1,1.1,dt);const lk=lureK*(.86+.10*Math.sin(time*5.3)+.06*Math.sin(time*13.7))*(1+punch*.6)*(phase>=2?.1:1);lure.material.color.copy(C(duelK?0xff5030:frz>.5?0x70ffe8:0xffe9a0,.3+3.4*lk));lureH.material.uniforms.k.value=lk*1.0;lureH.material.uniforms.col.value.copy(C(duelK?0xff4020:frz>.5?0x40ffe0:0xffc860));lureH.quaternion.copy(head.quaternion).invert().multiply(cam.quaternion);lureL.intensity=2.0*lk;lureL.color.copy(lureH.material.uniforms.col.value);hideU.uLure.value.copy(lureL.color).multiplyScalar(lk);
  // finale: he sinks away from the light, and the light is not the sun
  if(phase){uFin.value=damp(uFin.value,[0,.45,1.45,3.0,3.5][phase],phase==3?.55:.8,dt);if(phase==1)shake=Math.max(shake,.035);if(phase==2){dive=damp(dive,1,.55,dt);rig.position.y=WY-dive*4.2}if(phase==3)shake=Math.max(shake,.02+uFin.value*.012)}
@@ -4003,7 +4140,7 @@ function createKraken({D,ART,get,buy,sfx,close,calm,lost,buyBack}){
  el.addEventListener('pointerdown',e=>{mx=e.clientX;my=e.clientY;moved=now();if(hypot((mx-cx)/(.27*B),(my-cy)/(.22*B))<1&&!e.target.closest('button')){eye.bl=1;kick=max(kick,.25)}}); // do not poke her
  // the panel is as tall as its longest gift, so choosing another never shifts anything
  const roomy=()=>{const P=q('.kpanel'),L=['h3','.kwhat','.ksay','.karm b'].map(s=>P.querySelector(s));let m=0;P.style.minHeight='';take.classList.add('long');for(const a of D.ARMS)a.n.forEach((g,i)=>{[g.name,g.text,a.say,a.name].forEach((t,j)=>L[j].textContent=t);take.textContent=i?`Take ${a.n[i-1].name} first`:'Take the gift';q('.kcost').innerHTML=`<b>${g.cost}</b><i>${PEARL}</i>`;m=max(m,P.offsetHeight)});P.style.minHeight=m+'px';shown='';if(on)panel()};
- const place=()=>{el.classList.toggle('kside',innerWidth>=1000&&innerWidth/innerHeight>1.12);el.classList.toggle('kphone',innerWidth<620);roomy();layout();const r=sea.getBoundingClientRect();ox=r.left;oy=r.top;arms.forEach(m=>m.wait=[])};
+ const place=()=>{el.classList.toggle('kside',innerWidth/innerHeight>1.12&&(innerWidth>=1000||innerHeight<=560));el.classList.toggle('kphone',innerWidth<620);roomy();layout();const r=sea.getBoundingClientRect();ox=r.left;oy=r.top;arms.forEach(m=>m.wait=[])};
  let visit=0;
  function open(){finish();visit++;waking.clear();fly.length=bits.length=inks.length=rings.length=0;const s=G(),f=k=>D.GIFTS.findIndex(g=>state(g,s)==k);el.classList.toggle('still',still());sel=max(0,f('can')>=0?f('can'):f('poor'));shown='';q('.kx').innerHTML=document.getElementById('bx').innerHTML;stall();place();on=true;draw();if(!still())arms.forEach(m=>{m.lit=0;m.fast=2.2});else arms.forEach(m=>m.lit=m.to);
   eye.open=eye.lid=0;eye.joy=eye.cross=0;eye.blink=3;eye.bl=0;moved=-9;cancelAnimationFrame(raf);last=performance.now();paint(0);raf=requestAnimationFrame(frame);setTimeout(()=>{if(on)nodes[sel].focus({preventScroll:true})},30)}
@@ -4069,8 +4206,9 @@ function createBook({D,ART,get,fmt,short,clock,paint,sound,close}){
  const W=r=>D.WEDGES.filter(w=>w.r===r||r===1&&w.r===0),wl=(r,s)=>W(r).map(w=>wedge(w,s)),cnt=(l,f)=>`${l.filter(f).length} of ${l.length}`;
  const PRIZE=['Free cast','Free cast','Free cast, one more shark','Free cast with a legend','Free cast, one more shark','Free cast with a legend','The surface'];
  const tile=(i,v,t,f)=>`<div>${md(i,'',f)}<p><b>${v}</b><span>${t}</span></p></div>`;
- // [id, icon, tab, leather, blocks]
- const CATS=[
+ const again=k=>get().seen['g_'+k]?[`<button class="bagain" data-g="${k}">Show me how it works</button>`]:[];
+ // the parts of the log: [id, icon, name, leather, blocks]
+ const PARTS=[
  ['voyage','wheel','Voyage','sea',s=>[head(D.voyageName(s.voyage),`Voyage ${s.voyage}. ${num(D.fathoms(s))} fathoms to the surface.`,'wheel'),
   `<div class="b7" aria-label="${s.bells} of 7 bells rung">${[...Array(7)].map((_,i)=>`<i class="${i<s.bells?'on':''}">${I('bell')}</i>`).join('')}</div>`,
   `<div class="b4">${tile('gold',fmt(s.total),'Total won')}${tile('haul',fmt(s.best),'Best haul','chest')}${tile('chain',s.bestChain,'Longest chain','fools')}${tile('glass',clock(s.time),'Time aboard')}</div>`,
@@ -4082,7 +4220,7 @@ function createBook({D,ART,get,fmt,short,clock,paint,sound,close}){
  ['waters','tide','Waters','rust',s=>{const c=v=>'×'+(+v.toFixed(2)),odds=D.odds(s);return[head('The Waters','What your next landing is worth. These all multiply.','tide'),
   row('A coin is worth',fmt(D.coin(s)),'coin'),row(`Your chain of ${s.chain}`,c(D.chainX(s)),'fools'),row('Each chain link',`+${15+5*s.L.fools}%`,'fools'),row('Glowing wedge',c(D.glowX(s)),'glow'),row('Second glow',s.L.glow2?c(D.glow2X(s)):'From bell 5','glow2'),row('Inner ring',s.L.ring?`${c(D.ringX(s,1))}, ${c(D.ringX(s,3))} or ${c(D.ringX(s,7))}`:'From bell 4','ring'),row('Chance to pay double',s.L.twin||D.twinChance(s)?`${Math.round(D.twinChance(s)*100)}%`:'From bell 5','twin'),row('Extra pointers',s.L.hand2?`${D.hands(s).length}, at 60%`:'From bell 3','hand2'),row('Bells rung',`+${5*s.bells}%`,'bell'),row('Deeds',`+${4*s.ach.length}%`,'trophy'),
   sec('What bites'),row('A shark takes',Math.round(D.biteShare(s)*100)+'%','shark'),row('The kraken takes',Math.round(D.krakenShare(s)*100)+'%','kraken'),
-  {...sec('The Maelstrom'),brk:1},'<p class="bp">Hit each lit wedge as it passes the pointer. A miss costs a second and a half. Hit them all for half as much again.</p>',row('Good spins to wake it',s.L.baro?D.stormNeed(s):'From bell 2','baro'),row('How long it lasts',D.stormLen(s).toFixed(1)+' s','glass'),
+  {...sec('The Maelstrom'),brk:1},'<p class="bp">Hit each lit wedge as it passes the pointer. A miss costs a second and a half. Hit them all for half as much again.</p>',row('Good spins to wake it',s.L.baro?D.stormNeed(s):'From bell 2','baro'),row('How long it lasts',D.stormLen(s).toFixed(1)+' s','glass'),...again('storm'),
   sec('Casting the net'),`<p class="bp">You choose one of ${D.has('nets3')?'four':'three'} wedges. Today the net brings up:</p>`,[1,2,3,4].map(r=>`<div class="bo o${r}"><span>${D.RARITY[r]}</span><u style="--w:${(odds[r]*100).toFixed(1)}%"></u><b>${(odds[r]*100).toFixed(odds[r]&&odds[r]<.1?1:0)}%</b></div>`).join(''),row('Next cast',s.freeDredge?'Free':fmt(D.dredgePrice(s)),'net')]}],
  ['bells','bell','Bells','sea',s=>[head('Seven Bells','Each one adds 5% to all winnings.','bell',`${s.bells} of 7`),...D.DUELS.map(([k],i)=>{const q=D.duelSpec({...s,bells:i,mercy:0}),n=D.bellPearls({...s,bells:i+1});return ent('sm bell'+(s.bells>=i?'':' un'),'c_'+k,`${i+1}. ${D.CURSES[k][0]}`,`<em>${s.bells>i?'Rung':fmt(D.toll({...s,bells:i}))}</em>`,`<p>${D.CURSES[k][1]}${i===6?' Halfway through he loses his temper.':''}</p><small>${q.marks} gold wedges. Hit ${q.need} in ${q.spins} spins.</small><small class="rw">${PRIZE[i]}${`, ${n} pearl${n>1?'s':''}`}</small>`,'bell')})]],
  ['bottles','msg','Bottles','rust',s=>[head('Bottles','One drifts past every 30 spins.','msg',cnt(D.BOTTLES,b=>s.met[b.id])),...D.BOTTLES.map(b=>bottle(b,s))]],
@@ -4090,25 +4228,35 @@ function createBook({D,ART,get,fmt,short,clock,paint,sound,close}){
  ['curses','hex','Curses','ink',s=>{const open=s.seen.hex||Object.keys(s.hexed).length,q=(x,got,ic,body)=>open||got?ent('sm'+(got?'':' lock blur'),got?ic:'hex',got?x.name:fog(x.name),'',body(got?t=>t:fog)):ent('sm lock mystery','hex','?','','<p class="nf">Something is down there.</p>');
   return[head('Curses and trades',open?'Curses come after a Maelstrom, trades after a bell.':'What the deep does to people who make noise.','hex',`${cnt(D.HEXES,h=>s.hexed[h.id])}`,'ink'),
   sec('Curses','Curses',open?'':'After the first Maelstrom','red'),...(open?[`<p class="bp">The gauge fills in ${D.HEXEVERY} spins. Then you turn over one of three. Outlast a curse and the sea pays ${D.HEXPAY} spins of pay. Throw one back for pearls and draw again. Each time costs one pearl more.</p>`]:[]),...D.HEXES.map(h=>q(h,s.hexed[h.id],'h_'+h.id,f=>`<p>${f(h.text+'.')}</p><small>${f('For '+h.n+' spins')}</small>`)),
-  sec('Davy Jones’ trades','Trades',`${cnt(D.TRADES,x=>s.dealt[x.id])}`),'<p class="bp">After a bell he offers two. Take one or none. A trade ends when you ring the next bell.</p>',...D.TRADES.map(t=>{const got=s.dealt[t.id];return ent('sm'+(got?'':' lock blur'),got?t.ic:'contract',got?t.name:fog(t.name),'',`<p><u class="tgood">+</u>${got?t.good+".":fog(t.good)}</p><p><u class="tbad">−</u>${got?t.bad+".":fog(t.bad)}</p>`)})]}],
- ['favour','kraken','Favour','ink',s=>{const have=D.GIFTS.filter(g=>D.has(g.id)).length;return[head('The Kraken’s Favour','Bought with pearls. Yours for good.','kraken',`${have} of ${D.GIFTS.length}`,'ink'),...(have?[]:['<p class="bp">Nothing here yet. Bring her pearls, and every gift she gives you is written down on this page.</p>']),...D.ARMS.map(a=>{const own=a.n.filter(g=>D.has(g.id));return own.length?`<div class="ba"><h4><span>${a.name}</span><em class="pips pearl" aria-label="${own.length} of ${a.n.length}">${a.n.map((g,i)=>`<s${i<own.length?' class="on"':''}></s>`).join('')}</em></h4>${own.map(g=>`<p class="on"><b>${g.name}</b><span>${g.text}</span></p>`).join('')}</div>`:''}).filter(Boolean)]}],
- ['tasks','tasks','Tasks','rust',s=>[head('The Task Board',s.L.tasks?'Three hang at a time. Each one pays pearls.':'The Locker sells the board after bell 2.','tasks',`${s.tasks} done`),...(s.L.tasks?s.jobs.map(j=>{const x=D.jobOf(j);return ent('sm',x.ic,x.t(j.n),'',`<p>${num(D.jobAt(s,j))} of ${num(j.n)}</p><small class="rw">${j.pay} pearl${j.pay>1?'s':''}</small>`)}):['<p class="nf">Nothing is nailed up yet.</p>'])]],
+  ...again('hex'),sec('Davy Jones’ trades','Trades',`${cnt(D.TRADES,x=>s.dealt[x.id])}`),'<p class="bp">After a bell he offers two. Take one or none. A trade ends when you ring the next bell.</p>',...D.TRADES.map(t=>{const got=s.dealt[t.id];return ent('sm'+(got?'':' lock blur'),got?t.ic:'contract',got?t.name:fog(t.name),'',`<p><u class="tgood">+</u>${got?t.good+".":fog(t.good)}</p><p><u class="tbad">−</u>${got?t.bad+".":fog(t.bad)}</p>`)}),...again('trade')]}],
+ ['favour','kraken','Favour','ink',s=>{const have=D.GIFTS.filter(g=>D.has(g.id)).length;return[head('The Kraken’s Favour','Bought with pearls. Yours for good.','kraken',`${have} of ${D.GIFTS.length}`,'ink'),...(have?[]:['<p class="bp">Nothing here yet. Bring her pearls, and every gift she gives you is written down on this page.</p>']),...D.ARMS.map(a=>{const own=a.n.filter(g=>D.has(g.id));return own.length?`<div class="ba"><h4><span>${a.name}</span><em class="pips pearl" aria-label="${own.length} of ${a.n.length}">${a.n.map((g,i)=>`<s${i<own.length?' class="on"':''}></s>`).join('')}</em></h4>${own.map(g=>`<p class="on"><b>${g.name}</b><span>${g.text}</span></p>`).join('')}</div>`:''}).filter(Boolean),...again('favour')]}],
+ ['tasks','tasks','Tasks','rust',s=>[head('The Task Board',s.L.tasks?'Three hang at a time. Each one pays pearls.':'The Locker sells the board after bell 3.','tasks',`${s.tasks} done`),...(s.L.tasks?s.jobs.map(j=>{const x=D.jobOf(j);return ent('sm',x.ic,x.t(j.n),'',`<p>${num(D.jobAt(s,j))} of ${num(j.n)}</p><small class="rw">${j.pay} pearl${j.pay>1?'s':''}</small>`)}):['<p class="nf">Nothing is nailed up yet.</p>']),...again('tasks')]],
  ['deeds','trophy','Deeds','wine',s=>[head('Deeds','Each one adds 4% to all winnings.','trophy',cnt(D.ACH,a=>s.ach.includes(a.id))),...D.ACH.map(a=>`<div class="bd${s.ach.includes(a.id)?' on':''}"><i></i><p><b>${a.name}</b><span>${a.desc}</span></p></div>`)]]];
+ // six bookmarks. Each chapter binds a few parts, and every part gets a flag of its own along the edge: [id, icon, tab, leather, [part, flag]...]
+ // a part without a flag brings its own
+ const part=k=>PARTS.find(p=>p[0]===k),bind=(k,flag)=>s=>part(k)[4](s).map((b,i)=>i?b:{...(typeof b==='string'?{h:b}:b),keep:1,brk:1,t:flag||part(k)[2],mark:flag});
+ const CATS=[
+  ['voyage','wheel','Voyage','sea',[['voyage','Voyage'],['bells','Bells'],['waters','Waters']]],
+  ['wedges','silver','Wedges','rust',[['wedges'],['legends','Legends']]],
+  ['stores','chest','Locker','sea',[['stores']]],
+  ['finds','msg','Finds','rust',[['bottles','Bottles'],['relics','Relics'],['favour','Gifts']]],
+  ['curses','hex','Perils','ink',[['curses']]],
+  ['deeds','trophy','Deeds','wine',[['deeds','Deeds'],['tasks','Tasks']]]].map(([k,i,n,c,p])=>[k,i,n,c,s=>p.flatMap(([a,f])=>{const o=bind(a,f)(s);o[0].part=a;return o}),p]);
  // ---- pouring blocks into pages
- let pages=[],start={},marks={},at=0,busy=0,narrow=false,size='';const per=()=>narrow?1:2;
+ let from={},pages=[],start={},marks={},at=0,busy=0,narrow=false,size='';const per=()=>narrow?1:2;
  const M=document.createElement('div');M.className='page r meas';M.setAttribute('aria-hidden','true');book.append(M);
  function pour(c,s){const p=fill(c,s,''),n=p[0].length;if(n>1&&p[0][n-1].left>p[2]*.55){const q=fill(c,s,' tight');if(q[0].length<n)return q}return p}
  function fill(c,s,tt){const bl=c[4](s).map(b=>typeof b==='string'?{h:b}:b);M.innerHTML=`<div class="in${tt}">${bl.map(b=>b.h).join('')}</div>`;
   const box=M.firstChild,H=box.clientHeight,el=[...box.children].slice(0),out=[],mk=[];
   // a block may hold several elements side by side in the flow, so remember which block each one came from
   const own=[];bl.forEach((b,i)=>{const t=document.createElement('template');t.innerHTML=b.h;for(let n=t.content.childElementCount;n--;)own.push(i)});
-  const top=[],end=[];el.forEach((e,j)=>{const i=own[j];if(top[i]===undefined)top[i]=e.offsetTop;end[i]=e.offsetTop+e.offsetHeight});
+  from={};const top=[],end=[];el.forEach((e,j)=>{const i=own[j];if(top[i]===undefined)top[i]=e.offsetTop;end[i]=e.offsetTop+e.offsetHeight});
   let a=0,sect='',run='';const cut=b=>{const left=H-(end[b-1]-top[a]),last=b>=bl.length;out.push({h:bl.slice(a,b).map(x=>x.h).join(''),run:a?`${c[2]}${run?'<i></i>'+run:''}`:'',cls:tt+' '+(!last&&left<H*.17&&b-a>2?'even':''),left,tail:left>132?engrave(out.length+c[2].length):''});a=b;run=b<bl.length&&!bl[b].t?sect:''};
   bl.forEach((b,i)=>{if(i>a){let e=i;while(bl[e]&&bl[e].keep&&e+1<bl.length)e++;if(b.brk||end[i]-top[a]>H||b.keep&&end[e]-top[a]>H)cut(i)}
-   if(b.mark)mk.push([b.mark,out.length]);if(b.t)sect=b.t});
+   if(b.mark)mk.push([b.mark,out.length]);if(b.part)from[b.part]=out.length;if(b.t)sect=b.t});
   cut(bl.length);M.innerHTML='';return[out,mk,H]}
  function build(){const s=get();narrow=innerWidth<980;book.classList.toggle('one',narrow);$('ledscr').classList.toggle('slim',narrow);size=innerWidth+'x'+innerHeight;pages=[];start={};marks={};
-  for(const c of CATS){if(!narrow&&pages.length%2)pages.push(null);start[c[0]]=pages.length;const[p,m]=pour(c,s);marks[c[0]]=m;pages.push(...p)}if(!narrow&&pages.length%2)pages.push(null)}
+  for(const c of CATS){if(!narrow&&pages.length%2)pages.push(null);start[c[0]]=pages.length;const[p,m]=pour(c,s);marks[c[0]]=m;for(const[a]of c[5])if(a!==c[0])start[a]=pages.length+(from[a]||0);pages.push(...p)}if(!narrow&&pages.length%2)pages.push(null)}
  const put=(el,i)=>{const p=pages[i];el.innerHTML=p?`${p.run?`<div class="run">${p.run}</div>`:''}<div class="in ${p.cls}">${p.h}${p.tail}</div><span class="no">${i+1}</span>`:p===null?engrave(i>>1,'blank')+`<span class="no">${i+1}</span>`:'';const c=el.querySelector('canvas');if(c)paint(c)};
  const catAt=i=>CATS.reduce((a,c)=>start[c[0]]<=i?c[0]:a,CATS[0][0]);
  function tabs(){const cur=catAt(at);[...$('tabs').children].forEach((b,j)=>{const k=CATS[j][0];b.classList.toggle('sel',k===cur);b.setAttribute('aria-selected',k===cur)});subs(cur);$('bprev').disabled=at<=0;$('bnext').disabled=at+per()>=pages.length}
@@ -4144,7 +4292,7 @@ function createBook({D,ART,get,fmt,short,clock,paint,sound,close}){
   note.hidden=false;const off=()=>{note.hidden=true;sound(0)};$('dnok').onclick=off;$('dngo').onclick=()=>{off();go(start.deeds)};setTimeout(()=>$('dngo').focus({preventScroll:true}),60)}
  let sx=null;book.addEventListener('pointerdown',e=>sx=e.clientX);book.addEventListener('pointerup',e=>{if(sx!==null&&Math.abs(e.clientX-sx)>60)go(at+(e.clientX<sx?per():-per()));sx=null});
  // pour again at another size, and stay in the same chapter
- function relay(k){const c=k||(pages.length?catAt(at):'voyage'),was=!k&&pages.length?at-start[c]:0,n=narrow;build();const next=CATS[CATS.findIndex(x=>x[0]===c)+1],lim=(next?start[next[0]]:pages.length)-1;at=n===narrow?Math.min(start[c]+was,lim):start[c];at-=at%per();show()}
+ function relay(k){const c=k||(pages.length?catAt(at):'voyage'),was=!k&&pages.length?at-start[c]:0,n=narrow;build();const next=k?null:CATS[CATS.findIndex(x=>x[0]===c)+1],lim=(next?start[next[0]]:pages.length)-1;at=n===narrow&&!k?Math.min(start[c]+was,lim):start[c];at-=at%per();show()}
  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(pages.length&&!busy)relay()});
  return{open(k){note.hidden=true;relay(k);deeds()},refresh(){if(pages.length)relay()},key(c){if(!note.hidden)return false;if(c==='ArrowRight'||c==='PageDown')go(at+per());else if(c==='ArrowLeft'||c==='PageUp')go(at-per());else return false;return true},resize(){if($('ledscr').classList.contains('show')&&size!==innerWidth+'x'+innerHeight)relay()},go:k=>go(start[k]),get at(){return at},get n(){return pages.length}}}
 
@@ -4199,13 +4347,16 @@ ${[['w0','#b0732a','#5b3209'],['w1','#2f8b93','#0c3b47'],['w2','#9a2420','#3d071
  tasks:()=>hall('hwS')+`<rect x="22" y="34" width="390" height="186" rx="10" fill="url(#hwW)" stroke="${K}" stroke-width="6"/><path d="M22 96H412M22 158H412" stroke="${K}" stroke-opacity=".55" stroke-width="3"/><rect x="14" y="26" width="406" height="16" rx="8" fill="url(#hwB)" stroke="${K}" stroke-width="4"/><rect x="14" y="212" width="406" height="16" rx="8" fill="url(#hwB)" stroke="${K}" stroke-width="4"/>`+slip(92,130,-5,'glow',.4)+slip(216,132,3,'chain',1,1)+slip(340,130,-3,'anchor',.65)+glow(488,130,84)+rep(4,i=>g('hpearl',put('pearlcoin',[448,486,470,500][i],110,44),i*.5))
  });
  const tapW=()=>matchMedia('(hover:none)').matches?'Strike':'Space';
- return k=>`<svg viewBox="0 0 560 250" aria-hidden="true">${DEF}<defs><linearGradient id="hwP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a3fb0"/><stop offset="1" stop-color="#1c0a30"/></linearGradient></defs>${S[k]()}</svg>`;
+ const draw=k=>`<svg viewBox="0 0 560 250" aria-hidden="true">${DEF}<defs><linearGradient id="hwP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a3fb0"/><stop offset="1" stop-color="#1c0a30"/></linearGradient></defs>${S[k]()}</svg>`;
+ draw.kit={K,put,g,word,wheel,pointer,cap,pile,glow,card3,slip,to,rep,at,DEF};return draw;
 })(ART);
 // ---------- the window a bottle drifts past: a brass arch over a living seabed. kind: sea, curse or grand
 const BOTTLEART=(ART=>{
  const K='#02090b',P={sea:['#7fe8d8','#1f8a8e','#0a3a48','#020d14','#0a2a34','#061820','#d8b478','#5a3c1c','#c8fff0'],curse:['#ffb070','#b03a24','#4a1014','#0e0204','#3a0c10','#1c0408','#7a4028','#2a0c0a','#ffc0a0'],grand:['#fffbd8','#f0b83c','#8a4c10','#1c0c02','#5a3208','#2c1604','#ffe08a','#9a5a14','#fff3c0']};
  const rep=(n,f)=>[...Array(n)].map((_,i)=>f(i)).join('');
  const win='M92 318V178C92 78 262 34 450 34S808 78 808 178V318Z';
+ // the bottle itself, lying on its side: a thick glass body, its neck to the right
+ const GL='M262 78H508C552 78 556 120 594 126H640V214H594C556 220 552 262 508 262H262C222 262 206 226 206 170S222 78 262 78Z';
  const kelp=(x,h,c,d)=>`<g class="bk" style="animation-delay:${d}s;transform-origin:${x}px 318px"><path d="M${x} 318C${x-22} ${318-h*.3} ${x+20} ${318-h*.6} ${x} ${318-h}" fill="none" stroke="${c}" stroke-width="5"/>${rep(7,i=>{const y=318-h*(i+1)/8,m=i%2?1:-1;return`<path d="M${x} ${y}Q${x+m*24} ${y-4} ${x+m*30} ${y-26}Q${x+m*8} ${y-20} ${x} ${y}Z" fill="${c}"/>`})}</g>`;
  const tent=(d,w)=>`<g fill="none" stroke-linecap="round"><path d="${d}" stroke="${K}" stroke-width="${w+7}"/><path d="${d}" stroke="#5a3688" stroke-width="${w}"/><path d="${d}" stroke="#a87ad0" stroke-width="${w*.3}" transform="translate(-4 -4)"/><path d="${d}" stroke="#f4c4d8" stroke-width="${w*.42}" stroke-dasharray=".1 ${w*.8}" transform="translate(4 4)"/></g>`;
  const coral=(x,s,c)=>`<g transform="translate(${x} 318) scale(${s})" fill="none" stroke-linecap="round"><path d="M0 0V-40M0 -14Q-26 -20 -28 -52M0 -24Q24 -30 26 -66M-20 -34Q-40 -38 -42 -58M16 -44Q34 -46 42 -62M0 -40Q-4 -60 4 -80" stroke="${K}" stroke-width="16"/><path d="M0 0V-40M0 -14Q-26 -20 -28 -52M0 -24Q24 -30 26 -66M-20 -34Q-40 -38 -42 -58M16 -44Q34 -46 42 -62M0 -40Q-4 -60 4 -80" stroke="${c}" stroke-width="10"/><path d="M-2 -4V-40M-27 -50Q-26 -30 -12 -20M24 -62Q22 -36 8 -28" stroke="#fff" stroke-opacity=".4" stroke-width="2.500"/></g>`;
@@ -4227,12 +4378,90 @@ const BOTTLEART=(ART=>{
  <g transform="translate(300 296) rotate(-14) scale(.9)"><path d="M0 -20L6 -6L21 -5L9 5L13 20L0 11L-13 20L-9 5L-21 -5L-6 -6Z" fill="#f08a4a" stroke="${K}" stroke-width="4" stroke-linejoin="round"/></g><g transform="translate(604 300) scale(.9)"><path d="M0 12C-26 12 -24 -18 0 -22C24 -18 26 12 0 12ZM0 10V-20M-9 9L-13 -15M9 9L13 -15" fill="#f4d8e0" stroke="${K}" stroke-width="4" stroke-linejoin="round"/></g>
  <circle class="blure" cx="450" cy="172" r="176" fill="url(#bwL)"/>${rep(16,i=>`<path class="bspoke" style="animation-delay:${-i*.4}s" d="M450 172L${(450+Math.cos(i*Math.PI/8-.05)*150).toFixed(0)} ${(172+Math.sin(i*Math.PI/8-.05)*150).toFixed(0)}L${(450+Math.cos(i*Math.PI/8+.05)*150).toFixed(0)} ${(172+Math.sin(i*Math.PI/8+.05)*150).toFixed(0)}Z" fill="#fff" opacity=".2"/>`)}
  ${rep(14,i=>`<circle class="bbub" style="animation-delay:${(-i*.83).toFixed(2)}s" cx="${300+(i*97)%310}" cy="330" r="${3+i%4*2}" fill="#ffffff22" stroke="#fff" stroke-opacity=".75" stroke-width="1.800"/>`)}
- <g class="bfloat">${ART.icon(k).replace('<svg ','<svg x="356" y="84" width="188" height="188" overflow="visible" ')}</g>
+ <ellipse cx="452" cy="300" rx="190" ry="15" fill="#000" opacity=".4"/>
+ <g class="bfloat"><defs><clipPath id="bgC"><path d="${GL}"/></clipPath><linearGradient id="bg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eafff8" stop-opacity=".62"/><stop offset=".2" stop-color="${p[0]}" stop-opacity=".22"/><stop offset=".6" stop-color="${p[2]}" stop-opacity=".12"/><stop offset="1" stop-color="${p[3]}" stop-opacity=".72"/></linearGradient><linearGradient id="bg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p[0]}" stop-opacity=".5"/><stop offset="1" stop-color="${p[2]}" stop-opacity=".92"/></linearGradient><linearGradient id="bg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0c890"/><stop offset=".5" stop-color="#b07840"/><stop offset="1" stop-color="#5a3414"/></linearGradient><radialGradient id="bg4" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#ff8a6a"/><stop offset=".5" stop-color="#c42a22"/><stop offset="1" stop-color="#5a0810"/></radialGradient></defs>
+  <path d="${GL}" fill="none" stroke="${K}" stroke-width="13" stroke-linejoin="round" opacity=".75"/><path d="M640 134H676Q684 170 676 206H640Z" fill="url(#bg3)" stroke="${K}" stroke-width="5" stroke-linejoin="round"/><path d="M652 142V198M665 146V194" stroke="#5a3414" stroke-width="3" stroke-dasharray="7 5"/>
+  <g clip-path="url(#bgC)"><rect x="180" y="60" width="480" height="220" fill="url(#bg1)"/><g class="bliq"><path d="M130 204Q158 194 186 204T242 204T298 204T354 204T410 204T466 204T522 204T578 204T634 204T690 204V290H130Z" fill="url(#bg2)"/><path d="M130 204Q158 194 186 204T242 204T298 204T354 204T410 204T466 204T522 204T578 204T634 204T690 204" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="3"/></g>
+  ${ART.icon(k).replace('<svg ','<svg x="296" y="88" width="160" height="160" overflow="visible" ')}
+  <path d="M236 226Q360 262 520 240" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="16" stroke-linecap="round"/></g>
+  <path d="${GL}" fill="none" stroke="#f2fffb" stroke-opacity=".72" stroke-width="4" stroke-linejoin="round"/><path d="M604 122Q598 170 604 218" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="7" stroke-linecap="round"/>
+  <path d="M250 102Q330 88 470 94" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="13" stroke-linecap="round"/><path d="M494 97L514 101" stroke="#fff" stroke-opacity=".9" stroke-width="11" stroke-linecap="round"/><path d="M226 134Q216 158 219 188" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="9" stroke-linecap="round"/><path d="M588 138H624" stroke="#fff" stroke-opacity=".8" stroke-width="7" stroke-linecap="round"/>
+  <path d="M582 112Q592 170 582 228" fill="none" stroke="${K}" stroke-width="15"/><path d="M582 112Q592 170 582 228" fill="none" stroke="#c99a58" stroke-width="9" stroke-dasharray="7 3"/><path d="M586 206L566 266M588 206L606 262" stroke="${K}" stroke-width="10" stroke-linecap="round"/><path d="M586 206L566 266M588 206L606 262" stroke="#c99a58" stroke-width="5" stroke-linecap="round"/><circle cx="587" cy="206" r="21" fill="${K}"/><circle cx="587" cy="206" r="18" fill="url(#bg4)"/><path d="M587 195V217M579 204H595M578 210Q587 222 596 210" fill="none" stroke="#5a0810" stroke-width="3" stroke-linecap="round"/><ellipse cx="581" cy="197" rx="6" ry="3.500" fill="#fff" opacity=".6"/></g>
  <rect width="900" height="344" fill="url(#bwV)"/></g>
  <g fill="none" stroke-linejoin="round"><path d="${win}" stroke="url(#bwG)" stroke-width="30"/><path d="${win}" stroke="${K}" stroke-width="18"/><path d="${win}" stroke="#7a1c1c" stroke-width="13"/><path d="${win}" stroke="#ffe9a4" stroke-width="7" stroke-linecap="round" stroke-dasharray=".1 21" class="bbulb"/></g>
  ${rep(9,i=>{const a=(i-4)*.3;return`<path d="M450 60L${(450+Math.sin(a-.15)*62).toFixed(1)} ${(60-Math.cos(a-.15)*62).toFixed(1)}Q${(450+Math.sin(a)*74).toFixed(1)} ${(60-Math.cos(a)*74).toFixed(1)} ${(450+Math.sin(a+.15)*62).toFixed(1)} ${(60-Math.cos(a+.15)*62).toFixed(1)}Z" fill="url(#bwG)" stroke="${K}" stroke-width="3.500" stroke-linejoin="round"/>`})}<circle cx="450" cy="50" r="15" fill="${K}"/><circle cx="450" cy="50" r="11.500" fill="#f6ecf0"/><circle cx="446" cy="46" r="4" fill="#fff"/>
  ${tent('M58 322C20 270 40 214 84 214C122 214 118 258 90 254',20)}${tent('M842 322C880 270 860 214 816 214C778 214 782 258 810 254',20)}${tent('M64 330C104 344 136 330 134 306C132 290 114 292 116 304',15)}${tent('M836 330C796 344 764 330 766 306C768 290 786 292 784 304',15)}</svg>`}
 })(ART);
+
+// ---------- when something new wakes up: a page with three brass windows, one small moving scene in each.
+// GUIDES: [colours (see unlock.css), icon, line above, name, [[title, text] x3], button, what lights up afterwards]. KEY in a text is the right key or button.
+// GUIDEART(key, window) draws the scene. Each is 240 by 170 and the water runs on past its edges. Phones show the middle as a round porthole, so keep what matters near 120 85
+const GUIDES=(D=>({
+ storm:['deep','storm','The barometer is falling','Maelstrom',[['Good spins fill it','A new gauge hangs on the left. When it is full, the sea takes the wheel.'],['Strike the lit wedges','The wheel turns by itself. KEY as a lit wedge passes the pointer. Each one pays double.'],['Do not miss','Teeth and empty wedges freeze you for a second and a half.']],'Let it come','stormbar'],
+ hex:['ink','hex','You woke something','Curses',[['The gauge fills','A little with every spin. You cannot stop it.'],['Turn one over','Three cards, face down. The one you turn holds for a few spins.'],['Outlast it',`When it lifts, the sea pays you ${D.HEXPAY} spins of pay.`]],'I am listening','hexbar'],
+ trade:['wood','contract','Davy Jones calls','Trades',[['He gives','Every contract has something good in it.'],['He takes','And something bad. You get both, or you walk away.'],['Until the next bell','Ring one more bell and the deal is over.']],'Show me',''],
+ tasks:['gold','tasks','Nailed to the mast','The Task Board',[['Three at a time','They hang on the left. Pick one to read it.'],['Just play','Spins, banks and catches count by themselves.'],['Paid in pearls','Finish one, get pearls, and a new task takes its place.']],'To work','jobs'],
+ gulper:['moss','gulper','The sharks have changed','Gulpers',[['They are hungry',`For ${D.GULP} spins every shark is a gulper.`],['They eat wedges','Land on one and it swallows a wedge off your wheel.'],['Then they turn back','One meal is enough. Or wait them out.']],'I will be careful','gulpbar'],
+ lost:['ink','kraken','It is not gone yet','Swallowed wedges',[['The Kraken has it','Whatever a gulper eats ends up with her.'],['Buy it back',`After ${D.LOSTREADY} spins she sells it for pearls. Open the Kraken to see.`],['Do not wait too long',`After ${D.LOSTGONE} spins she keeps it for good.`]],'I will be back','krakbtn'],
+ ring:['rose','compass','A wheel within the wheel','The Inner Compass',[['It turns against you','A ring of numbers runs inside the wheel, the other way round.'],['The number counts','What stands under the pointer multiplies your landing, up to ×3.'],['Teeth do not care','A bite is a bite, whatever the ring says.']],'Set it turning','ringx'],
+ crew:['deep','crew','They never left the ship','Ghost Crew',[['They spin for you','Your hands are free. Turn them on or off beside the Spin button.'],['They bank for you','Choose the chain they wait for, or let them bank wisely.'],['They work while you sleep','Come back later and the money is waiting, for up to four hours.']],'All hands','crewbox'],
+ hand2:['gold','hand2','One was not enough','Second Hand',[['Another pointer','It stands a third of the way round the wheel.'],['It pays 60%','Every landing also pays the wedge under the new hand.'],['It never bites','Only the pointer at the top can land you on teeth.']],'Give me a hand',''],
+ glow2:['rose','glow2','Another light in the dark','Twin Lure',[['Two wedges glow','One gold, as before. One pink.'],['Both pay extra','Gold pays more. Pink starts at ×3 and grows with the upgrade.'],['They move','Every spin lights two new wedges. Aim for whichever is safer.']],'Light it',''],
+ favour:['ink','pearlcoin','Something bigger lives below','The Kraken’s Favour',[['Find pearls','Bells, deeds, tasks and clean sweeps of a Maelstrom all pay them.'],['Take them to her','The eye on the right opens her lair.'],['Gifts last for good','What she gives you stays, on this voyage and every other.']],'I will visit','krakbtn'],
+ bottle:['deep','msg','Something is drifting past','Bottles',[['Catch it','KEYE when a bottle floats by. It waits for you.'],['Choose one','Most hold two offers. You can take only one.'],['Read the small print','Red ink is the price. The ribbon says how long it lasts.']],'Uncork it','bottle']
+}))(DESIGN);
+const GUIDEART=((ART,H)=>{
+ const{K,put,g,word,wheel,pointer,cap,pile,glow,card3,slip,to,rep,at}=H,mv=(x,y,s,r=0)=>`<g transform="translate(${x} ${y})${r?` rotate(${r})`:''}">`+s+'</g>',sc=(x,y,k,s)=>`<g transform="translate(${x} ${y}) scale(${k})">${s}</g>`;
+ const T={deep:['#3fc4c4','#0f5866','#03161e'],ink:['#a868e0','#40206c','#0e0420'],wood:['#e8a45c','#74401c','#1c0b04'],gold:['#ffd884','#8a5a18','#1e1004'],moss:['#a8dc5c','#3c661e','#0a1804'],rose:['#ff8ab4','#7c2050','#1c0414']};
+ const sea=(t,s,n)=>{const c=T[t],id='gs_'+t;return`<svg viewBox="0 8 240 154" overflow="visible" aria-hidden="true">${H.DEF}<defs><radialGradient id="${id}" cx=".5" cy=".12" r="1.05"><stop offset="0" stop-color="${c[0]}"/><stop offset=".42" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></radialGradient><linearGradient id="hwP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a3fb0"/><stop offset="1" stop-color="#1c0a30"/></linearGradient></defs><rect x="-160" y="-60" width="560" height="290" fill="url(#${id})"/>
+ <g class="hray">${[[20,24,-30],[84,30,-8],[130,22,14],[184,28,40]].map(([x,w,d])=>`<path d="M${x} -6h${w}l${d+16} 190h-${w+32}Z" fill="#fff" opacity=".07"/>`).join('')}</g><path d="M-160 146Q-80 156 -4 150Q40 138 84 147T170 144T244 150Q320 140 400 148V230H-160Z" fill="${K}" opacity=".5"/><path d="M-160 158Q-60 166 -4 160Q60 150 120 158T244 157Q320 164 400 156V230H-160Z" fill="${K}" opacity=".7"/>${s}${rep(5,i=>`<circle class="gbub" style="animation-delay:${-i*1.4-n}s" cx="${[34,78,122,166,208][i]}" cy="176" r="${2.2+i%3*1.4}" fill="#ffffff22" stroke="#fff" stroke-opacity=".6"/>`)}</svg>`};
+ // a brass gauge like the one on the left of the screen
+ const gauge=(ic,a,b)=>`<rect x="60" y="68" width="138" height="38" rx="19" fill="${K}"/><rect x="62" y="70" width="134" height="34" rx="17" fill="url(#hwB)"/><rect x="66" y="74" width="126" height="26" rx="13" fill="#04141a"/><clipPath id="ggc"><rect x="66" y="74" width="126" height="26" rx="13"/></clipPath><g clip-path="url(#ggc)"><g class="gliq"><path d="M-70 72H60q8 7 0 14t0 14v4H-70Z" fill="${b}"/><path d="M-70 72H60q8 7 0 14t0 14v4" fill="none" stroke="${a}" stroke-width="4"/></g></g><path d="M80 80H178" stroke="#fff" stroke-opacity=".4" stroke-width="4" stroke-linecap="round"/><circle cx="64" cy="87" r="31" fill="${K}"/><circle cx="64" cy="87" r="28.500" fill="url(#hwB)"/><circle cx="64" cy="87" r="23.500" fill="#06222c"/>${put(ic,43,66,42)}`;
+ const disc=(x,y,k,r=30,c='#06222c')=>`<circle cx="${x}" cy="${y}" r="${r+3}" fill="${K}"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#hwB)"/><circle cx="${x}" cy="${y}" r="${r-5}" fill="${c}"/>${put(k,x-r*.72,y-r*.72,r*1.44)}`;
+ const swap=(a,b)=>g('gswA',a)+g('gswB',b),tick=(x,y,k=1)=>sc(x,y,k,`<circle r="24" fill="${K}"/><circle r="21" fill="#2f9a54"/><path d="M-11 1L-3 9L12 -9" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`);
+ // the inner ring: eight numbers
+ const RG=['×1','×1.5','×1','×2','×1','×1.5','×1','×3'],ring=(r,q)=>rep(8,i=>`<path d="M0 0L${at(0,0,(i-.5)*Math.PI/4,r)}A${r} ${r} 0 0 1 ${at(0,0,(i+.5)*Math.PI/4,r)}Z" fill="${['#123844','#1d7f86','#123844','#b8641c','#123844','#1d7f86','#123844','#c42a44'][i]}" stroke="url(#hwB)" stroke-width="2.500"/>`)+RG.map((t,i)=>`<g transform="rotate(${i*45})"><text y="${-r*.66}" text-anchor="middle" font-family="Limelight,serif" font-size="${q}" fill="#fff3c8">${t}</text></g>`).join('')+`<circle r="${r*.24}" fill="url(#hwB)" stroke="${K}" stroke-width="3"/>`;
+ const tap=matchMedia('(hover:none)').matches;
+ const S={
+ storm:[()=>gauge('storm','#d8fff4','#2fb8a8')+rep(3,i=>g('gup',put('coin',[92,122,152][i],122,26),-i*.9)),
+  ()=>`<g>${[[104,60],[78,44]].map(([a,b],i)=>`<ellipse cx="120" cy="96" rx="${a}" ry="${b}" fill="none" stroke="${['#2fa89c','#9ff0e4'][i]}" stroke-width="3" pathLength="100" stroke-dasharray="16 9" class="hwh" style="animation-duration:${[4,2.5][i]}s"/>`).join('')}</g>`+glow(120,94,90)+sc(120,98,.56,g('hturn',wheel({lit:[0,1,3,4,5,7,9,10,11]})))+pointer(120,30,.9)+g('hflash',glow(120,46,34)+word('×2',172,48,30)),
+  ()=>glow(120,85,90,'hwR')+g('gshk',put('shark',40,34,98))+put('hourglass',134,34,60)+word('1.5 s',162,122,24,'#ffb08a')],
+ hex:[()=>gauge('hex','#f0c8ff','#9a48dc')+rep(4,i=>g('gup',`<circle cx="${[86,112,140,168][i]}" cy="132" r="${4+i%2*2}" fill="#c88aff" opacity=".8"/>`,-i*.7)),
+  ()=>glow(120,85,80)+sc(120,88,.86,card3(-62,6,-10,put('hex',-26,-24,52),1)+card3(62,6,10,put('hex',-26,-24,52),1)+g('gflip',swap(card3(0,0,0,put('hex',-28,-26,56),1),card3(0,0,0,put('h_leak',-28,-38,56)+`<path d="M-22 34H22M-14 45H14" stroke="#e8c8ff" stroke-width="4" stroke-linecap="round"/>`)))),
+  ()=>glow(120,90,100)+pile(82,142,4)+pile(120,146,7)+pile(158,142,5)+g('hfloat',put('hourglass',90,30,60))+rep(3,i=>g('gup',put('gold',[66,106,146][i],100,30),-i*.8))],
+ trade:[()=>glow(120,85,100)+g('hfloat',put('purse',72,36,96))+rep(3,i=>g('gdown',put('gold',[74,108,142][i],20,28),-i*.7))+word('+',182,70,46,'#9df0a8'),
+  ()=>glow(120,85,100,'hwR')+g('gshk',put('shark',60,34,112))+word('−',52,74,50,'#ff9a7a')+g('hsink',put('coin',150,96,28)),
+  ()=>glow(120,80,95)+`<g transform="rotate(-8 120 90)" opacity=".9">${put('contract',58,40,96)}</g>`+g('hring',put('bell',92,32,96),0,'140px 40px')],
+ tasks:[()=>`<rect x="14" y="26" width="212" height="116" rx="6" fill="url(#hwW)" stroke="${K}" stroke-width="5"/><path d="M14 64H226M14 104H226" stroke="${K}" stroke-opacity=".55" stroke-width="2.500"/>`+sc(70,86,.62,slip(0,0,-6,'glow',.4))+sc(170,86,.62,slip(0,0,5,'anchor',.7))+sc(120,82,.74,slip(0,0,0,'chain',.95)),
+  ()=>glow(120,85,95)+sc(120,90,.54,g('hturn',wheel()))+pointer(120,26,.8)+g('hpop2',tick(172,124,1),0,'172px 124px'),
+  ()=>glow(120,90,100)+put('pearlcoin',80,56,80)+rep(4,i=>g('gup',put('pearlcoin',[48,84,130,166][i],96,30),-i*.6))],
+ gulper:[()=>glow(120,85,95)+g('hfloat',swap(put('shark',64,28,112),put('gulper',64,28,112))),
+  ()=>glow(120,85,95,'hwR')+g('gchomp',put('gulper',34,30,112))+g('hgone',sc(164,88,.9,`<path d="M0 34L-32 -26Q0 -44 32 -26Z" fill="url(#hwB)" stroke="${K}" stroke-width="5" stroke-linejoin="round"/>${put('pearl',-20,-30,40)}`)),
+  ()=>glow(120,85,95)+g('hfloat',swap(put('gulper',48,34,104),put('shark',48,34,104)))+put('hourglass',150,58,48)],
+ lost:[()=>glow(120,85,110)+put('kraken',56,18,128)+g('hfloat',glow(120,140,30)+put('pearl',98,112,44)),
+  ()=>glow(168,85,80)+g('hthrob',put('pearlcoin',36,40,54)+put('pearlcoin',58,72,54),0,'80px 85px')+to(130,90,'#9ff0d8')+put('silver',150,54,62),
+  ()=>glow(120,85,95,'hwR')+put('hourglass',78,30,84)+g('hsink',put('pearl',148,52,48))],
+ ring:[()=>glow(120,85,100)+sc(120,88,.62,g('hturn',wheel()))+sc(120,88,.62,g('gback',ring(62,15))),
+  ()=>glow(120,60,80)+sc(120,122,.92,g('gring',ring(92,24)))+pointer(120,24,1.1)+g('hflash',word('×3',182,56,34)),
+  ()=>glow(120,85,95,'hwR')+sc(84,92,.6,ring(62,16))+g('gchomp',put('shark',96,34,104))],
+ crew:[()=>glow(120,85,95)+sc(150,96,.5,g('hturn',wheel()))+g('hfloat',put('crew',42,30,92)),
+  ()=>glow(150,90,80)+put('haul',112,52,92)+g('hfloat',put('crew',32,34,74))+rep(3,i=>g('gup',put('coin',[134,156,178][i],50,24),-i*.6)),
+  ()=>`<circle cx="168" cy="48" r="26" fill="#fff6d0"/><circle cx="178" cy="42" r="23" fill="#0f5866"/>${[[46,34],[78,22],[112,40],[60,62],[206,84]].map(([x,y],i)=>`<circle class="hthrob" cx="${x}" cy="${y}" r="${1.6+i%2}" fill="#fff"/>`).join('')}`+pile(80,146,4)+pile(118,150,8)+pile(156,146,6)+g('hfloat',put('crew',82,30,72))],
+ hand2:[()=>glow(120,85,100)+sc(120,90,.56,wheel({lit:[0,4]}))+pointer(120,24,.8)+g('hthrob',`<g transform="translate(120 90) rotate(120) translate(0 -66)">${pointer(0,0,.8)}</g>`,0,'176px 122px'),
+  ()=>glow(120,85,95)+disc(84,80,'gold',38)+disc(158,104,'silver',26)+word('+60%',160,58,24,'#9ff0d8')+word('100%',84,146,19),
+  ()=>glow(120,85,90,'hwR')+put('shark',66,48,104)+`<path d="M58 38L182 140" stroke="${K}" stroke-width="17" stroke-linecap="round"/><path d="M58 38L182 140" stroke="#e8452f" stroke-width="10" stroke-linecap="round"/>`],
+ glow2:[()=>glow(120,85,100)+sc(120,88,.6,wheel({lit:[0]}))+g('hthrob',`<g transform="translate(120 88) scale(.6)"><path d="M0 0L${at(0,0,4.5*Math.PI/6,91)}A91 91 0 0 1 ${at(0,0,5.5*Math.PI/6,91)}Z" fill="#ff6ab4" stroke="url(#hwB)" stroke-width="3"/></g>`,0,'150px 130px')+g('hthrob',glow(120,42,34)),
+  ()=>glow(76,85,70)+g('hfloat',put('glow',42,34,66))+g('hfloat',put('glow2',132,34,66),.6)+word('Gold',76,132,22)+word('Pink',166,132,22,'#ff9ad0'),
+  ()=>glow(120,85,100)+sc(120,92,.58,g('hstop',wheel({lit:[2,7]})))+pointer(120,24,.85)],
+ favour:[()=>glow(120,85,95)+g('hring',put('bell',62,24,78),0,'101px 30px')+put('trophy',120,50,70)+rep(4,i=>g('gup',put('pearlcoin',[56,96,136,164][i],104,30),-i*.6)),
+  ()=>glow(120,85,110)+g('hfloat',put('kraken',54,16,132))+rep(3,i=>g('gup',put('pearlcoin',[70,106,142][i],122,28),-i*.8)),
+  ()=>glow(120,80,100)+g('hrise',put('galleon',64,28,112))+disc(62,122,'gold',17,'#2a1740')+disc(120,134,'castnet',17,'#2a1740')+disc(178,122,'storm',17,'#2a1740')],
+ bottle:[()=>glow(120,85,95)+g('gdrift',put('msg',70,28,100))+`<path d="M-166 124H-6Q14 112 34 124T74 124T114 124T154 124T194 124T246 124H406V230H-166Z" fill="#17707a" opacity=".85"/><path d="M-166 140H-6Q14 130 34 140T74 140T114 140T154 140T194 140T246 140H406V230H-166Z" fill="#0b3a46"/>`,
+  ()=>glow(120,85,95)+[[76,-7,'purse'],[164,7,'siren']].map(([x,r,k],i)=>g('gpick',mv(x,88,`<rect x="-36" y="-50" width="72" height="100" rx="8" fill="${K}"/><rect x="-33" y="-47" width="66" height="94" rx="6" fill="url(#hwB)"/><rect x="-28" y="-42" width="56" height="84" rx="4" fill="#ecd7a2"/>${put(k,-24,-38,48)}<path d="M-18 20H18M-12 30H12" stroke="#6a4420" stroke-width="4" stroke-linecap="round"/>`,r),i?-1.6:0)).join(''),
+  ()=>glow(120,85,95,'hwR')+`<g transform="translate(120 88) rotate(-4)"><path d="M-56 -58H56V52L44 60L30 52L14 62L0 52L-16 62L-30 52L-44 60L-56 52Z" fill="#ecd7a2" stroke="${K}" stroke-width="5" stroke-linejoin="round"/><path d="M-38 -36H38M-38 -20H20" stroke="#6a4420" stroke-width="5" stroke-linecap="round"/><path class="hsign" pathLength="100" d="M-38 2H38M-38 18H10" stroke="#c8301e" stroke-width="7" stroke-linecap="round" fill="none"/></g>`+put('skull',138,92,56)]
+ };
+ return(k,i)=>sea(GUIDES[k][0],S[k][i](),i);
+})(ART,HOWART.kit);
 
 // ---------- how to play: one big moving picture and a few words at a time. The portholes below jump to any part
 function buildHow({D,ART,root}){
@@ -4247,7 +4476,7 @@ function buildHow({D,ART,root}){
  ['bells','bell','Bells','Ring seven bells','Beat the Captain: land on his gold wedges before your spins run out. Each bell adds 5% to all winnings. The last fight is twice as hard, and halfway through he loses his temper.',['R']],
  ['storm','storm','Maelstrom','Ride the Maelstrom','Buy the Barometer after bell two. When the storm comes, hit each lit wedge as it passes the arrow. Every hit pays double. A miss freezes you for a second and a half.',['Space']],
  ['curses','hex','Curses','Curses and trades','The first Maelstrom wakes the deep. Its gauge fills with every spin, then you turn over a curse. Outlast it and the sea pays you, or throw it back for pearls and draw again. After each bell Davy Jones offers a trade that lasts until the next one.',[]],
- ['tasks','tasks','Tasks','Tasks for pearls','Buy the Task Board after bell two. Three tasks hang on the left at a time. Finish one and it pays pearls, then a new one takes its place.',['T']],
+ ['tasks','tasks','Tasks','Tasks for pearls','Buy the Task Board after bell three. Three tasks hang on the left at a time. Finish one and it pays pearls, then a new one takes its place.',['T']],
  ['favour','kraken','Favour','The Kraken’s Favour','Earn pearls from bells, deeds, tasks, clean sweeps and chains of 8 or more lost to the kraken. Trade them for gifts you keep for good, on every voyage.',['K']],
  ['keys','info','Keys','All the keys','',[]]];
  const KEYS=[['Space','Spin, drop the anchor','wheel'],['B','Bank your haul','haul'],['N','Cast the net','castnet'],['R','Ring the bell','bell'],['E','Open a drifting bottle','msg'],['A','Ghost Crew on or off','crew'],['T','Fold or open your tasks','tasks'],['K','The Kraken','kraken'],['L','The log','log'],['M','Sound on or off','speaker'],['Esc','Settings','gear']];
@@ -4291,10 +4520,10 @@ const opened=o=>{if(o.bottles>0||o.drunk.length)o.seen.opened=1;return o};
 function load(){
  s=extra(D.newRun(1,[]));
  try{const d=JSON.parse(localStorage.getItem(SAVE));
-  if(d&&d.s&&Array.isArray(d.s.wheel)&&d.s.wheel.length===N&&d.s.wheel.every(w=>w&&D.WD[w.t])){const b=D.newRun(d.s.voyage||1,d.s.relics||[]),L={...b.L};for(const u of D.UPGRADES)L[u.k]=clamp(d.s.L&&d.s.L[u.k]|0,0,u.max);for(const k in b)if(typeof b[k]=='number'&&!Number.isFinite(d.s[k]))delete d.s[k];s=opened(extra({...b,...d.s,L}));s.jobs=D.goodJobs(s,s.jobs);if(!Array.isArray(s.last))s.last=[];fresh=false;return d.at||0}
+  if(d&&d.s&&Array.isArray(d.s.wheel)&&d.s.wheel.length===N&&d.s.wheel.every(w=>w&&D.WD[w.t])){const b=D.newRun(d.s.voyage||1,d.s.relics||[]),L={...b.L};for(const u of D.UPGRADES)L[u.k]=clamp(d.s.L&&d.s.L[u.k]|0,0,u.max);for(const k in b)if(typeof b[k]=='number'&&!Number.isFinite(d.s[k]))delete d.s[k];s=opened(extra({...b,...d.s,L}));s.jobs=D.goodJobs(s,s.jobs);if(!Array.isArray(s.last))s.last=[];if(!s.seen.v34){for(const[k,g]of[['ring','ring'],['crew','crew'],['hand2','hand2'],['glow2','glow2']])if(s.L[k])s.seen['g_'+g]=1;if(s.storms||s.seen.g_storm)s.seen.g_storm=1;if(P.total)s.seen.l_pearl=1}fresh=false;return d.at||0}
  }catch(e){}
  return 0}
-function save(){if(noSave||fresh&&!s.spins)return;try{localStorage.setItem(SAVE,JSON.stringify({s,at:Date.now()}))}catch(e){}}
+function save(){if(noSave||fresh&&!s.spins)return;s.seen.v34=1;try{localStorage.setItem(SAVE,JSON.stringify({s,at:Date.now()}))}catch(e){}}
 const savedAt=load();
 // a save from before the Kraken: she pays for bells and deeds already done
 if(!fresh&&!P.total){P.deeds=[...s.ach];owed=s.ach.length+(s.voyage-1)*17+D.PEARLS.slice(0,s.bells).reduce((a,b)=>a+b,0);P.pearls+=owed;P.total+=owed;if(owed)saveP()}
@@ -4333,7 +4562,7 @@ const topIdx=()=>mod(Math.round(-ang/SEG),N),ringIdx=()=>mod(Math.round(-rang/(T
 let pri=0,priT=0;
 function banner(t,sub='',p=1,cls=''){const now=performance.now();if(now<priT&&p<pri)return;pri=p;priT=now+(p>1?950:350);document.querySelectorAll('.banner').forEach(b=>b.remove());const d=document.createElement('div');d.className='banner '+cls;const b=document.createElement('b'),m=document.createElement('small');b.textContent=t;m.textContent=sub;d.append(b);if(sub)d.append(m);body.append(d);const ms=p>4&&sub.length>18?2600:1350;d.style.animationDuration=ms+'ms';setTimeout(()=>d.remove(),ms)}
 function flash(c,a=.4){if(opt.calm)return;const f=$('flash');f.style.background=c;f.animate([{opacity:a},{opacity:0}],{duration:420,easing:'ease-out'})}
-const haulTxt=v=>small()&&v>=1e4?short(v):fmt(v);
+const haulTxt=v=>small()&&v>=1e3?short(v):fmt(v);
 function toast(t,sub=''){const box=$('toasts');while(box.children.length>(small()?1:3))box.firstChild.remove();const d=document.createElement('div');d.textContent=t;if(sub){const m=document.createElement('small');m.textContent=sub;d.append(m)}box.append(d);setTimeout(()=>d.remove(),4200)}
 let popN=0;
 function pop(t,c,big=1,p=stage.pointerScreen()){if(document.querySelectorAll('.pop').length>9)return;const d=document.createElement('div');d.className='pop';d.textContent=t;d.style.color=c;body.append(d);const w=d.offsetWidth/2,room=innerWidth-(small()?0:parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--side'))||0);big=Math.min(big,room/2/w*.94);const half=w*Math.max(1,big)+8,x=Math.max(half,Math.min(room-half,p.x+[0,-60,60,-30,30][popN++%5])),y=p.y+20;d.animate([{transform:`translate(${x-w}px,${y}px) scale(.5)`,opacity:0},{transform:`translate(${x-w}px,${y-22}px) scale(${1.18*big})`,opacity:1,offset:.16},{transform:`translate(${x-w}px,${y-40}px) scale(${big})`,opacity:1,offset:.65},{transform:`translate(${x-w}px,${y-96}px) scale(${.9*big})`,opacity:0}],{duration:1250,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>d.remove()}
@@ -4351,7 +4580,7 @@ const baseScene=()=>setScene(duel?'defy':storm?'frenzy':'play');
 function step(a,b){const x=a.split(' '),y=b.split(' ');if(x[0]==y[0]){let i=0;while(i<x.length&&i<y.length-1&&x[i]==y[i])i++;return[a,y.slice(i).join(' ')]}let j=0;while(x.length-j>1&&y.length-j>1&&x[x.length-1-j]==y[y.length-1-j])j++;return[x.slice(0,x.length-j).join(' '),b]}
 const obj=k=>ART.obj?ART.obj(k):ART.icon({help:'compass',kraken:'kraken'}[k]||k);
 document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=ART.icon(e.dataset.ic));
-$('crest').innerHTML=ART.captain('18 6 176 176');$('coach').querySelector('.face').innerHTML=ART.captain('18 6 176 176');$('stormbar').firstChild.innerHTML=ART.icon('storm');$('gulpbar').firstChild.innerHTML=ART.icon('gulper');$('bottle').children[1].innerHTML=ART.icon('msg');$('plock').innerHTML=ART.icon('lock');
+$('crest').innerHTML=ART.captain('18 6 176 176');$('coach').querySelector('.face').innerHTML=ART.captain('18 6 176 176');$('stormbar').firstChild.innerHTML=ART.icon('storm');$('gulpbar').firstChild.innerHTML=ART.icon('gulper');$('bottle').children[1].innerHTML=ART.icon('msg');
 D.UPGRADES.forEach(u=>{const b=u.el=document.createElement('button');b.onclick=e=>{buy(u,e.shiftKey);b.blur()};b.onpointerenter=()=>{if(!b.disabled)sfx.hover()};$('list').append(b)});
 for(let i=0;i<D.BELLS;i++)$('bells').insertAdjacentHTML('beforeend',`<span>${ART.icon('bell')}</span>`);
 function buy(u,many){
@@ -4359,7 +4588,7 @@ function buy(u,many){
  do{s.money-=D.price(s,u);s.L[u.k]++}while(many&&D.canBuy(s,u));
  s.money=Math.max(0,s.money);const max=s.L[u.k]>=u.max;max?sfx.sold():sfx.buy();
  u.el.classList.remove('bought');void u.el.offsetWidth;u.el.classList.add('bought');
- if(u.k=='crew')auto=true;
+ if(u.k=='crew')auto=true;if(GUIDES[u.k=='baro'?'storm':u.k]&&s.L[u.k]==1)wait=Math.max(wait,.8);
  line('buy','laugh',false);syncStage();ui();save()}
 let relicKey='',hexIc='';
 const setBtn=(b,h,ready,p,dis)=>{if(b.h!==h)b.innerHTML=b.h=h;b.classList.toggle('ready',ready);b.style.setProperty('--p',clamp(p,0,1).toFixed(3));if(b.disabled!==dis)b.disabled=dis};
@@ -4376,7 +4605,8 @@ function ui(){
  [...$('bells').children].forEach((e,i)=>{e.classList.toggle('on',i<s.bells);e.classList.toggle('next',i==s.bells)});pearlUi();
  $('belltower').title=`${s.bells} of 7 bells rung. Each one adds 5% to all winnings.`;$('foot').textContent=s.bells?`${7-s.bells} more bell${s.bells<6?'s':''} to raise the ship`:'Ring all 7 bells to raise the ship';
  $('circle').textContent=(s.voyage>1?`Voyage ${s.voyage}: `:'')+D.voyageName(s.voyage);
- {const lk=!s.L.baro,sb=$('stormbar');if(sb.classList.contains('locked')&&!lk&&on){sb.classList.add('unlock');setTimeout(()=>sb.classList.remove('unlock'),1600)}sb.classList.toggle('locked',lk);sb.tip={ic:'storm',name:'The Maelstrom',text:lk?'Locked. The Barometer opens it, in the Locker after bell 2.':'Good spins fill it. When it is full, a Maelstrom starts.'};if(lk){fill($('sfill'),.55);$('stext').textContent='Maelstrom';sb.classList.remove('full')}}
+ // the Maelstrom's gauge is not there at all until the Barometer is bought. Then it rises into place
+ {const sb=$('stormbar'),lk=!s.L.baro;if(sb.hidden!==lk){sb.hidden=lk;if(!lk&&on){sb.classList.add('unlock');setTimeout(()=>sb.classList.remove('unlock'),1800)}}if(!sb.tip)sb.tip={ic:'storm',name:'The Maelstrom',text:'Good spins fill it. When it is full, a Maelstrom starts.'}}
  gauges();jobsUi();
  if(s.L.baro){const v=clamp(s.storm/D.stormNeed(s),0,1);fill($('sfill'),storm?1-Math.max(0,storm.t)/storm.L:v);$('stext').textContent=storm?'Maelstrom!':'Maelstrom';$('stormbar').classList.toggle('full',v>=1)}
  $('auto').hidden=$('bankat').hidden=!s.L.crew;$('auto').textContent='Crew: '+(auto?'on':'off');$('bankat').textContent=opt.bankAt?`Bank at ${opt.bankAt}`:'Bank wisely';
@@ -4411,7 +4641,7 @@ function gauges(){const g=$('gulpbar'),h=$('hexbar'),set=(e,v,t)=>{fill(e.lastCh
   h.tip=c?{ic,name:c.name,text:q.text+'.',small:`${c.left} spin${c.left>1?'s':''} left, then the sea pays you`}:{ic,name:'Curse of the deep',text:'It fills with every spin. When it is full, you turn over one of three curses. Outlast it and the sea pays you '+D.HEXPAY+' spins of pay.',small:left?`${left} more spin${left>1?'s':''}`:'Any moment now'}}}
 // ---- tasks: three slips under the gauges. Folded, only their medallions show
 let jobKey='';const pl=n=>`${n} pearl${n>1?'s':''}`;
-function jobsUi(){const b=$('jobs'),L=$('joblist'),lk=!s.L.tasks;if(b.hidden!==lk)b.hidden=lk;if(lk)return;const open=opt.jobs==null?innerHeight>880&&innerWidth>1000:opt.jobs;b.classList.toggle('open',open);$('jobhead').setAttribute('aria-expanded',open);
+function jobsUi(){const b=$('jobs'),L=$('joblist'),lk=!s.L.tasks;if(b.hidden!==lk)b.hidden=lk;if(lk)return;const open=innerHeight>620&&(opt.jobs==null?innerHeight>880&&innerWidth>1000:opt.jobs);b.classList.toggle('open',open);$('jobhead').setAttribute('aria-expanded',open);
  const key=s.jobs.map(j=>j.id+j.from).join();if(key!==jobKey){const old=jobKey.split(',');jobKey=key;L.replaceChildren(...s.jobs.map(j=>{const o=D.jobOf(j),e=document.createElement('div');e.className='job'+(o.big?' big':'')+(old.includes(j.id+j.from)?'':' new');e.dataset.tip='';e.tabIndex=0;e.innerHTML=`<i><span>${ART.icon(o.ic)}</span></i><b>${o.t(j.n)}</b><u></u><em>${j.pay}${pearlIc()}</em>`;return e}))}
  s.jobs.forEach((j,i)=>{const e=L.children[i],o=D.jobOf(j),v=D.jobAt(s,j);e.style.setProperty('--p',(v/j.n).toFixed(3));const t=v+' of '+j.n;if(e.t!==t){e.t=t;e.children[2].textContent=t;e.setAttribute('aria-label',`${o.t(j.n)}: ${t}. Pays ${pl(j.pay)}`);e.tip={ic:o.ic,name:o.t(j.n),text:`${t} done.`,small:`Pays ${pl(j.pay)}, then a new task takes its place`}}})}
 function doTasks(){if(!s.L.tasks)return;const n=s.jobs.length,done=D.doJobs(s);for(const j of done){banner('Task done',D.jobOf(j).t(j.n),3,'sea');gainPearls(j.pay,'Task done: '+D.jobOf(j).t(j.n));sfx.achievement()}if(done.length||n!=s.jobs.length){jobsUi();if(done.length){achieve();save()}}}
@@ -4429,8 +4659,7 @@ function setTheme(){stage.setVoyage(s.voyage);body.dataset.v=Math.min(6,s.voyage
 // ---------- pearls and the Kraken
 let pearlN='';const pearlIc=()=>ART.icon('pearlcoin')||ART.icon('pearl');
 function pearlUi(){const n=P.pearls,can=D.GIFTS.some(g=>!P.got.includes(g.id)&&D.giftOpen(P.got,g.id)&&g.cost<=n);const back=!!s&&!s.won&&s.lost.some(x=>x.n>=D.LOSTREADY&&D.lostPrice(x)<=n),key=[n,can,back].join();if(pearlN===key)return;pearlN=key;$('pearls').innerHTML=pearlIc()+'<b>'+n+'</b>';for(const id of['krakbtn','tkrak','endkrak']){$(id).querySelector('.cnt').innerHTML=n?pearlIc()+n:'';$(id).classList.toggle('new',can||back&&id!='endkrak')}}
-function gainPearls(n,why){if(!(n>0))return;P.pearls+=n;P.total+=n;saveP();pearlUi();const e=$('pearls');e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump');if(why)toast(`+${n} pearl${n>1?'s':''}`,why);sfx.coins(2);
- teach('pearl',PEARLS)}
+function gainPearls(n,why){if(!(n>0))return;P.pearls+=n;P.total+=n;saveP();pearlUi();const e=$('pearls');e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump');if(why)toast(`+${n} pearl${n>1?'s':''}`,why);sfx.coins(2);}
 const PEARLS={head:'Pearls for the Kraken',text:'Something bigger lives below us, and she likes <b>pearls</b>. Every bell you ring pays some. So does every new <b>deed</b>, every <b>task</b>, a <b>clean sweep</b> of a Maelstrom, and a chain of 8 or more lost to the kraken. Trade them to her for gifts you keep on every voyage.',at:()=>$('krakbtn'),stop:1};
 function buyGift(id){const g=D.GIFTS.find(x=>x.id==id);if(!g||P.got.includes(id)||!D.giftOpen(P.got,id)||P.pearls<g.cost)return false;P.pearls-=g.cost;P.got.push(id);D.setGifts(P.got);saveP();if(fresh||!s.spins&&!s.bells&&s.voyage==1){s=extra(Object.assign(D.newRun(1,[]),{seen:s.seen}))}
  pearlUi();syncStage();ui();return true}
@@ -4614,6 +4843,10 @@ function duelEnd(win){
 const HEX=Object.fromEntries(Object.entries({silver:['#1c4256','#3a7a92'],gold:['#5a3a08','#d89a24'],pearl:['#241c3a','#6a5a9a'],coral:['#4a0c1c','#b84048'],jelly:['#3a1048','#a04aa8'],rum:['#0c3a30','#1f8a66'],hook:['#1c2c34','#54727e'],shell:['#4a1a40','#b8589a'],lantern:['#5a2a04','#c86a14'],chest:['#3a2008','#8a5a24'],compass:['#0c2c44','#2468a0'],siren:['#04403c','#12968a'],mirror:['#1c3a4a','#5a94a8'],bell:['#4a3404','#b08a20'],keg:['#3a1408','#9a441a'],figure:['#2c3a10','#7a9a30'],crab:['#4a1c08','#c8602e'],nautilus:['#3a1c04','#d8963a'],crown:['#4a0c3a','#a02878'],trident:['#032a4a','#2aa0e8'],galleon:['#0a3a30','#4ad8b0'],heart:['#4a0410','#b02a3a'],sun:['#1a0626','#6a2a8a'],egg:['#3a0a2a','#8a4a90'],urchin:['#1c1230','#5a4a86'],starfish:['#4a1c08','#b8642e'],turtle:['#0c3020','#3a7a4a'],sponge:['#4a3a08','#a8862a'],eel:['#04303a','#1a8a9a'],dice:['#3a3020','#8a7a5a'],sand:['#4a300a','#a87a3a'],cannon:['#1c2024','#5a646c'],map:['#3a2410','#94703a'],angler:['#041c30','#1c5a80'],whale:['#1c3448','#6a94ac'],king:['#3a1a04','#b0701a'],wave9:['#04284a','#1c78b8'],serpent:['#043a30','#1c9a78'],moon:['#1a2a5a','#5a78c0'],anemone:['#4a1030','#c04a80'],gull:['#1c3a4a','#6a9ab0'],kelp:['#0c3018','#3a7a34'],puffer:['#4a3404','#b08a2a'],mpurse:['#2a1a0c','#6a4a2a'],seahorse:['#4a2404','#c07a2a'],sword:['#0a2440','#2a6498'],drum:['#4a0c10','#a0302a'],manta:['#0a1c38','#30508a'],light:['#0c2c3c','#2f7f94'],octo:['#4a1a04','#c0582a'],astro:['#0c3438','#2a7a78'],comb:['#04403c','#1a9a88'],roger:['#14101c','#4a3c5c'],hydra:['#0a3010','#3a9a3a'],jones:['#041c2c','#1a6a8a'],blood:['#2a0208','#a01420']}));
 function card(name,id,i,lines,cols){const b=document.createElement('button');b.className='card rich';b.style.setProperty('--i',i);if(cols){b.style.setProperty('--c1',cols[0]);b.style.setProperty('--c2',cols[1])}const inn=document.createElement('div');inn.className='in';const f=document.createElement('div');f.className='f';f.innerHTML=`<span class="art">${ART.icon(id)}</span>`;const h=document.createElement('h3');h.textContent=name;f.append(h);for(const[c,t]of lines)if(t){const p=document.createElement('p');p.className=c;p.textContent=t;f.append(p)}inn.append(f);b.append(inn);
  b.onpointermove=e=>{const r=b.getBoundingClientRect();b.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*22+'deg');b.style.setProperty('--rx',-((e.clientY-r.top)/r.height-.5)*16+'deg')};b.onpointerleave=()=>{b.style.setProperty('--rx','0deg');b.style.setProperty('--ry','0deg')};b.onpointerenter=()=>sfx.hover();return b}
+// an offer from a bottle: a letter on two rods, under a porthole that stands off the page
+function letter(name,id,i,kind,lines,dur,cols){const b=document.createElement('button');b.className='dk';b.dataset.kind=kind||'';b.style.setProperty('--i',i);if(cols){b.style.setProperty('--c1',cols[0]);b.style.setProperty('--c2',cols[1])}
+ b.innerHTML=`<span class="dkin"><span class="dkhole"><span class="dkglass">${ART.icon(id)}</span></span><span class="dkpaper"><h3></h3>${lines.filter(l=>l[1]).map(l=>`<p class="${l[0]}"></p>`).join('')}</span><span class="dkband"></span></span>`;b.querySelector('h3').textContent=name;[...b.querySelectorAll('p')].forEach((p,n)=>p.textContent=lines.filter(l=>l[1])[n][1]);b.querySelector('.dkband').textContent=dur;return tilt(b)}
+const tilt=b=>{b.onpointermove=e=>{if(e.pointerType=='touch')return;const r=b.getBoundingClientRect();b.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*22+'deg');b.style.setProperty('--rx',-((e.clientY-r.top)/r.height-.5)*16+'deg')};b.onpointerleave=()=>{b.style.setProperty('--rx','0deg');b.style.setProperty('--ry','0deg')};b.onpointerenter=()=>sfx.hover();return b};
 function openDredge(){
  if(!live()||spin||storm||duel||placing)return;if(s.net){return showDraft(s.net)}
  if(s.money<D.dredgePrice(s)){sfx.denied();line('broke','laugh',false);return}
@@ -4649,30 +4882,28 @@ function openModal(id){modal=id;$(id).scrollTop=0;held=false;tipHide();peek(fals
 // screens that open by themselves take no key press or tap for the first half second
 const POPS=/^(hex|trade|hard|guide)scr$/;let popAt=0;const early=()=>performance.now()-popAt<500;
 function closeModal(){if(!modal)return;infoHide();if(modal=='krakscr')krak.stop();$(modal).classList.remove('show');$('deednote').hidden=true;modal=null;if(document.activeElement)document.activeElement.blur();if(on&&!cine)baseScene()}
+let bottleQ=false;
 function openBottle(){
+ // tapped while the wheel still turns (the crew never rests): it opens as soon as the wheel stands still
+ if(spin&&live()&&!storm&&!duel&&!placing&&D.bottleDue(s)){bottleQ=true;$('bottle').classList.add('held');sfx.click();return}bottleQ=false;$('bottle').classList.remove('held');
  if(!live()||spin||storm||duel||placing||!D.bottleDue(s))return;const b=D.drawBottle(s,Math.random);s.bottles++;s.sinceBottle=0;body.classList.remove('shopopen');
  s.seen.opened=1;s.met[b.id]=1;
  $('bottleart').innerHTML=BOTTLEART(b.kind,b.id);$('dealtitle').textContent=b.name;$('dealtext').textContent=b.text;$('dealscr').dataset.kind=b.kind||'';
  const TONE={gold:['#5a3a08','#e0a02c'],sea:['#04343c','#1fa898'],red:['#4a0a18','#c83a40']};
- $('dealcards').replaceChildren(...[b.a,b.b].filter(Boolean).map(([t,d,f,o],i)=>{const pay=f(JSON.parse(JSON.stringify(s)),()=>.4).g,e=card(t,o.i,i,[[b.kind=='curse'?'meh':'good',d],['worth',pay?'Worth '+short(pay):''],['bad',o.bad||''],['dur',o.dur]],TONE[o.c]);
+ $('dealcards').replaceChildren(...[b.a,b.b].filter(Boolean).map(([t,d,f,o],i)=>{const pay=f(JSON.parse(JSON.stringify(s)),()=>.4).g,e=letter(t,o.i,i,b.kind,[[b.kind=='curse'?'meh':'good',d],['worth',pay?'Worth '+short(pay):''],['bad',o.bad||'']],o.dur,TONE[o.c]);
   e.onclick=()=>{if(modal!='dealscr')return;const r=f(s,Math.random),o=typeof r=='string'?{t:r}:r;s.money=Math.max(0,s.money);closeModal();b.kind=='curse'?sfx.dud():b.kind=='grand'?sfx.jackpot():sfx.set(false);if(o.g)sfx.coins(12);if(b.kind=='grand'){stage.fx('big',1);stage.fx('rain',1)}else stage.fx(o.g?'bank':'flash',.4,0x40e0d0);banner(b.name,o.t+(o.g?' +'+fmt(o.g):''),5,b.kind=='curse'?'bad':'sea');s.wheel.forEach(w=>caught(w,true));achieve();syncStage();ui();save()};setTimeout(()=>sfx.draw(i),i*140);return e}));
  b.kind=='curse'?sfx.bite():sfx.bottle();stage.showBottle(false);setScene('deal');openModal('dealscr');ui()}
 
 // ---------- curses, trades and the colder water. They open by themselves when the wheel stands still
 function popup(){if(s.ret){startPlacing(s.ret);return true}if(D.hard(s)&&!s.seen.hard){openHard();return true}
- for(const[k,on]of[['gulper',s.gulp>0],['lost',s.lost.length],['trade',s.trades],['tasks',s.L.tasks],['hex',D.hexOpen(s)]])if(on&&!s.seen['g_'+k]){openGuide(k);return true}
+ for(const[k,on]of[['storm',s.L.baro],['tasks',s.L.tasks],['ring',s.L.ring],['crew',s.L.crew],['hand2',s.L.hand2],['glow2',s.L.glow2],['gulper',s.gulp>0],['lost',s.lost.length],['trade',s.trades],['hex',D.hexOpen(s)],['favour',!tutOn()&&P.total>0&&!s.seen.l_pearl],['bottle',!tutOn()&&!s.seen.opened&&D.bottleDue(s)]])if(on&&!s.seen['g_'+k]){openGuide(k);return true}
  if(s.trades){openTrade();return true}if(D.hexDue(s)){openHex();return true}return false}
-// ---- a page of its own for everything new, once: a moving picture and three short steps
-const GUIDES={
- storm:['gsea','The sea takes the wheel','Maelstrom','strike',[['wheel','It turns by itself','You cannot stop it. Watch the pointer at the top.'],['trident','Strike the lit wedges','KEY as a lit wedge passes the pointer. Each one pays double.'],['shark','Do not miss','Teeth and empty wedges freeze you for a second and a half.']],'Into the storm'],
- hex:['gink','You woke something','Curses','hexes',[['hex','The gauge fills','A little with every spin. You cannot stop that either.'],['h_leak','Turn one over','Three cards, face down. The one you turn holds for a few spins.'],['gold','Outlast it','When it lifts, the sea pays you '+D.HEXPAY+' spins of pay.'],],'I am listening'],
- trade:['gwood','Davy Jones calls','Trades','trade',[['purse','He gives','Every contract has something good in it.'],['danger','He takes','And something bad. You get both, or you walk away.'],['bell','Until the next bell','Ring one more bell and the deal is over.']],'Show me'],
- tasks:['gsea','Nailed to the mast','The Task Board','tasks',[['tasks','Three at a time','They hang on the left, under your gauges.'],['chain','Just play','Spins, banks and catches count by themselves.'],['pearlcoin','Paid in pearls','Finish one, get pearls, and a new task takes its place.']],'To work'],
- gulper:['gmoss','The sharks have changed','Gulpers','gulp',[['gulper','They are hungry','For '+D.GULP+' spins every shark is a gulper.'],['danger','They eat wedges','Land on one and it swallows a wedge off your wheel.'],['shark','Then they turn back','One meal is enough. Or wait them out.']],'I will be careful'],
- lost:['gink','It is not gone yet','Swallowed wedges','lost',[['kraken','The Kraken has it','Whatever a gulper eats ends up with her.'],['pearlcoin','Buy it back','After '+D.LOSTREADY+' spins she sells it for pearls. Open the Kraken to see.'],['hourglass','Do not wait too long','After '+D.LOSTGONE+' spins she keeps it for good.']],'I will be back']};
-function openGuide(k){const[plate,tag,head,pic,steps,go]=GUIDES[k],g=$('guide');body.classList.remove('shopopen');g.style.setProperty('--g','var(--'+plate+')');g.dataset.k=k;g.querySelector('.gtag').textContent=tag;$('gh').textContent=head;g.querySelector('.gpic').innerHTML=HOWART(pic);
- g.querySelector('ol').innerHTML=steps.map(([ic,h,t],i)=>`<li style="--i:${i}"><i>${ART.icon(ic)}</i><b>${h}</b><span>${t.replace('KEY',tap()?'Tap <em>Strike</em>':'Press <kbd>Space</kbd>')}</span></li>`).join('');
- $('guideok').textContent=go;$('guideok').onclick=()=>{if(modal!='guidescr'||performance.now()-popAt<700)return;s.seen['g_'+k]=1;sfx.click();closeModal();save()};sfx.groan();sfx.page(0);setScene('deal');openModal('guidescr')}
+// ---- a page of its own for everything new, once (see guides.js)
+function openGuide(k){const[look,icon,tag,head,steps,go,what]=GUIDES[k],scr=$('guidescr');body.classList.remove('shopopen');scr.dataset.c=look;$('guide').querySelector('.gmed span').innerHTML=ART.icon(icon);$('guide').querySelector('.gtag').textContent=tag;$('gh').textContent=head;
+ const key=(t)=>t.replace('KEYE',tap()?'Tap it':'Press <kbd>E</kbd>').replace('KEY',tap()?'Tap <em>Strike</em>':'Press <kbd>Space</kbd>');
+ $('guide').querySelector('ol').innerHTML=steps.map(([h,t],i)=>`<li style="--i:${i}"><div class="gin"><div class="gwin">${GUIDEART(k,i)}</div><i class="gnum">${i+1}</i><b>${h}</b><p>${key(t)}</p></div></li>`).join('');
+ $('guideok').textContent=go;$('guideok').onclick=()=>{if(modal!='guidescr'||performance.now()-popAt<700)return;s.seen['g_'+k]=1;sfx.click();closeModal();$('guide').querySelector('ol').innerHTML='';ui();save();const e=what&&$(what);if(e){e.classList.add('woke');setTimeout(()=>e.classList.remove('woke'),3300)}};sfx.groan();sfx.bell(2);setScene('deal');openModal('guidescr')}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.bagain');if(b&&modal=='ledscr'&&on){sfx.click();closeModal();openGuide(b.dataset.g)}});
 function openHex(){
  body.classList.remove('shopopen');const hs=D.drawHexes(s),box=$('hexcards'),scr=$('hexscr');let took=null;scr.classList.remove('took');$('hextitle').textContent='The deep wants its due';$('hextext').textContent=pick(D.LINES.hex);$('hexok').hidden=$('hexre').hidden=true;let gone=0;const cost=D.hexCost(s);
  const out=()=>{if(gone||modal!='hexscr'||!took)return;closeModal();banner(took.name,took.text,5,'ink');stage.fx('flash',.3,0x8040d0);showGlow();ui();save()};
@@ -4862,6 +5093,7 @@ function tick(dt){
   if(!spin&&!storm&&!duel&&!placing&&!drag){
    if(toMael>0&&(toMael-=dt)<=0&&D.stormReady(s)){if(s.seen.g_storm)startStorm();else{toMael=.5;openGuide('storm')}}
    else if(toMael<=0&&wait<=0&&popup());
+   else if(bottleQ&&toMael<=0)openBottle();
    else if(toMael<=0&&wait<=0){
     if(auto&&s.haul>0&&(opt.bankAt?s.chain>=opt.bankAt:!D.pressOn(s))){doBank();wait=.4}
     else if(auto||held&&heldT>.45||queued>0){queued=0;startSpin()}}}
@@ -4885,7 +5117,7 @@ stage.setQuality(opt.qual=='auto'?(innerWidth<760?'medium':'auto'):opt.qual);
 stage.setWheel(s.wheel);stage.setRise(s.won?0:s.bells/7,true);stage.title(true);resize();$('money').textContent=fmt(s.money);
 titleInfo();setTheme();
 if(!has3D)$('saveinfo').textContent='This browser cannot draw 3D, so the wheel is hidden. Rules and money still work.';
-if(/[?&]dev\b/.test(location.search))window.__haw={D,get s(){return s},set(f){f(s);syncStage();ui()},stage,step(n=60,d=1/60){for(let i=0;i<n;i++)tick(d)},get st(){return{on,cine,modal,spin,storm,duel,placing,auto,wait,ang,scene,top:topIdx()}},startSpin,dropAnchor,act,book,openLog,startPlacing,showDraft,doBank,ringBell,openDredge,openBottle,dev,tut,popup,openHex,openTrade,openGuide,doTasks,openHard,buyBack,startStorm,strike,finale,showEnd,placeAt,duelEnd,get sfx(){return sfx},get music(){return music},get bus(){return bus},get P(){return P},gainPearls,openKrak,teach,get lesson(){return lesson}};
+if(/[?&]dev\b/.test(location.search))window.__haw={D,get s(){return s},set(f){f(s);syncStage();ui()},stage,step(n=60,d=1/60){for(let i=0;i<n;i++)tick(d)},get st(){return{on,cine,modal,spin,storm,duel,placing,auto,wait,ang,scene,top:topIdx()}},startSpin,dropAnchor,act,book,openLog,startPlacing,showDraft,doBank,ringBell,openDredge,openBottle,dev,tut,popup,openHex,openTrade,openGuide,closeModal,GUIDES,doTasks,openHard,buyBack,startStorm,strike,finale,showEnd,placeAt,duelEnd,get sfx(){return sfx},get music(){return music},get bus(){return bus},get P(){return P},gainPearls,openKrak,teach,get lesson(){return lesson}};
 frame();
 })();
 
