@@ -1,7 +1,7 @@
 // Run "node build.js" to rebuild ../index.html from the files in this folder.
 process.chdir(__dirname);const fs=require('fs'),cp=require('child_process');
 const r=f=>fs.readFileSync(f,'utf8').replace(/<\/script/g,'<\\/script');
-const js=['design.js','kit.js','art.js','art2.js','stage.js','sfx.js','music.js','kraken.js','book.js','scenes.js','guides.js','vistas.js','screens.js','main.js'],css=['style.css','theme.css','book.css','kraken.css','shape.css','deep.css','tide.css','unlock.css'];for(const f of js)cp.execFileSync('node',['--check',f],{stdio:'inherit'});
+const js=['design.js','kit.js','art.js','art2.js','stage.js','sfx.js','music.js','kraken.js','book.js','scenes.js','guides.js','vistas.js','screens.js','main.js'],css=['style.css','theme.css','book.css','kraken.css','shape.css','deep.css','tide.css','unlock.css','deck.css'];for(const f of js)cp.execFileSync('node',['--check',f],{stdio:'inherit'});
 const out=`<!DOCTYPE html>
 <html lang="en">
 <head>

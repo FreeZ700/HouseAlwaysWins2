@@ -3,7 +3,7 @@
 <main id="game">
  <div id="hud">
   <div id="money">$0.00</div><div id="where"><span id="pearls" class="purse" role="button" tabindex="0" title="How to find pearls"></span><span id="circle"></span></div>
-  <div id="belltower"><div id="bells"></div></div>
+  <div id="belltower" role="button" tabindex="0"><div id="bells"></div><u class="qm" aria-hidden="true">?</u></div>
   <div id="stormbar" data-tip hidden><em></em><div><i id="sfill"></i><span id="stext"></span></div></div>
   <div id="gulpbar" class="gauge" data-tip hidden><em></em><div><i></i><span></span></div></div>
   <div id="hexbar" class="gauge" data-tip hidden><em></em><div><i></i><span></span></div></div>
@@ -24,7 +24,7 @@
   <div id="big"><button id="belltoll" title="Ring the bell [R]"></button><button id="dredge" title="Cast the net [N]"></button></div><div id="list"><div id="sold">Claimed in full</div></div><div id="foot"></div></aside>
  <div id="dock">
   <div id="say" class="say"></div>
-  <div id="haul"><div id="hullbox"><div id="purse1"><i data-ic="haul"></i><div><span class="k">Your haul</span><span id="haulv">$0.00</span></div></div><div id="chain"><span class="k"><i data-ic="chain"></i>Chain</span><b>×1</b></div><div id="ringx" hidden><span class="k"><i data-ic="compass"></i>Ring</span><b>×1</b></div><div id="risk"><span class="k"><i data-ic="danger"></i>Danger</span><b>17%</b></div></div><button id="bank" disabled>Bank it</button></div>
+  <div id="haul"><div id="hullbox"><div id="purse1"><i data-ic="haul"></i><div><span class="k">Your haul</span><span id="haulv">$0.00</span></div></div><div id="chain"><span class="k"><i data-ic="chain"></i>Chain</span><b>×1</b></div><div id="ringx" hidden><span class="k"><i data-ic="compass"></i>Ring</span><b>×1</b></div><div id="risk"><span class="k"><i data-ic="danger"></i>Danger</span><s class="dm"><i></i></s><b>17%</b></div></div><button id="bank" disabled>Bank it</button></div>
   <div id="bar"><div id="crewbox"><button id="auto" hidden></button><button id="bankat" hidden></button></div><button id="roll"><span>Spin</span></button><div id="keys"><div id="k1"><kbd>Space</kbd><span>Spin the wheel</span></div><div id="k2"><kbd>Space</kbd><span>again to drop anchor</span></div><div id="k3"><kbd>B</kbd><span>Bank your haul</span></div></div><button id="shopbtn" aria-label="Davy Jones’ Locker"><i class="lka"></i><i class="lkc" data-ic="chest"></i><b>Locker</b><u class="lkn" hidden></u></button></div>
  </div>
 </main>
@@ -37,7 +37,7 @@
 <section class="screen show" id="title">
  <div class="fan"><i></i><i></i><i></i><i></i></div>
  <div><h1 class="logo"><span>HOUSE</span><span class="l2">ALWAYS WINS II</span></h1><div class="tagline">Spin his wheel. Ring seven bells. Raise the ship.</div></div>
- <div class="menu"><div id="saveinfo"></div><button id="enter"><span>Come aboard</span></button><div class="objs"><button id="tkrak" class="ob"><i></i><span class="purse cnt"></span>The Kraken</button><button id="tlog" class="ob"><i></i>The log</button><button id="how" class="ob"><i></i>How to play</button><button id="tset" class="ob"><i></i>Settings</button></div><div class="fine">Game made by: FreeZ / Matīss Jasnovs. Version 3.5</div></div>
+ <div class="menu"><div id="saveinfo"></div><button id="enter"><span>Come aboard</span></button><div class="objs"><button id="tkrak" class="ob"><i></i><span class="purse cnt"></span>The Kraken</button><button id="tlog" class="ob"><i></i>The log</button><button id="how" class="ob"><i></i>How to play</button><button id="tset" class="ob"><i></i>Settings</button></div><div class="fine">Game made by: FreeZ / Matīss Jasnovs. Version 3.6</div></div>
 </section>
 <section class="screen" id="dealscr"><div id="dealvista" aria-hidden="true"></div><div class="ev"><div id="bottleart"></div><h2 id="dealtitle"></h2><div class="say" id="dealtext"></div></div><div class="cards" id="dealcards"></div></section>
 <section class="screen" id="draftscr"><h2 id="drafttitle">The net comes up</h2><div class="cards" id="draftcards"></div><div class="fine">Set a wedge on its twin to raise its stars, up to three.</div><button id="draftskip" class="plate">Throw them all back</button><button id="peek" class="ob" aria-label="See your wheel"><i></i>Your wheel</button><div id="peekbox"><canvas width="900" height="900"></canvas><div id="peeklist"></div></div></section>

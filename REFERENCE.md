@@ -1,4 +1,4 @@
-# House Always Wins II: everything in the game (v3.5)
+# House Always Wins II: everything in the game (v3.6)
 
 Generated from the game's own data. Money values are for voyage 1.
 

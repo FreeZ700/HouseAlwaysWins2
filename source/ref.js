@@ -2,7 +2,7 @@
 process.chdir(__dirname);const fs=require('fs');const D=new Function(fs.readFileSync('design.js','utf8')+';return DESIGN')();
 const n=x=>x>=1e6?+(x/1e6).toFixed(2)+'M':x>=1e4?+(x/1e3).toFixed(1)+'K':x.toLocaleString('en-US'),$=x=>'$'+n(x),pct=x=>(x*100).toFixed(1)+'%';
 const T=(h,r)=>`| ${h.join(' | ')} |\n|${h.map(()=>'---').join('|')}|\n${r.map(x=>`| ${x.join(' | ')} |`).join('\n')}\n`;
-const s=D.newRun(1,[]);let o=`# House Always Wins II: everything in the game (v3.5)
+const s=D.newRun(1,[]);let o=`# House Always Wins II: everything in the game (v3.6)
 
 Generated from the game's own data. Money values are for voyage 1.
 

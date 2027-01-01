@@ -29,8 +29,10 @@ function save(){if(noSave||fresh&&!s.spins)return;s.seen.v34=1;try{localStorage.
 const savedAt=load();
 // a save from before the Kraken: she pays for bells and deeds already done
 if(!fresh&&!P.total){P.deeds=[...s.ach];owed=s.ach.length+(s.voyage-1)*17+D.PEARLS.slice(0,s.bells).reduce((a,b)=>a+b,0);P.pearls+=owed;P.total+=owed;if(owed)saveP()}
-const opt={mus:.7,sfx:.8,qual:'auto',calm:matchMedia('(prefers-reduced-motion:reduce)').matches,mute:false,bankAt:0,jobs:null};
+const opt={mus:.7,sfx:.8,qual:'high',calm:matchMedia('(prefers-reduced-motion:reduce)').matches,mute:false,bankAt:0,jobs:null};
 try{Object.assign(opt,JSON.parse(localStorage.getItem(OPT)))}catch(e){}
+// 3.6: sharp by default, once, for everyone who never chose a setting
+if(!opt.v36){if(opt.qual=='auto')opt.qual='high';opt.v36=1;opt.step=opt.hstep=0}
 const saveOpt=()=>{try{localStorage.setItem(OPT,JSON.stringify(opt))}catch(e){}};
 
 // stage
@@ -65,7 +67,8 @@ let pri=0,priT=0;
 function banner(t,sub='',p=1,cls=''){const now=performance.now();if(now<priT&&p<pri)return;pri=p;priT=now+(p>1?950:350);document.querySelectorAll('.banner').forEach(b=>b.remove());const d=document.createElement('div');d.className='banner '+cls;const b=document.createElement('b'),m=document.createElement('small');b.textContent=t;m.textContent=sub;d.append(b);if(sub)d.append(m);body.append(d);const ms=p>4&&sub.length>18?2600:1350;d.style.animationDuration=ms+'ms';setTimeout(()=>d.remove(),ms)}
 function flash(c,a=.4){if(opt.calm)return;const f=$('flash');f.style.background=c;f.animate([{opacity:a},{opacity:0}],{duration:420,easing:'ease-out'})}
 // phones, upright or sideways: the HUD folds into one strip along the top
-const compact=()=>innerWidth<=760||innerHeight<=560,moneyTxt=v=>compact()&&v>=1e5&&v<1e6?short(v):fmt(v);
+// one switch for the whole play screen. drawer: the Locker slides up from below. compact: the readouts sit in a strip along the top
+const drawer=()=>innerWidth<=760||innerWidth<=1000&&innerHeight>560,compact=()=>drawer()||innerHeight<=560,moneyTxt=v=>compact()&&v>=1e5&&v<1e6?short(v):fmt(v);
 const haulTxt=v=>small()&&v>=1e3?short(v):fmt(v);
 function toast(t,sub=''){const box=$('toasts');while(box.children.length>(small()?1:3))box.firstChild.remove();const d=document.createElement('div');d.textContent=t;if(sub){const m=document.createElement('small');m.textContent=sub;d.append(m)}box.append(d);setTimeout(()=>d.remove(),4200)}
 let popN=0;
@@ -107,7 +110,7 @@ function ui(){
  setBtn($('dredge'),`<span class="pic1">${ART.icon('castnet')||ART.icon('net')}</span><b>Cast the net</b><small><span>${s.freeDredge?`${s.freeDredge} free cast${s.freeDredge>1?'s':''}<br>owed to you`:`Pick 1 of ${D.has('nets3')?4:3}<br>new wedges`}</span></small><span class="mt"><i></i></span><em>${dp?short(dp):'Free'}</em>`,s.money>=dp,dp?s.money/dp:1,s.money<dp||!!duel||!!storm);
  if(can||s.money>=dp)ready++;$('shopbtn').classList.toggle('ready',!!ready);{const n=$('shopbtn').querySelector('.lkn');if(n.t!==ready){n.t=ready;n.hidden=!ready;n.textContent=ready}}
  [...$('bells').children].forEach((e,i)=>{e.classList.toggle('on',i<s.bells);e.classList.toggle('next',i==s.bells)});pearlUi();
- $('belltower').title=`${s.bells} of 7 bells rung. Each one adds 5% to all winnings.`;$('foot').textContent=s.bells?`${7-s.bells} more bell${s.bells<6?'s':''} to raise the ship`:'Ring all 7 bells to raise the ship';
+ $('belltower').title=`${s.bells} of 7 bells rung. Click to see what each one does.`;$('foot').textContent=s.bells?`${7-s.bells} more bell${s.bells<6?'s':''} to raise the ship`:'Ring all 7 bells to raise the ship';
  $('circle').textContent=(s.voyage>1&&!compact()?`Voyage ${s.voyage}: `:'')+D.voyageName(s.voyage);
  // the Maelstrom's gauge is not there at all until the Barometer is bought. Then it rises into place
  {const sb=$('stormbar'),lk=!s.L.baro;if(sb.hidden!==lk){sb.hidden=lk;if(!lk&&on){sb.classList.add('unlock');setTimeout(()=>sb.classList.remove('unlock'),1800)}}if(!sb.tip)sb.tip={ic:'storm',name:'The Maelstrom',text:'Good spins fill it. When it is full, a Maelstrom starts.'}}
@@ -115,7 +118,7 @@ function ui(){
  if(s.L.baro){const v=clamp(s.storm/D.stormNeed(s),0,1);fill($('sfill'),storm?1-Math.max(0,storm.t)/storm.L:v);$('stormbar').dataset.n=storm||v>=1?'!':'';$('stext').textContent=storm?'Maelstrom!':'Maelstrom';$('stormbar').classList.toggle('full',v>=1)}
  $('auto').hidden=$('bankat').hidden=!s.L.crew;$('auto').textContent='Crew: '+(auto?'on':'off');$('bankat').textContent=opt.bankAt?`Bank at ${opt.bankAt}`:'Bank wisely';
  $('stats').textContent=`${s.spins.toLocaleString('en-US')} spins, best haul ${short(s.best)}`;
- $('chain').lastChild.textContent='×'+(+D.chainX(s).toFixed(2));const dg=D.danger(s);$('risk').lastChild.textContent=dg?Math.round(dg*100)+'%':'Safe';$('risk').classList.toggle('safe',!dg);
+ {const c=$('chain').lastChild,t='×'+(+D.chainX(s).toFixed(2));if(c.textContent!=t){c.textContent=t;c.classList.remove('nudge');void c.offsetWidth;c.classList.add('nudge')}}const dg=D.danger(s);$('risk').lastChild.textContent=dg?Math.round(dg*100)+'%':'Safe';$('risk').classList.toggle('safe',!dg);$('risk').style.setProperty('--r',Math.min(1,dg/.6));$('risk').dataset.lv=!dg?0:dg<.2?1:dg<.35?2:3;$('risk').title=dg?`${Math.round(dg*100)} in 100 spins end in teeth`:'Nothing can bite you right now';
  $('ringx').hidden=!s.L.ring;
  $('bank').disabled=!(s.haul>0)||!!duel||!!storm;$('bank').classList.toggle('queued',bankQ);$('haul').classList.toggle('hot',s.haul>0&&s.chain>=6);
  const rk=s.relics.join();if(rk!==relicKey){relicKey=rk;$('relicrow').innerHTML=s.relics.map(id=>{const r=D.RELICS.find(x=>x.id==id);return `<span data-tip tabindex="0" aria-label="${r.name}: ${r.desc}">${ART.icon(id)}</span>`}).join('');relicTips($('relicrow'))}
@@ -174,8 +177,17 @@ function openPearls(){const x=on?s:null,h=x&&D.hard(x)?1:0,b=x?x.bells:0,deeds=P
   ['chain','kraken','Feed her a long chain','Lose a chain of 8 or more to the kraken.','<span class="pnote">She chokes, and spits one up</span>','1']];
  const e=$('pearlhow');e.innerHTML=`<div class="pbox" role="dialog" aria-modal="true" aria-labelledby="phh"><div class="pshell">${ART.icon('pearlcoin')}</div><h2 id="phh">How to find pearls</h2><p class="phave">You have <b>${P.pearls}</b>${pearlIc()}</p><ol>${ways.map(([k,ic,t,d,x,n],i)=>`<li class="p-${k}" style="--i:${i}"><i class="pic">${ART.icon(ic)}</i><div><h3>${t}</h3><p>${d}</p>${x}</div><strong aria-label="Pays ${n}"><small>pays</small>${n}${pearlIc()}</strong></li>`).join('')}</ol><button class="platered" id="phok">Got it</button></div>`;
  e.hidden=false;sfx.page?sfx.page(0):sfx.click();$('phok').onclick=closePearls;e.onclick=q=>{if(q.target===e)closePearls()};setTimeout(()=>{if(!e.hidden)$('phok').focus({preventScroll:true})},60)}
-function closePearls(){const e=$('pearlhow');if(e.hidden)return false;e.hidden=true;e.innerHTML='';sfx.click();return true}
-addEventListener('keydown',e=>{if($('pearlhow').hidden)return;if(e.code!='Tab'){e.preventDefault();e.stopImmediatePropagation()}if(/^(Escape|Space|Enter)$/.test(e.code)&&!e.repeat)closePearls()},true);
+// ---- the seven bells: one rope, a card for whichever bell you touch
+function openBells(pickd){const e=$('pearlhow'),b=s.bells,hard=D.hard(s)?1:0;let sel=clamp(pickd??Math.min(b,6),0,6);
+ const card=i=>{const d=D.duelSpec({...s,bells:i,mercy:i==b?s.mercy:0}),t=D.toll({...s,bells:i}),st=i<b?'done':i==b?'now':'later',have=s.money+s.haul,ups=D.UPGRADES.filter(u=>(u.deck|0)==i+1);
+  return `<div class="bcard" data-st="${st}"><div class="bcl"><i>${ART.icon('bell')}</i><u>${i+1}</u></div><div class="bct"><small>${{done:'Rung',now:'Next',later:`After bell ${i}`}[st]}</small><h3>${d.name}</h3><p>${d.desc}</p></div><ul>
+   <li><i>${ART.icon('gold')}</i><span>Toll</span><b>${short(t)}</b>${i==b?`<em style="--p:${Math.min(1,have/t)}"></em>`:''}</li><li><i>${ART.icon('glow')}</i><span>To win</span><b>${d.need} marks, ${d.spins} spins</b></li><li><i>${ART.icon('pearlcoin')}</i><span>Pays</span><b>${D.PEARLS[i]+hard} pearl${D.PEARLS[i]+hard>1?'s':''}, +5%</b></li></ul>${ups.length?`<div class="bup"><span>Opens in the Locker</span>${ups.slice(0,3).map(u=>`<b>${u.name}</b>`).join('')}${ups.length>3?`<span>and ${ups.length-3} more</span>`:''}</div>`:''}</div>`};
+ e.innerHTML=`<div class="pbox bellbox" role="dialog" aria-modal="true" aria-labelledby="phh"><h2 id="phh">The seven bells</h2><p class="phave">Ring all seven and the ship rises. <b>${b} of 7</b> rung.</p><div class="brope" role="tablist">${[...Array(7)].map((_,i)=>`<button role="tab" data-i="${i}" class="${i<b?'done':i==b?'now':''}" aria-label="Bell ${i+1}" style="--i:${i}">${ART.icon('bell')}<span>${i<b?'✓':i+1}</span></button>`).join('')}</div><div id="bcard"></div><div class="bhow"><span><i>1</i>Pay the toll in the Locker</span><span><i>2</i>Land on his gold marks</span><span><i>3</i>Earn 5% more, for good</span></div><button class="platered" id="phok">Got it</button></div>`;
+ const show=(i,q)=>{sel=i;e.querySelectorAll('.brope button').forEach((x,j)=>{x.classList.toggle('sel',j==i);x.setAttribute('aria-selected',j==i)});$('bcard').innerHTML=card(i);if(q)sfx.bell?sfx.bell(i+1):sfx.click()};show(sel);
+ e.querySelector('.brope').onclick=q=>{const x=q.target.closest('button');if(x)show(+x.dataset.i,1)};e.turn=d=>show((sel+d+7)%7,1);
+ e.hidden=false;body.classList.remove('shopopen');sfx.click();$('phok').onclick=closePearls;e.onclick=q=>{if(q.target===e)closePearls()};setTimeout(()=>{if(!e.hidden)$('phok').focus({preventScroll:true})},60)}
+function closePearls(){const e=$('pearlhow');if(e.hidden)return false;e.hidden=true;e.turn=null;e.innerHTML='';sfx.click();return true}
+addEventListener('keydown',e=>{if($('pearlhow').hidden)return;if(e.code!='Tab'){e.preventDefault();e.stopImmediatePropagation()}if($('pearlhow').turn&&/^Arrow(Left|Right)$/.test(e.code)){$('pearlhow').turn(e.code=='ArrowLeft'?-1:1);return}if(/^(Escape|Space|Enter)$/.test(e.code)&&!e.repeat)closePearls()},true);
 // ---- the first visit: fog rolls over everything but her eye, and it stays until you touch it
 function openFog(){if(modal)return;const f=$('fogscr');body.classList.remove('shopopen');s.seen.fog=1;save();openModal('fogscr');
  const put=()=>{if(modal!='fogscr')return;const r=$('krakbtn').querySelector('i').getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,R=r.width/2+9;f.style.setProperty('--x',x+'px');f.style.setProperty('--y',y+'px');f.style.setProperty('--r',R+'px');f.dataset.v=y<innerHeight/2?'top':'low';f.eye=[x,y,R+16];requestAnimationFrame(put)};put();
@@ -293,7 +305,7 @@ function doBank(){
  $('money').classList.remove('bump');void $('money').offsetWidth;$('money').classList.add('bump');
  if(Math.random()<.3)line('bank','talk',false);achieve();ui();save()}
 function rollLabel(){const idle=!storm&&!spin;$('k1').lastChild.textContent=storm?'Strike a lit wedge':duel?'Spin for a gold mark':'Spin the wheel';$('k2').lastChild.textContent=storm?'a miss costs 1.5 seconds':'again to drop anchor';$('k1').classList.toggle('now',idle||!!storm);$('k2').classList.toggle('now',!!spin&&spin.mode=='free');
- const b=$('roll').firstChild,r=$('roll'),t=storm?'Strike':spin?(spin.mode=='free'?!duel&&D.add(s,'jam')?'Winch jammed':'Drop anchor':'Holding…'):duel?'Spin for a mark':'Spin';if(b.textContent!==t)b.textContent=t;r.classList.toggle('drop',!!spin||!!storm)}
+ const b=$('roll').firstChild,r=$('roll'),t=storm?'Strike':spin?(spin.mode=='free'?!duel&&D.add(s,'jam')?'Winch jammed':'Drop anchor':'Holding…'):duel?'Spin for a mark':'Spin';if(b.textContent!==t){b.textContent=t;r.classList.toggle('long',t.length>8)}r.classList.toggle('drop',!!spin||!!storm)}
 
 // ---------- maelstrom
 function startStorm(){
@@ -503,6 +515,9 @@ $('bank').onclick=()=>{doBank();$('bank').blur()};$('belltoll').onclick=()=>{rin
 function toggleAuto(){if(s.L.crew&&live()){auto=!auto;sfx.click();ui()}}
 $('auto').onclick=()=>{toggleAuto();$('auto').blur()};$('bankat').onclick=()=>{const o=[0,4,8,12,16];opt.bankAt=o[(o.indexOf(opt.bankAt)+1)%o.length];saveOpt();sfx.click();ui();$('bankat').blur()};
 $('jobhead').onclick=()=>{foldJobs();$('jobhead').blur()};$('jobhead').firstChild.innerHTML=ART.icon('tasks');$('shopbtn').onclick=()=>body.classList.add('shopopen');$('shopclose').onclick=()=>body.classList.remove('shopopen');
+ // a tap beside the open Locker closes it and does nothing else
+ addEventListener('click',e=>{if(body.classList.contains('shopopen')&&drawer()&&!modal&&!tutOn()&&$('pearlhow').hidden&&!e.target.closest('#shop,#shopbtn,#info')){e.stopImmediatePropagation();e.preventDefault();body.classList.remove('shopopen')}},true);
+ $('belltower').onclick=()=>{if(!tutOn()&&!modal)openBells()};$('belltower').onkeydown=e=>{if(/^(Enter|Space)$/.test(e.code)){e.preventDefault();e.stopPropagation();openBells()}};
 function openPanel(id){if(modal||cine||storm||spin&&duel)return;sfx.click();openModal(id)}
 buildHow({D,ART,root:$('howbox')});document.querySelectorAll('[data-ic]').forEach(e=>{if(!e.firstChild)e.innerHTML=ART.icon(e.dataset.ic)});
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{sfx.click();closeModal()});
@@ -517,7 +532,7 @@ $('tomenu').onclick=()=>{if(!on)return;sfx.click();closeModal();if(duel){s.money
 $('ledgerbtn').onclick=()=>{$('ledgerbtn').blur();openLog()};
 $('vmus').value=opt.mus;$('vsfx').value=opt.sfx;const setQ=()=>[...$('qual').children].forEach(b=>{const o=b.dataset.q==opt.qual;b.classList.toggle('on',o);b.setAttribute('aria-pressed',o)});setQ();const vol=()=>['vmus','vsfx'].forEach(id=>{const e=$(id);e.style.setProperty('--v',e.value);e.nextElementSibling.textContent=Math.round(e.value*100)+'%'});vol();$('setscr').addEventListener('input',vol);$('calm').checked=stage.calm=opt.calm;
 $('vmus').oninput=e=>{opt.mus=+e.target.value;opt.mute=false;volumes();saveOpt()};$('vsfx').oninput=e=>{opt.sfx=+e.target.value;opt.mute=false;volumes();saveOpt()};$('vsfx').onchange=()=>sfx.coins(3);
-$('qual').onclick=e=>{const b=e.target.closest('button');if(!b)return;opt.qual=b.dataset.q;autoQ();setQ();sfx.click();saveOpt()};$('calm').onchange=e=>{opt.calm=stage.calm=e.target.checked;saveOpt()};
+$('qual').onclick=e=>{const b=e.target.closest('button');if(!b)return;opt.qual=b.dataset.q;opt.step=opt.hstep=0;autoQ();setQ();sfx.click();saveOpt()};$('calm').onchange=e=>{opt.calm=stage.calm=e.target.checked;saveOpt()};
 $('full').onclick=()=>{try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p)p.catch(()=>toast('Fullscreen is blocked here'))}catch(e){toast('Fullscreen is blocked here')}};
 let sure=0;$('reset').onclick=()=>{if(Date.now()-sure<4000){noSave=true;try{localStorage.removeItem(SAVE);localStorage.removeItem(PKEY)}catch(e){}location.reload()}else{sure=Date.now();$('reset').lastChild.textContent='Pearls too. Sure?';setTimeout(()=>$('reset').lastChild.textContent='Wipe save',4000)}};
 addEventListener('keydown',e=>{
@@ -553,7 +568,7 @@ function freeBell(){
 
 // ---------- lessons. One thing lights up, the Captain explains it.
 // seen.tut is the step of the first lesson, 99 means finished or skipped. One-off lessons are remembered as seen.l_key
-const tutOn=()=>s.seen.tut<99,small=()=>innerWidth<=760,tap=()=>matchMedia('(hover:none)').matches||small();
+const tutOn=()=>s.seen.tut<99,small=drawer,tap=()=>matchMedia('(hover:none)').matches||small();
 let once=null,lesson=null,tutKey='',tutB=null;
 const halted=()=>!!(lesson&&lesson.stop);
 function teach(key,o){if(s.seen['l_'+key]||s.seen.mute||tutOn())return;s.seen['l_'+key]=1;once={stop:1,...o};tut()}
@@ -604,7 +619,9 @@ function tut(){
  tutDraw(t)}
 let heldT=0;
 addEventListener('keyup',e=>{if(e.code=='Space')held=false});addEventListener('blur',()=>held=false);addEventListener('pagehide',save);
-function resize(){body.classList.toggle('compact',compact());stage.resize(innerWidth,innerHeight);book.resize()}addEventListener('resize',resize);
+// cards lean toward the mouse
+if(matchMedia('(hover:hover)').matches){let was=null;addEventListener('pointermove',e=>{const t=e.target.closest?.('.kpanel,#big button,.bcard')||null;if(was&&was!==t){was.style.setProperty('--tx',0);was.style.setProperty('--ty',0)}was=t;if(!t)return;t.classList.add('tilt');const r=t.getBoundingClientRect();t.style.setProperty('--tx',((e.clientX-r.left)/r.width*2-1).toFixed(2));t.style.setProperty('--ty',((e.clientY-r.top)/r.height*2-1).toFixed(2))},{passive:true})}
+function resize(){body.classList.toggle('compact',compact());body.classList.toggle('drawer',drawer());stage.resize(innerWidth,innerHeight);book.resize()}addEventListener('resize',resize);
 
 let prev=performance.now(),errs=0,turning=false;
 const G={slow:false,storm:false,duel:false,danger:0,speed:0,zoom:0};
@@ -636,14 +653,14 @@ function tick(dt){
  stage.update(modal&&on&&!/^(deal|draft|hex|trade|hard|guide|fog)scr$/.test(modal)?0:dt,G);
 }
 // what auto starts with: the step this device settled on last time, or a guess from the size of its screen
-function autoQ(){if(opt.qual!='auto')return stage.setQuality(opt.qual);const small=Math.min(innerWidth,innerHeight)<760||matchMedia('(pointer:coarse)').matches;stage.setQuality('auto',Math.max(small?1:0,opt.step|0))}
+function autoQ(){const hi=opt.qual=='high';if(opt.qual!='auto'&&!hi)return stage.setQuality(opt.qual);const touch=matchMedia('(pointer:coarse)').matches;stage.setQuality(opt.qual,Math.max(touch?1:0,(hi?opt.hstep:opt.step)|0))}
 // the browser's own frame clock, with its small jitter taken out, so a slow turn of the wheel never stutters
 let even=1/60,debt=0;
 function frame(t){requestAnimationFrame(frame);const now=t||performance.now(),raw=clamp((now-prev)/1000,0,.1);prev=now;even=Math.abs(raw-even)<.007?even+(raw-even)*.12:raw;const dt=Math.max(0,even+debt*.1);debt=clamp(debt+raw-dt,-.05,.05);try{tick(dt)}catch(e){if(errs++<3)console.error(e)}}
-stage.onStep=n=>{opt.step=n;saveOpt()};autoQ();
+stage.onStep=n=>{opt[opt.qual=='high'?'hstep':'step']=n;saveOpt()};autoQ();
 stage.setWheel(s.wheel);stage.setRise(s.won?0:s.bells/7,true);stage.title(true);resize();$('money').textContent=fmt(s.money);
 titleInfo();setTheme();
 if(!has3D)$('saveinfo').textContent='This browser cannot draw 3D, so the wheel is hidden. Rules and money still work.';
-if(/[?&]dev\b/.test(location.search))window.__haw={D,get s(){return s},set(f){f(s);syncStage();ui()},stage,step(n=60,d=1/60){for(let i=0;i<n;i++)tick(d)},get st(){return{on,cine,modal,spin,storm,duel,placing,auto,wait,ang,scene,top:topIdx()}},startSpin,dropAnchor,act,book,openLog,startPlacing,showDraft,doBank,ringBell,openDredge,openBottle,dev,tut,popup,openHex,openTrade,openGuide,closeModal,GUIDES,doTasks,openHard,buyBack,startStorm,strike,finale,showEnd,placeAt,duelEnd,get sfx(){return sfx},get music(){return music},get bus(){return bus},get P(){return P},gainPearls,openKrak,openPearls,closePearls,openFog,compact,teach,get lesson(){return lesson}};
+if(/[?&]dev\b/.test(location.search))window.__haw={D,get s(){return s},set(f){f(s);syncStage();ui()},stage,step(n=60,d=1/60){for(let i=0;i<n;i++)tick(d)},get st(){return{on,cine,modal,spin,storm,duel,placing,auto,wait,ang,scene,top:topIdx()}},startSpin,dropAnchor,act,book,openLog,startPlacing,showDraft,doBank,ringBell,openDredge,openBottle,dev,tut,popup,openHex,openTrade,openGuide,closeModal,GUIDES,doTasks,openHard,buyBack,startStorm,strike,finale,showEnd,placeAt,duelEnd,get sfx(){return sfx},get music(){return music},get bus(){return bus},get P(){return P},gainPearls,openKrak,openPearls,closePearls,openBells,drawer,openFog,compact,teach,get lesson(){return lesson}};
 frame();
 })();

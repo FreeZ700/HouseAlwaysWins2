@@ -505,27 +505,29 @@ const mCo=pass(`uniform sampler2D tS,tB,tA,tY,nT;uniform float kA,kY,uT,asp,ca,h
  c=aces(c*ex);c=pow(c,vec3(1./2.2));c=mix(c,c*c*(3.-2.*c),.22);c+=vec3(.0,.006,.010)*(1.-c);
  float gr=fract(sin(dot(gl_FragCoord.xy+fract(uT)*vec2(71.,37.),vec2(12.9898,78.233)))*43758.5453)-.5;c+=gr*.026*(1.-g*.4);gl_FragColor=vec4(c,1.);}`,cu);
 const mFX=pass(`uniform sampler2D t;uniform vec2 px;float L(vec3 c){return dot(c,vec3(.3,.59,.11));}void main(){vec3 m=texture2D(t,v).rgb;float a=L(texture2D(t,v+vec2(-1.,-1.)*px).rgb),b=L(texture2D(t,v+vec2(1.,-1.)*px).rgb),c=L(texture2D(t,v+vec2(-1.,1.)*px).rgb),d=L(texture2D(t,v+px).rgb),l=L(m);
- float mn=min(l,min(min(a,b),min(c,d))),mx=max(l,max(max(a,b),max(c,d)));if(mx-mn<max(.045,mx*.12)){gl_FragColor=vec4(m,1.);return;}vec2 D=vec2(-((a+b)-(c+d)),(a+c)-(b+d));float r=1./(min(abs(D.x),abs(D.y))+max((a+b+c+d)*.03,.008));D=clamp(D*r,-8.,8.)*px;
+ float mn=min(l,min(min(a,b),min(c,d))),mx=max(l,max(max(a,b),max(c,d)));if(mx-mn<max(.045,mx*.12)){vec3 w=(texture2D(t,v+vec2(0.,1.)*px).rgb+texture2D(t,v-vec2(0.,1.)*px).rgb+texture2D(t,v+vec2(1.,0.)*px).rgb+texture2D(t,v-vec2(1.,0.)*px).rgb)*.25;gl_FragColor=vec4(m+clamp((m-w)*.55,-.045,.045),1.);return;}vec2 D=vec2(-((a+b)-(c+d)),(a+c)-(b+d));float r=1./(min(abs(D.x),abs(D.y))+max((a+b+c+d)*.03,.008));D=clamp(D*r,-8.,8.)*px;
  vec3 A=.5*(texture2D(t,v+D*(1./3.-.5)).rgb+texture2D(t,v+D*(2./3.-.5)).rgb),E=A*.5+.25*(texture2D(t,v-D*.5).rgb+texture2D(t,v+D*.5).rgb);float e=L(E);gl_FragColor=vec4(e<mn||e>mx?A:E,1.);}`,{t:tx(rtL.texture),px:px()});
 
 // ---------- state
-const Q={high:{dpr:1.5,ao:1,refl:1,ray:1,sh:1},medium:{dpr:1,ao:1,refl:0,ray:1,sh:1},low:{dpr:.75,ao:0,refl:0,ray:0,sh:0},
+// "min" is the sharpness a step insists on even on an ordinary screen: 1.5 draws more pixels than the screen has and folds them down, which smooths every edge
+// High never gives up resolution. If the device cannot keep up it drops the smoothing first, then the floor mirror and soft shading (h0 to h3). Auto goes on from there and lowers the resolution too
+const Q={h0:{dpr:2,min:1.5,ao:1,refl:1,ray:1,sh:1},h1:{dpr:2,ao:1,refl:1,ray:1,sh:1},h2:{dpr:2,ao:0,refl:0,ray:1,sh:1},h3:{dpr:1.75,ao:0,refl:0,ray:0,sh:1},high:{dpr:2,ao:1,refl:1,ray:1,sh:1},medium:{dpr:1,ao:1,refl:0,ray:1,sh:1},low:{dpr:.75,ao:0,refl:0,ray:0,sh:0},
  // the steps auto walks down by itself. They never switch shadows off, because that would compile every shader again in the middle of a spin
- a0:{dpr:1.5,ao:1,refl:1,ray:1,sh:1},a1:{dpr:1.3,ao:0,refl:0,ray:1,sh:1},a2:{dpr:1.05,ao:0,refl:0,ray:1,sh:1},a3:{dpr:.85,ao:0,refl:0,ray:1,sh:1},a4:{dpr:.68,ao:0,refl:0,ray:0,sh:1}};
-let W=1,H=1,q='high',frameMs=16,lastNow=0,slowFor=0,time=0,play=0,wantPlay=0,titleOn=false,phase=0,phT=0,shake=0,punch=0,zoom=0,slowK=0,frz=0,danger=0,riseT=0,riseV=0,caK=0,shT=9,shP=0,moodN='idle',moodT=0,blinkT=3,blink=0,lean=0,headX=0,headZ=0,headY=0,openJ=.12,dive=0,duelK=0,eyeT=0,eyeV=0,flapA=0,flapV=0,bulbT=0,lureK=1,waveK=0,bubK=0,inkT=0,hoverI=-1,angle=0,rang=0;
+ a0:{dpr:2,ao:1,refl:1,ray:1,sh:1},a1:{dpr:1.6,ao:0,refl:0,ray:1,sh:1},a2:{dpr:1.2,ao:0,refl:0,ray:1,sh:1},a3:{dpr:.85,ao:0,refl:0,ray:1,sh:1},a4:{dpr:.68,ao:0,refl:0,ray:0,sh:1}};
+const WIDE=()=>W>1000||W>760&&H<=560;let W=1,H=1,q='high',frameMs=16,lastNow=0,slowFor=0,time=0,play=0,wantPlay=0,titleOn=false,phase=0,phT=0,shake=0,punch=0,zoom=0,slowK=0,frz=0,danger=0,riseT=0,riseV=0,caK=0,shT=9,shP=0,moodN='idle',moodT=0,blinkT=3,blink=0,lean=0,headX=0,headZ=0,headY=0,openJ=.12,dive=0,duelK=0,eyeT=0,eyeV=0,flapA=0,flapV=0,bulbT=0,lureK=1,waveK=0,bubK=0,inkT=0,hoverI=-1,angle=0,rang=0;
 const ptr=new T3.Vector2(),look=new T3.Vector2(),shC=new T3.Vector2(.5,.5),flash=new T3.Vector4();let flashA=0;
 const onPtr=e=>{ptr.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2)};addEventListener('pointermove',onPtr,{passive:true});
 const st={get info(){return{fps:Math.round(1000/frameMs),quality:q}}};
 let glance=0;const gripA=[0,0],qa=new Q4(),xA=new V3(1,0,0),va=new V3(),vb=new V3(),qv=new V3(),cp=new V3(),cl=new V3();
-function sizeAll(){const d=Math.min(window.devicePixelRatio||1,Q[q].dpr),w=Math.max(2,Math.round(W*d)),h=Math.max(2,Math.round(H*d));R.setPixelRatio(1);R.setSize(w,h,false);
+function sizeAll(){const d=Math.min(Math.max(Math.min(window.devicePixelRatio||1,Q[q].dpr),Q[q].min||0),Math.max(1,Math.sqrt(7e6/(W*H)))),w=Math.max(2,Math.round(W*d)),h=Math.max(2,Math.round(H*d));R.setPixelRatio(1);R.setSize(w,h,false);
  rtS.setSize(w,h);rtL.setSize(w,h);const w2=w>>1||1,h2=h>>1||1;rtA.setSize(w2,h2);rtA2.setSize(w2,h2);rtM.setSize(w2,h2);rtRay.setSize(w>>2||1,h>>2||1);B.forEach((b,i)=>b.setSize(Math.max(1,w>>(i+1)),Math.max(1,h>>(i+1))));
  mAO.uniforms.px.value.set(1/w2,1/h2);mPre.uniforms.px.value.set(.75/w,.75/h);mFX.uniforms.px.value.set(1/w,1/h);cu.asp.value=w/h;sparkM.uniforms.uPx.value=bub.material.uniforms.uPx.value=h*1.1;setCam()}
 let side1=1;
 // the play view must fit the wheel, its handles and the Captain's cap between the dock and the top edge
-function setCam(){const sw=W>1000?340:292,e=play*play*(3-2*play)*side1,usable=W>760?W-sw*e:W,a=usable/H;cam.aspect=W/H;cam.fov=clamp(Math.max(mix(50,56,e),2*Math.atan(Math.tan(mix(.40,.345,e))/a)*180/PI),40,92);
- const ox=W>760?sw*.5*e:0,oy=H*(W>760?.075:.085)*e;cam.setViewOffset(W,H,ox,oy,W,H);cam.updateProjectionMatrix();cu.ctr.value.set(.5-ox/W,.5+oy/H);mAO.uniforms.pr.value=cam.projectionMatrix.elements[5]*.5}
+function setCam(){const sw=W>1000?340:292,e=play*play*(3-2*play)*side1,usable=WIDE()?W-sw*e:W,a=usable/H;cam.aspect=W/H;cam.fov=clamp(Math.max(mix(50,56,e),2*Math.atan(Math.tan(mix(.40,.345,e))/a)*180/PI),40,92);
+ const ox=WIDE()?sw*.5*e:0,oy=H*(WIDE()?.075:.085)*e;cam.setViewOffset(W,H,ox,oy,W,H);cam.updateProjectionMatrix();cu.ctr.value.set(.5-ox/W,.5+oy/H);mAO.uniforms.pr.value=cam.projectionMatrix.elements[5]*.5}
 st.resize=(w,h)=>{W=Math.max(1,w);H=Math.max(1,h);sizeAll()};
-let autoQ=true,step=0,ups=0,was=0,dud=0,tick=0,fastFor=0;st.setQuality=(n,self)=>{if(n=='auto'){autoQ=true;step=clamp(self|0,0,4);ups=dud=was=0;n='a'+step}else if(!self)autoQ=false;if(!Q[n])return;q=n;key.castShadow=!!Q[n].sh;slowFor=0;sizeAll()};
+let autoQ=true,fam='a',last=4,step=0,ups=0,was=0,dud=0,tick=0,fastFor=0;st.setQuality=(n,self)=>{if(n=='auto'||n=='high'){autoQ=true;fam=n=='high'?'h':'a';last=fam=='h'?3:4;step=clamp(self|0,0,last);ups=dud=was=0;n=fam+step}else if(!self)autoQ=false;if(!Q[n])return;q=n;key.castShadow=!!Q[n].sh;slowFor=0;sizeAll()};
 const toScreen=(p,r)=>{va.copy(p).project(cam);const x=(va.x+1)*W/2,y=(1-va.y)*H/2;vb.copy(p).applyMatrix4(cam.matrixWorldInverse);return{x,y,r:r*cam.projectionMatrix.elements[5]*H/2/Math.max(.1,-vb.z)}};
 // ---------- wheel api. Angles are clockwise radians; wedge i sits under the pointer when angle = -i*SEG
 st.SEG=SEG;st.setWheel=w=>{faceState=w.map(x=>({...x}));faceDirty=true};
@@ -583,9 +585,9 @@ st.update=(dt,g)=>{
  g=g||{};dt=clamp(dt||0,0,.1);{const want=phase?0:1;if(side1!=want){side1+=(want-side1)*Math.min(1,dt*2.5);if(Math.abs(want-side1)<.002)side1=want}}
  const now=performance.now(),el=now-lastNow;lastNow=now;if(el>3&&el<200&&!document.hidden){frameMs=mix(frameMs,el,.08);
   if(autoQ){if(frameMs>20.5)slowFor+=el;else slowFor=Math.max(0,slowFor-el*2);fastFor=frameMs<17.6?fastFor+el:0;
-   if(slowFor>900&&step<4&&dud<2){// if two steps down did not help, the screen itself is slow (a phone saving battery), so the picture gets its detail back
-    dud=was&&frameMs>was*.92?dud+1:0;was=frameMs;if(dud>1)step=Math.max(1,step-2);else step++;fastFor=0;st.setQuality('a'+step,1);if(st.onStep)st.onStep(step)}
-   else if(fastFor>20000&&step>1&&ups<1&&!g.speed){ups++;fastFor=was=dud=0;step--;st.setQuality('a'+step,1)}}}
+   if(slowFor>900&&step<last&&dud<2){// if two steps down did not help, the screen itself is slow (a phone saving battery), so the picture gets its detail back
+    dud=was&&frameMs>was*.92?dud+1:0;was=frameMs;if(dud>1)step=Math.max(1,step-2);else step++;fastFor=0;st.setQuality(fam+step,1);if(st.onStep)st.onStep(step)}
+   else if(fastFor>20000&&step>1&&ups<1&&!g.speed){ups++;fastFor=was=dud=0;step--;st.setQuality(fam+step,1)}}}
  time+=dt;uT.value=time;phT+=dt;const sd=dt;
  slowK=damp(slowK,g.slow?1:0,6,dt);frz=damp(frz,g.storm?1:0,4,dt);uFrz.value=frz;danger=damp(danger,g.danger||0,3,dt);riseV=damp(riseV,riseT,.7,dt);uRise.value=riseV;eyeV=damp(eyeV,eyeT*(phase?0:1),1.6,dt);uEye.value=eyeV<.004?0:eyeV;
  play=wantPlay>play?Math.min(1,play+dt/1.7):Math.max(wantPlay,play-dt/1.7);
@@ -629,7 +631,7 @@ st.update=(dt,g)=>{
  rimL.intensity=(5.0+frz*4)*fl;rimR.intensity=(3.4+frz*2)*(1.94-fl);rimR.color.copy(C(duelK?0xff3018:TH.rimR));portL.intensity=2.6+riseV*4+fin*9+frz*1.5;portL.color.copy(C(TH.port)).lerp(C(0xc8fff0),riseV).lerp(C(0xffe6a8),fin);
  // camera
  zoom=damp(zoom,g.zoom||0,3,dt);punch*=Math.pow(.10,dt);const k=shake+frz*.012,e=play*play*play*(play*(6*play-15)+10),t=time;
- cp.set(mix(Math.sin(t*.13)*.45,Math.sin(t*.23)*.06,e),mix(4.5+Math.sin(t*.17)*.12,3.05+Math.sin(t*.31)*.03+.25*zoom,e),mix((W>760?6.3:5.6)+Math.cos(t*.11)*.2,8.3-1.5*zoom-punch*.22,e));cl.set(0,mix(W>760?5.5:4.62,3.12+.55*zoom,e),mix(-.2,.3,e));
+ cp.set(mix(Math.sin(t*.13)*.45,Math.sin(t*.23)*.06,e),mix(4.5+Math.sin(t*.17)*.12,3.05+Math.sin(t*.31)*.03+.25*zoom,e),mix((WIDE()?6.3:5.6)+Math.cos(t*.11)*.2,8.3-1.5*zoom-punch*.22,e));cl.set(0,mix(WIDE()?5.5:4.62,3.12+.55*zoom,e),mix(-.2,.3,e));
  if(phase){const z=phase==1?smooth(0,4,phT)*.25:phase==2?.25+.75*smooth(0,5,phT):1;cp.lerp(qv.set(Math.sin(t*.4)*.05,3.95,2.6-(phase==3?smooth(0,6,phT)*2.6:0)),z);cl.lerp(qv.set(0,3.9,-3.6),z)}
  cam.position.set(cp.x+Math.sin(t*61)*k*.5+rnd(k),cp.y+Math.sin(t*53)*k*.5+rnd(k),cp.z+rnd(k*.5));cam.lookAt(cl);cam.rotateZ(Math.sin(t*47)*k*.12+Math.sin(t*.35)*.006);shake*=Math.pow(.02,dt);setCam();if(window.__dc){const d=window.__dc;cam.position.set(...d.p);cam.lookAt(...d.l);cam.clearViewOffset();cam.fov=d.f||40;cam.updateProjectionMatrix();mAO.uniforms.pr.value=cam.projectionMatrix.elements[5]*.5}cam.updateMatrixWorld();window.__R=R;window.__sc=scene;
  // render
